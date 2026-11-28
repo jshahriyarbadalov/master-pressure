@@ -1,7 +1,10 @@
 config_version=5
 
 [application]
-config/name="Давление"
+config/name="Pipe Pressure"
+config/name_localized={
+"ru": "Давление"
+}
 config/features=PackedStringArray("4.7", "GL Compatibility")
 run/main_scene="res://game/ui/main.tscn"
 config/icon="res://assets/icons/icon_192.png"
