@@ -40,11 +40,10 @@ rm "$ES.tmp"
 # версия: код растёт с каждой сборкой, имя — из тега
 sed -i -e "/^\[preset.2.options\]/,\$ s/^version\/code=.*/version\/code=$CODE/" \
        -e "/^\[preset.2.options\]/,\$ s/^version\/name=.*/version\/name=\"$NAME\"/" export_presets.cfg
-# шаблон Gradle-сборки в res://android/build (не коммитим, ставим в CI)
+# шаблон Gradle-сборки в res://android/build (не коммитим, ставим в CI).
+# Флаг установки работает только вместе с --export-*.
 rm -rf android
-"$GODOT" --headless --install-android-build-template --quit || true
-test -f android/build/build.gradle || { echo "шаблон Gradle не установился"; exit 1; }
-"$GODOT" --headless --export-release "Android Release" "$OUT"
+"$GODOT" --headless --install-android-build-template --export-release "Android Release" "$OUT"
 test -f "$OUT"
 rm -f "$KS"
 echo "AAB: $OUT"
