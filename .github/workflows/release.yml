@@ -76,6 +76,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "$AAB" --target "$GITHUB_SHA" \
-            --title "Pipe Pressure ${GITHUB_REF_NAME#v}" \
-            --notes "AAB для Google Play (подписан ключом загрузки). versionCode ${{ steps.ver.outputs.code }}."
+          # релиз мог создать человек в интерфейсе GitHub (тогда тег появился вместе с ним) —
+          # просто прикрепляем файл; иначе создаём релиз сами
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$AAB" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$AAB" --target "$GITHUB_SHA" \
+              --title "Pipe Pressure ${GITHUB_REF_NAME#v}" \
+              --notes "AAB для Google Play (подписан ключом загрузки). versionCode ${{ steps.ver.outputs.code }}."
+          fi
