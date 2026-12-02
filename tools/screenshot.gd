@@ -27,6 +27,8 @@ func _initialize() -> void:
 	root.add_child(main)
 	if main.board == null:
 		main._ready()
+	if a.has("store"):
+		main.show_debug = false  # как в релизе: без строки с seed
 	if a.has("menu"):
 		main.done = {0: 2, 1: 1, 2: 1}  # для картинки: пара выполненных заказов
 		main.money = 225
@@ -93,6 +95,8 @@ func _process(_delta: float) -> bool:
 	frames += 1
 	if frames == 1 and menu_screen != "":
 		main.menu.open(menu_screen)
+	if frames == 2 and not main.show_debug:
+		main._update_info()
 	if series > 0:
 		var k := frames - 5
 		if k >= 0 and k % every == 0:
