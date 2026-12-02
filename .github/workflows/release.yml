@@ -13,6 +13,8 @@ on:
       - project.godot
       - tools/ci_export_release.sh
       - .github/workflows/release.yml
+permissions:
+  contents: write
 jobs:
   aab:
     runs-on: ubuntu-latest
@@ -69,3 +71,11 @@ jobs:
         with:
           name: pipe-pressure-aab
           path: build/*.aab
+      - name: Релиз GitHub с AAB (только для тега и только подписанный ключом загрузки)
+        if: github.ref_type == 'tag' && !contains(env.AAB, '-check')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$AAB" --target "$GITHUB_SHA" \
+            --title "Pipe Pressure ${GITHUB_REF_NAME#v}" \
+            --notes "AAB для Google Play (подписан ключом загрузки). versionCode ${{ steps.ver.outputs.code }}."
