@@ -344,7 +344,26 @@
   "share_streak": "🔥 streak: {n} days",
   "night_line": "Three a.m. and you're on call? I'll pay double.",
   "night_stamp": "NIGHT SHIFT ×2",
-  "gold_unlocked": "The Master noticed you: golden pipes!"
+  "gold_unlocked": "The Master noticed you: golden pipes!",
+  "btn_shop": "Workshop",
+  "shop_pipes": "Pipes",
+  "shop_water": "Water",
+  "shop_selected": "selected",
+  "shop_owned": "owned",
+  "not_enough": "{n} ₼ short — fix more orders",
+  "bought": "Bought!",
+  "shop_egg": "secret",
+  "items": {
+   "copper": "Copper",
+   "pvc": "Plastic",
+   "brass": "Brass",
+   "chrome": "Chrome",
+   "gold": "Gold",
+   "blue": "Blue",
+   "mint": "Mint",
+   "hot": "Hot",
+   "violet": "Violet"
+  }
  },
  "secret": {
   "master": {

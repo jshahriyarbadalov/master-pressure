@@ -9,6 +9,7 @@ const JsonIo = preload("res://addons/master_core/level/json_io.gd")
 const Order = preload("res://game/logic/order.gd")
 const OrderTexts = preload("res://game/logic/order_texts.gd")
 const Daily = preload("res://game/logic/daily.gd")
+const Shop = preload("res://game/logic/shop.gd")
 const PixelArt = preload("res://game/ui/pixel_art.gd")
 const Themes = preload("res://game/ui/themes.gd")
 const OrderCard = preload("res://game/ui/order_card.gd")
@@ -41,7 +42,9 @@ var toast: Label
 ## Пасхалки (T-38, docs/EASTER_EGGS.md)
 var clock_hour := -1   ## для тестов: подменить час; -1 — часы телефона
 var perfect := 0       ## заказы, решённые ровно за минимум касаний без подсказки (с первого раза)
-var gold := false      ## золотые трубы — награда за 10 идеальных заказов
+var gold := false      ## пасхалка «золотые трубы» получена (10 идеальных заказов)
+var owned := ["copper", "blue"]  ## купленное в Мастерской
+var look := {"pipe": "copper", "water": "blue"}  ## выбранные материал труб и цвет воды
 const GOLD_AFTER := 10
 var order_state := {} ## Order.check для текущего положения
 var texts = null
@@ -171,6 +174,11 @@ func _load_progress(n: int) -> int:
 		daily = d.get("daily", {})
 		perfect = int(d.get("perfect", 0))
 		gold = bool(d.get("gold", false))
+		owned = Array(d.get("owned", owned))
+		var lk: Dictionary = d.get("look", {})
+		for k in look:
+			if lk.has(k) and owned.has(lk[k]):
+				look[k] = String(lk[k])
 		var st: Dictionary = d.get("settings", {})
 		for k in settings:
 			if st.has(k):
@@ -257,7 +265,7 @@ func save_progress() -> void:
 	var dd := {}
 	for k in done:
 		dd[str(k)] = done[k]
-	JsonIo.write(save_path, {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold})
+	JsonIo.write(save_path, {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold, "owned": owned, "look": look})
 
 
 ## --- для меню ---
@@ -292,7 +300,7 @@ func room_of(i: int) -> String:
 
 
 func apply_settings() -> void:
-	board.gold = gold
+	apply_look()
 	sound_on = settings["sound"]
 	vibration_on = settings["vibration"]
 	_layout()
@@ -328,6 +336,36 @@ func play_daily(key: String = "") -> void:
 	daily_level = d
 	menu.close()
 	_load_current()
+
+
+## Мастерская: материал труб и цвет воды применяются ко всей игре.
+func apply_look() -> void:
+	PixelArt.pipe_mat = look["pipe"]
+	PixelArt.water = look["water"]
+	if board != null:
+		board.queue_redraw()
+	if menu != null:
+		menu.queue_redraw()
+
+
+## Касание по товару: купить (если хватает денег) или выбрать купленное.
+## Возвращает "bought" / "selected" / "short".
+func shop_tap(id: String) -> String:
+	var res := "selected"
+	if not owned.has(id):
+		var price := Shop.price(id)
+		if money < price:
+			show_toast(texts.ui("not_enough", {"n": price - money}))
+			return "short"
+		money -= price
+		owned.append(id)
+		res = "bought"
+		play("coin")
+		show_toast(texts.ui("bought"))
+	look[Shop.kind(id)] = id
+	apply_look()
+	save_progress()
+	return res
 
 
 ## Заказ дня (а не секретный заказ, который тоже играется «вне кампании»).
@@ -542,7 +580,10 @@ func _refresh() -> void:
 				perfect += 1
 				if perfect >= GOLD_AFTER and not gold:
 					gold = true
-					board.gold = true
+					if not owned.has("gold"):
+						owned.append("gold")
+					look["pipe"] = "gold"
+					apply_look()
 					show_toast(texts.ui("gold_unlocked"))
 			save_progress()
 			_celebrate(first)

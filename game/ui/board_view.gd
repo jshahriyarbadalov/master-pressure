@@ -38,8 +38,7 @@ var _rot_start := {}        ## клетка -> время начала пово�
 var _win_start := -100.0
 const HINT_TIME := 1.6      ## золотая рамка вокруг клетки из подсказки
 var _hint_cell := -1
-var gold := false  ## пасхалка: золотые трубы
-const GOLD_TINT := Color(1.25, 1.05, 0.45)
+
 var _hint_start := -100.0
 
 
@@ -160,7 +159,7 @@ func _draw_win_rings() -> void:
 			var tk := clampf(t * 1.3 - k * 0.3, 0.0, 1.0)
 			if tk <= 0.0 or tk >= 1.0:
 				continue
-			draw_arc(c, cell * (0.45 + 0.9 * tk), 0.0, TAU, 32, Color(PixelArt.C["water_hi"], 1.0 - tk), cell * 0.06)
+			draw_arc(c, cell * (0.45 + 0.9 * tk), 0.0, TAU, 32, Color(PixelArt.water_color(1.0), 1.0 - tk), cell * 0.06)
 
 
 func _draw_cell(i: int) -> void:
@@ -185,7 +184,7 @@ func _draw_cell(i: int) -> void:
 		var c := r.get_center()
 		draw_set_transform(c, angle)
 		var local := Rect2(-r.size / 2.0, r.size)
-		draw_texture_rect(PixelArt.pipe(m), local, false, GOLD_TINT if gold else Color.WHITE)
+		draw_texture_rect(PixelArt.pipe(m), local, false)
 		if not result.is_empty() and result["wet"][i] == 1:
 			draw_texture_rect(PixelArt.channel(m), local, false, flow_color(i))
 		draw_set_transform(Vector2.ZERO, 0.0)

@@ -108,6 +108,8 @@ func test_golden_pipes() -> bool:
 			g += 1
 	check(m.won and m.moves == int(m.level.order["min_moves"]), "решено ровно за минимум")
 	check_eq(m.perfect, 10, "десятый идеальный заказ")
-	check(m.gold and m.board.gold, "золотые трубы включились")
+	check(m.gold and m.owned.has("gold") and m.look["pipe"] == "gold", "золотые трубы получены и включены")
+	m.look["pipe"] = "copper"
+	m.apply_look()
 	m.queue_free()
 	return ok()
