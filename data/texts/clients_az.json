@@ -375,7 +375,17 @@
   "coach_hard": "Müştərinin şərti. Sağdakı sayğac yaşıl olmalıdır, yoxsa sifariş sayılmayacaq.",
   "coach_next": "Aydındır",
   "coach_skip": "Təlimi ötür",
-  "btn_tutorial": "Təlim"
+  "btn_tutorial": "Təlim",
+  "btn_challenge": "Dosta çağırış",
+  "challenge_title": "Dosta çağırış",
+  "challenge_sub": "Səndə və dostunda eyni sifariş. Kim az fırlatma edəcək?",
+  "challenge_new": "Yeni çağırış",
+  "challenge_play": "Kodla oyna",
+  "challenge_hint": "Dostun kodu, məsələn PP-7K3F2QX",
+  "challenge_bad": "Kodda səhv var — hərfləri yoxla",
+  "challenge_wait": "Sifariş hazırlanır…",
+  "challenge_share": "Pipe Pressure — çağırış {code} 🔧\n💧 nəticəm: {m} fırlatma (ən yaxşı yol — {min})\nDaha tez bacararsan? Kodu «Dosta çağırış»-da yaz.",
+  "challenge_stamp": "ÇAĞIRIŞ {code}"
  },
  "secret": {
   "master": {

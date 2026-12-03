@@ -11,6 +11,7 @@ const OrderTexts = preload("res://game/logic/order_texts.gd")
 const Daily = preload("res://game/logic/daily.gd")
 const Shop = preload("res://game/logic/shop.gd")
 const Coach = preload("res://game/ui/coach.gd")
+const Challenge = preload("res://game/logic/challenge.gd")
 const Pieces = preload("res://game/logic/pieces.gd")
 const TUTORIAL := "res://levels/tutorial/lessons.json"
 const PixelArt = preload("res://game/ui/pixel_art.gd")
@@ -52,7 +53,9 @@ var tut_lesson := -1     ## текущий урок; -1 — обучения н�
 var tut_steps := []      ## шаги на экране сейчас (урок или подсказка к новому условию)
 var tut_step := -1
 var seen_coach := []
-var coach_delay := 0.9   ## пауза после победы в уроке (тесты ставят 0)     ## уже показанные подсказки: "bonus", "no_leaks", "max_pipes", …
+var coach_delay := 0.9
+var _challenge_thread: Thread
+var challenges_made := 0  ## счётчик для новых кодов   ## пауза после победы в уроке (тесты ставят 0)     ## уже показанные подсказки: "bonus", "no_leaks", "max_pipes", …
 var owned := ["copper", "blue"]  ## купленное в Мастерской
 var look := {"pipe": "copper", "water": "blue"}  ## выбранные материал труб и цвет воды
 const GOLD_AFTER := 10
@@ -142,8 +145,7 @@ func _ready() -> void:
 	_layout()
 	menu.play_requested.connect(_on_play_requested)
 	menu.open("home")
-	if not settings.get("seen_howto", false):
-		start_tutorial.call_deferred()
+	_maybe_tutorial.call_deferred()
 
 
 func _button(text: String, cb: Callable) -> Button:
@@ -234,7 +236,7 @@ func _update_next_button() -> void:
 		btn_next.text = texts.ui("btn_hint", {"cost": HINT_COST})
 		btn_next.add_theme_font_size_override("font_size", 22)
 		btn_next.disabled = money < HINT_COST
-	elif is_daily() and won:
+	elif is_shareable() and won:
 		btn_next.text = texts.ui("btn_share")
 		btn_next.add_theme_font_size_override("font_size", 26)
 		btn_next.disabled = false
@@ -245,7 +247,9 @@ func _update_next_button() -> void:
 
 
 func _next_or_hint() -> void:
-	if won and is_daily():
+	if won and is_challenge():
+		share_challenge()
+	elif won and is_daily():
 		share_daily()
 	elif won:
 		next_level()
@@ -349,6 +353,7 @@ func open_menu() -> void:
 
 
 func _on_play_requested(i: int) -> void:
+	_drop_coach()
 	menu.close()
 	daily_key = ""
 	index = clampi(i, 0, levels.size() - 1)
@@ -363,6 +368,7 @@ func play_daily(key: String = "") -> void:
 	var d := Daily.level_for(key)
 	if d.is_empty():
 		return
+	_drop_coach()
 	daily_key = key
 	daily_level = d
 	menu.close()
@@ -373,6 +379,22 @@ func play_daily(key: String = "") -> void:
 
 ## Два коротких урока на настоящем поле: повернуть трубу, «есть / нужно»,
 ## протечка и потери напора. Запускается при первом входе и из «Настроек».
+func _maybe_tutorial() -> void:
+	if not settings.get("seen_howto", false) and tut_lesson < 0:
+		start_tutorial()
+
+
+## Уйти из обучения в другую игру (заказ дня, вызов, кампания) = пропустить его.
+func _drop_coach() -> void:
+	if coach == null:
+		return
+	coach.hide_coach()
+	tut_steps = []
+	if tut_lesson >= 0:
+		tut_lesson = -1
+		settings["seen_howto"] = true
+
+
 func start_tutorial() -> void:
 	tut_lessons = JsonIo.read(TUTORIAL).get("lessons", [])
 	if tut_lessons.is_empty():
@@ -533,6 +555,63 @@ func play_secret() -> void:
 	_load_current()
 
 
+## ---------- Вызов другу (T-40) ----------
+
+func is_challenge() -> bool:
+	return daily_key.begins_with("challenge:")
+
+
+## Можно поделиться результатом: заказ дня или вызов.
+func is_shareable() -> bool:
+	return is_daily() or is_challenge()
+
+
+func new_challenge(sync := false) -> String:
+	challenges_made += 1
+	var code := Challenge.new_code(challenges_made + money)
+	play_challenge(code, sync)
+	return code
+
+
+## Сыграть вызов по коду. Уровень строится генератором (у друга такой же);
+## на телефоне — в отдельном потоке, чтобы экран не замирал.
+func play_challenge(code: String, sync := false) -> bool:
+	var c := Challenge.decode(code)
+	if c.is_empty():
+		show_toast(texts.ui("challenge_bad"))
+		return false
+	var norm := Challenge.encode(int(c["preset"]), int(c["seed"]))
+	if sync or not is_inside_tree():
+		_challenge_ready(norm, Challenge.generate(norm))
+		return true
+	show_toast(texts.ui("challenge_wait"))
+	if _challenge_thread != null and _challenge_thread.is_started():
+		_challenge_thread.wait_to_finish()
+	_challenge_thread = Thread.new()
+	_challenge_thread.start(func():
+		var d := Challenge.generate(norm)
+		_challenge_ready.call_deferred(norm, d))
+	return true
+
+
+func _challenge_ready(code: String, d: Dictionary) -> void:
+	if _challenge_thread != null and _challenge_thread.is_started() and not _challenge_thread.is_alive():
+		_challenge_thread.wait_to_finish()
+	if d.is_empty():
+		show_toast(texts.ui("challenge_bad"))
+		return
+	_drop_coach()
+	daily_key = "challenge:" + code
+	daily_level = d
+	menu.close()
+	_load_current()
+
+
+func _exit_tree() -> void:
+	if _challenge_thread != null and _challenge_thread.is_started():
+		_challenge_thread.wait_to_finish()
+
+
 ## Пасхалка «Ночная смена»: с 3:00 до 3:59 по часам телефона оплата вдвое.
 func night_shift() -> bool:
 	var h := clock_hour if clock_hour >= 0 else int(Time.get_time_dict_from_system()["hour"])
@@ -550,6 +629,17 @@ func share_daily(key: String = "") -> String:
 	if not daily.has(key):
 		return ""
 	var txt := Daily.share_text(texts, key, daily[key], Daily.streak(daily, key))
+	DisplayServer.clipboard_set(txt)
+	show_toast(texts.ui("copied"))
+	return txt
+
+
+func share_challenge() -> String:
+	if not is_challenge() or not daily.has(daily_key):
+		return ""
+	var rec: Dictionary = daily[daily_key]
+	var txt: String = texts.ui("challenge_share", {"code": daily_key.substr(10), "m": int(rec.get("moves", 0)), "min": int(rec.get("min", 0))})
+	txt += "\n" + Daily.STORE_URL
 	DisplayServer.clipboard_set(txt)
 	show_toast(texts.ui("copied"))
 	return txt

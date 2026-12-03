@@ -17,6 +17,7 @@ var screen := "home"
 var _confirm_reset := false
 var _buttons: Array[Button] = []
 var _tiles: Array[Button] = []
+var _extras: Array[Control] = []  ## прочие элементы экрана (поле кода вызова)
 var _t0 := 0.0
 
 
@@ -52,6 +53,9 @@ func _clear() -> void:
 		b.queue_free()
 	for t in _tiles:
 		t.queue_free()
+	for x in _extras:
+		x.queue_free()
+	_extras.clear()
 	_buttons.clear()
 	_tiles.clear()
 
@@ -102,18 +106,22 @@ func _rebuild() -> void:
 		"settings": _build_settings()
 		"howto": _build_howto()
 		"shop": _build_shop()
+		"challenge": _build_challenge()
 	queue_redraw()
 
 
 func _build_home() -> void:
 	var next: int = game.next_unsolved()
 	var cont := _button(_t("btn_continue", {"n": next + 1}), func(): play_requested.emit(next), true)
+	var chal := _button(_t("btn_challenge"), func(): open("challenge"))
+	cont.add_theme_font_size_override("font_size", 28)
+	chal.add_theme_font_size_override("font_size", 28)
 	var orders := _button(_t("btn_orders"), func(): open("orders"))
 	var sett := _button(_t("btn_settings"), func(): open("settings"))
 	var shop := _button(_t("btn_shop"), func(): open("shop"))
 	for b in [orders, shop, sett]:
 		b.add_theme_font_size_override("font_size", 26)
-	_stack([_daily_button(), cont, [orders, shop, sett]])
+	_stack([_daily_button(), [cont, chal], [orders, shop, sett]])
 
 
 ## Заказ дня: не сыгран — играть; сыгран — «готово · серия N», касание = поделиться.
@@ -214,6 +222,29 @@ func _draw_shop(font: Font) -> void:
 		draw_string(font, r.position + Vector2(8, r.size.y - 10), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16, 22, col)
 
 
+## Вызов другу (T-40): новый вызов или код друга.
+var code_edit: LineEdit
+
+
+func _build_challenge() -> void:
+	var neu := _button(_t("challenge_new"), func(): game.new_challenge(), true)
+	code_edit = LineEdit.new()
+	code_edit.placeholder_text = _t("challenge_hint")
+	code_edit.add_theme_font_size_override("font_size", 32)
+	code_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	code_edit.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_DEFAULT
+	code_edit.text_submitted.connect(func(t): game.play_challenge(t))
+	add_child(code_edit)
+	_extras.append(code_edit)
+	var play := _button(_t("challenge_play"), func(): game.play_challenge(code_edit.text))
+	var back := _button(_t("btn_back"), func(): open("home"))
+	_stack([neu, play, back])
+	# поле кода — над кнопкой «Играть по коду»
+	code_edit.size = Vector2(size.x - 32, 90)
+	code_edit.position = Vector2(16, play.position.y - 106)
+	neu.position.y = code_edit.position.y - 126
+
+
 func _build_settings() -> void:
 	var s: Dictionary = game.settings
 	var lang := _button(_t("set_lang", {"v": _t("lang_name")}), _next_lang)
@@ -286,6 +317,9 @@ func _draw() -> void:
 			_draw_header(font, _t("btn_settings"), "")
 		"howto":
 			_draw_howto(font)
+		"challenge":
+			_draw_header(font, _t("challenge_title"), "")
+			draw_multiline_string(font, Vector2(32, 170), _t("challenge_sub"), HORIZONTAL_ALIGNMENT_LEFT, size.x - 64, 30, 3, PixelArt.C["text_dim"])
 		"shop":
 			_draw_header(font, _t("btn_shop"), "")
 			_draw_wallet(font)
