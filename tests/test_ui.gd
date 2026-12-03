@@ -340,15 +340,22 @@ func test_howto_first_launch() -> bool:
 	return ok()
 
 
-## Заказ 2 («Школа музыки», не больше 6 труб): напор в норме при 7 трубах,
+## Заказ «не больше N труб» (баг с заказа 2 старого пака): напор в норме при лишних трубах,
 ## а игрок не видел почему. Теперь счётчик «труб 7/6» и реплика с числами.
 func test_max_pipes_counter_shows_why() -> bool:
 	var Order = load("res://game/logic/order.gd")
 	var m := _make()
 	m.save_path = "user://test_progress_orders.json"
-	m.load_pack(m.levels, 1)
+	var first := -1
+	for k in m.levels.size():
+		var oo: Dictionary = m.levels[k].get("order", {})
+		if oo.has("hard") and oo["hard"]["type"] == "max_pipes":
+			first = k
+			break
+	check(first >= 0, "в паке есть заказ «не больше N труб»")
+	m.load_pack(m.levels, maxi(0, first))
 	var o: Dictionary = m.level.order
-	check_eq(String(o["hard"]["type"]), "max_pipes", "у заказа 2 условие на число труб")
+	check_eq(String(o["hard"]["type"]), "max_pipes", "у заказа условие на число труб")
 	var n := int(o["hard"]["n"])
 	var sols: Array = Order.analyze(m.level)
 	var over := -1
