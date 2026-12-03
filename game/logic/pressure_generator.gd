@@ -42,6 +42,8 @@ const DEFAULTS := {
 	"attempts": 60,
 	"order": false,          ## режим заказа (T-18): уровень сразу с заказом клиента
 	"order_max_winners": 16, ## в режиме заказа решений может быть больше — их отсекает условие
+	"order_want": "",        ## нужное условие (кампания T-29): "" любое, "none" без условия, иначе тип
+	"moves_floor": -1,       ## минимум касаний от старта; -1 — по Order.moves_floor
 }
 
 var params := {}
@@ -246,7 +248,11 @@ func _try(rng):
 	# --- 7. заказ клиента (режим заказа) ---
 	var order := {}
 	if order_mode:
-		order = Order.make(lv, rng.fork("order"), sols)
+		var want := String(params["order_want"])
+		order = Order.make(lv, rng.fork("order"), sols, want)
+		if want != "" and want != "none" and not order.has("hard"):
+			_reject("нет нужного условия клиента")
+			return null
 		if not order.has("hard") and int(sol["winners"]) > int(params["max_winners"]):
 			_reject("много решений, а условия клиента нет")
 			return null
@@ -440,7 +446,8 @@ func _scramble(rng, lv, sols: Array = []) -> bool:
 			continue
 		if not sols.is_empty():
 			Order.recompute_moves(lv, sols)
-			if int(sols[0]["moves"]) < Order.moves_floor(lv, sols):
+			var fl := int(params["moves_floor"])
+			if int(sols[0]["moves"]) < (fl if fl >= 0 else Order.moves_floor(lv, sols)):
 				continue
 		return true
 	return false

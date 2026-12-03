@@ -133,7 +133,9 @@ static func _would_connect(lv, target: PackedByteArray, wet: PackedByteArray, i:
 
 ## Составить заказ для уровня. rng — SeededRng. Возвращает словарь заказа.
 ## sols — готовый Order.analyze (с касаниями от текущего старта), чтобы не гонять решатель снова.
-static func make(lv, rng, sols: Array = []) -> Dictionary:
+## want — какое условие нужно (для кампании T-29): "" — любое, "none" — без условия,
+## иначе тип условия; если такого нет, заказ возвращается без "hard".
+static func make(lv, rng, sols: Array = [], want: String = "") -> Dictionary:
 	if sols.is_empty():
 		sols = analyze(lv)
 	var order := {"client_id": rng.rand_int(0, 9999)}
@@ -174,6 +176,10 @@ static func make(lv, rng, sols: Array = []) -> Dictionary:
 		options.append(rng.pick(tap_opts))
 	# условие должно оставлять головоломку точной: под ним ≤ MAX_OK решений
 	options = options.filter(func(o): return _count_ok(o, sols) <= MAX_OK)
+	if want == "none":
+		options = []
+	elif want != "":
+		options = options.filter(func(o): return o["type"] == want)
 	if not options.is_empty():
 		order["hard"] = rng.pick(options)
 	# бонус: минимум поворотов среди решений, выполняющих жёсткое условие, + небольшой запас
