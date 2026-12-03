@@ -41,6 +41,25 @@ const C := {
 
 static var _cache := {}
 
+## Мастерская (T-32): материал труб и цвет воды — меняют палитру всех труб игры.
+## [тёмный контур, тело, блик, канал]
+const MATERIALS := {
+	"copper": ["5a3a22", "b0743f", "e6a96a", "7a4c2a"],
+	"pvc": ["7d8590", "d9dde2", "ffffff", "a7aeb8"],
+	"brass": ["6b5418", "c9a227", "f3dc7a", "8f7420"],
+	"chrome": ["4a525e", "aeb7c4", "eef2f6", "6f7885"],
+	"gold": ["7a5a10", "e0b12e", "fff1a0", "a9821c"],
+}
+## [глубина, свет]
+const WATERS := {
+	"blue": ["1d4a86", "8fe3ff"],
+	"mint": ["136b55", "8ff5d0"],
+	"hot": ["8a2a12", "ffb36b"],
+	"violet": ["4a2580", "d9a8ff"],
+}
+static var pipe_mat := "copper"
+static var water := "blue"
+
 
 static func _img() -> Image:
 	var im := Image.create(T, T, false, Image.FORMAT_RGBA8)
@@ -54,9 +73,13 @@ static func _rect(im: Image, x0: int, y0: int, x1: int, y1: int, col: Color) -> 
 			im.set_pixel(x, y, col)
 
 
+static var _images := {}  ## исходные картинки (перекраска не читает из видеопамяти)
+
+
 static func _tex(key: String, im: Image) -> ImageTexture:
 	var t := ImageTexture.create_from_image(im)
 	_cache[key] = t
+	_images[key] = im
 	return t
 
 
@@ -90,7 +113,12 @@ static func cell_tile(kind: String) -> ImageTexture:
 
 
 ## Труба с концами mask (бит d: 0=N 1=E 2=S 3=W). Канал внутри — тёмный (сухо).
-static func pipe(mask: int) -> ImageTexture:
+static func pipe(mask: int, mat: String = "") -> ImageTexture:
+	if mat == "":
+		mat = pipe_mat
+	if mat != "copper":
+		pipe(mask, "copper")
+		return _recolor(_images["pipe_%d" % mask], "pipe_%d_%s" % [mask, mat], mat)
 	var key := "pipe_%d" % mask
 	if _cache.has(key):
 		return _cache[key]
@@ -102,6 +130,28 @@ static func pipe(mask: int) -> ImageTexture:
 				continue
 			_arm(im, d, pass_i)
 		_hub(im, pass_i)
+	return _tex(key, im)
+
+
+## Та же картинка в другом материале: медные цвета палитры → цвета материала.
+static func _recolor(src: Image, key: String, mat: String) -> ImageTexture:
+	if _cache.has(key):
+		return _cache[key]
+	var im: Image = src.duplicate()
+	im.convert(Image.FORMAT_RGBA8)
+	var from: Array = MATERIALS["copper"]
+	var to: Array = MATERIALS[mat]
+	var swap := {}
+	for k in from.size():
+		swap[Color(from[k]).to_html(false)] = Color(to[k])
+	for y in im.get_height():
+		for x in im.get_width():
+			var c: Color = im.get_pixel(x, y)
+			if c.a > 0.0:
+				var h := c.to_html(false)
+				if swap.has(h):
+					var n: Color = swap[h]
+					im.set_pixel(x, y, Color(n.r, n.g, n.b, c.a))
 	return _tex(key, im)
 
 
@@ -215,8 +265,9 @@ static func drop() -> ImageTexture:
 
 
 ## Цвет воды по напору: t = 0 (еле течёт) … 1 (полный напор).
-static func water_color(t: float) -> Color:
-	return (C["water_lo"] as Color).lerp(C["water_hi"], clampf(t, 0.0, 1.0))
+static func water_color(t: float, w: String = "") -> Color:
+	var pal: Array = WATERS[w if w != "" else water]
+	return Color(pal[0]).lerp(Color(pal[1]), clampf(t, 0.0, 1.0))
 
 
 ## Стиль кнопок и панели: плоский, без скруглений, медная рамка.

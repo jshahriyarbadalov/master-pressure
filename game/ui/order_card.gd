@@ -144,7 +144,10 @@ func _draw() -> void:
 	draw_rect(Rect2(30, 22, 52, 52), Color("e2d3b0"))
 	draw_texture_rect(Themes.icon(data.get("theme", "")), Rect2(32, 24, 48, 48), false)
 	# штамп вызова (наклонный)
-	_stamp(Vector2(w - 92, 46), texts.ui("call", {"n": int(data.get("call_no", 0))}), RED, 18, -0.12)
+	if data.get("night", false):
+		_stamp(Vector2(w - 130, 46), texts.ui("night_stamp"), Color("3b5bdb"), 18, -0.12)
+	else:
+		_stamp(Vector2(w - 92, 46), texts.ui("call", {"n": int(data.get("call_no", 0))}), RED, 18, -0.12)
 	# облачко реплики с хвостиком к иконке
 	var b := Rect2(30, 100, w - 60, 80)
 	draw_rect(b.grow(2), PAPER_EDGE)

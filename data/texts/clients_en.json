@@ -341,6 +341,37 @@
   "share_moves": "💧 moves: {m} (best path — {min})",
   "share_bonus": "⭐ with bonus",
   "share_hint": "💡 with a hint",
-  "share_streak": "🔥 streak: {n} days"
+  "share_streak": "🔥 streak: {n} days",
+  "night_line": "Three a.m. and you're on call? I'll pay double.",
+  "night_stamp": "NIGHT SHIFT ×2",
+  "gold_unlocked": "The Master noticed you: golden pipes!",
+  "btn_shop": "Workshop",
+  "shop_pipes": "Pipes",
+  "shop_water": "Water",
+  "shop_selected": "selected",
+  "shop_owned": "owned",
+  "not_enough": "{n} ₼ short — fix more orders",
+  "bought": "Bought!",
+  "shop_egg": "secret",
+  "items": {
+   "copper": "Copper",
+   "pvc": "Plastic",
+   "brass": "Brass",
+   "chrome": "Chrome",
+   "gold": "Gold",
+   "blue": "Blue",
+   "mint": "Mint",
+   "hot": "Hot",
+   "violet": "Violet"
+  }
+ },
+ "secret": {
+  "master": {
+   "name": "The Master",
+   "place": "workshop, basement",
+   "complaint": "Let's see what you've learned. Draw the first letter of my name in water.",
+   "thanks": "What handwriting. Now you're a Master.",
+   "theme": "garage"
+  }
  }
 }

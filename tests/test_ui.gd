@@ -270,7 +270,7 @@ func test_menu_flow() -> bool:
 	var menu = m.menu
 	menu.open("home")
 	check(menu.visible, "меню открыто")
-	check(menu._buttons.size() == 4, "на главном четыре кнопки: заказ дня, продолжить, заказы, настройки")
+	check(menu._buttons.size() == 5, "на главном пять кнопок: заказ дня, продолжить, заказы, мастерская, настройки")
 	for b in menu._buttons:
 		check(b.position.y >= 1280 * 2.0 / 3.0 - 1, "кнопка «%s» в нижней трети" % b.text)
 	var texts: Array = menu._buttons.map(func(b): return b.text)
@@ -421,5 +421,44 @@ func test_hint_solves_order_without_bonus() -> bool:
 	check_eq(m.money, 1000 - 20 * used + int(m.level.order["pay"]), "списано 20 ₼ за подсказку, оплата без премии")
 	check_eq(m.btn_next.text, "Дальше", "после выполнения — снова «Дальше»")
 	check(m.card.bonus_l.text.contains("премии нет"), "на карточке видно, что премии не будет")
+	m.queue_free()
+	return ok()
+
+
+## Мастерская (T-32): купить на заработанное, выбрать, сохранить.
+func test_workshop() -> bool:
+	var PixelArt = load("res://game/ui/pixel_art.gd")
+	var m := _make()
+	m.owned = ["copper", "blue"]
+	m.look = {"pipe": "copper", "water": "blue"}
+	m.money = 100
+	m.menu.open("shop")
+	check_eq(m.menu._tiles.size(), 9, "9 товаров: 5 материалов и 4 цвета воды")
+	for t in m.menu._tiles:
+		check(t.size.x >= 96.0, "плитка ≥ 48 dp")
+	check_eq(m.shop_tap("chrome"), "short", "на хром (300 ₼) не хватает")
+	check_eq(m.money, 100, "деньги не списаны")
+	check_eq(m.shop_tap("pvc"), "bought", "пластик за 80 ₼ куплен")
+	check_eq(m.money, 20, "списано 80 ₼")
+	check(PixelArt.pipe_mat == "pvc", "трубы стали пластиковыми")
+	check_eq(m.shop_tap("copper"), "selected", "медь выбирается бесплатно")
+	check_eq(m.shop_tap("pvc"), "selected", "купленное выбирается снова без оплаты")
+	check_eq(m.money, 20, "повторный выбор денег не стоит")
+	m.save_progress()
+	m.owned = ["copper", "blue"]
+	m.look = {"pipe": "copper", "water": "blue"}
+	m._load_progress(m.levels.size())
+	check(m.owned.has("pvc") and m.look["pipe"] == "pvc", "покупка и выбор сохранились")
+	PixelArt.pipe(0b0110, "pvc")
+	var a: Image = PixelArt._images["pipe_%d_pvc" % 0b0110]
+	var b: Image = PixelArt._images["pipe_%d" % 0b0110]
+	var diff := 0
+	for y in a.get_height():
+		for x in a.get_width():
+			if a.get_pixel(x, y).a > 0.0 and not a.get_pixel(x, y).is_equal_approx(b.get_pixel(x, y)):
+				diff += 1
+	check(diff > 20, "текстура трубы перекрашена (%d пикселей)" % diff)
+	m.look = {"pipe": "copper", "water": "blue"}
+	m.apply_look()
 	m.queue_free()
 	return ok()

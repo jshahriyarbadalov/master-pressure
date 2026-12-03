@@ -101,6 +101,7 @@ func _rebuild() -> void:
 		"orders": _build_orders()
 		"settings": _build_settings()
 		"howto": _build_howto()
+		"shop": _build_shop()
 	queue_redraw()
 
 
@@ -109,7 +110,10 @@ func _build_home() -> void:
 	var cont := _button(_t("btn_continue", {"n": next + 1}), func(): play_requested.emit(next), true)
 	var orders := _button(_t("btn_orders"), func(): open("orders"))
 	var sett := _button(_t("btn_settings"), func(): open("settings"))
-	_stack([_daily_button(), cont, [orders, sett]])
+	var shop := _button(_t("btn_shop"), func(): open("shop"))
+	for b in [orders, shop, sett]:
+		b.add_theme_font_size_override("font_size", 26)
+	_stack([_daily_button(), cont, [orders, shop, sett]])
 
 
 ## Заказ дня: не сыгран — играть; сыгран — «готово · серия N», касание = поделиться.
@@ -146,6 +150,68 @@ func _build_orders() -> void:
 		_tiles.append(b)
 	var back := _button(_t("btn_back"), func(): open("home"))
 	_stack([back])
+
+
+## Мастерская (T-32): плитки товаров — трубы (ряд материалов) и вода (ряд цветов).
+const Shop = preload("res://game/logic/shop.gd")
+var _shop_ids := []
+
+
+func _build_shop() -> void:
+	_shop_ids = []
+	var gap := 12.0
+	var cols := 3
+	var tile := minf(150.0, (size.x - gap * (cols + 1)) / cols)
+	var left := (size.x - (cols * tile + (cols - 1) * gap)) / 2.0
+	var y := size.y * 0.28
+	for kind in ["pipe", "water"]:
+		y += 50.0  # подпись раздела
+		var ids := Shop.ITEMS.filter(func(it): return it[1] == kind).map(func(it): return it[0])
+		for k in ids.size():
+			var b := Button.new()
+			b.focus_mode = Control.FOCUS_NONE
+			b.position = Vector2(left + (k % cols) * (tile + gap), y + (k / cols) * (tile + gap))
+			b.size = Vector2(tile, tile)
+			for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+				b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+			var id: String = ids[k]
+			b.pressed.connect(func():
+				game.shop_tap(id)
+				queue_redraw())
+			add_child(b)
+			_tiles.append(b)
+			_shop_ids.append(id)
+		y += ceili(float(ids.size()) / cols) * (tile + gap)
+	var back := _button(_t("btn_back"), func(): open("home"))
+	_stack([back])
+
+
+func _draw_shop(font: Font) -> void:
+	var names: Dictionary = game.texts.data["ui"]["items"]
+	var shown := {}
+	for k in _tiles.size():
+		var b := _tiles[k]
+		var id: String = _shop_ids[k]
+		var kind := Shop.kind(id)
+		if not shown.has(kind):
+			shown[kind] = true
+			draw_string(font, b.position + Vector2(0, -14), _t("shop_pipes" if kind == "pipe" else "shop_water"), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, PixelArt.C["text_dim"])
+		var r := Rect2(b.position, b.size)
+		var sel: bool = game.look[kind] == id
+		var have: bool = game.owned.has(id)
+		draw_rect(r, Color("f2c14e") if sel else (Color("57c785") if have else Color("3a4256")))
+		draw_rect(r.grow(-4), PixelArt.C["cell"])
+		# образец: угол трубы с водой в этом материале / этого цвета
+		var pr := Rect2(r.position + Vector2(r.size.x * 0.27, 6), Vector2(r.size.x * 0.46, r.size.x * 0.46))
+		var mat: String = id if kind == "pipe" else game.look["pipe"]
+		var wat: String = id if kind == "water" else game.look["water"]
+		draw_texture_rect(PixelArt.pipe(0b0110, mat), pr, false)
+		draw_texture_rect(PixelArt.channel(0b0110), pr, false, PixelArt.water_color(0.7, wat))
+		var name: String = names[id]
+		draw_string(font, r.position + Vector2(8, r.size.y - 36), name, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16, 22, PixelArt.C["text"])
+		var label := _t("shop_selected") if sel else (_t("shop_owned") if have else "%d ₼" % Shop.price(id))
+		var col := Color("f2c14e") if sel else (Color("57c785") if have else (PixelArt.C["text"] if game.money >= Shop.price(id) else Color("e4573d")))
+		draw_string(font, r.position + Vector2(8, r.size.y - 10), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16, 22, col)
 
 
 func _build_settings() -> void:
@@ -220,6 +286,10 @@ func _draw() -> void:
 			_draw_header(font, _t("btn_settings"), "")
 		"howto":
 			_draw_howto(font)
+		"shop":
+			_draw_header(font, _t("btn_shop"), "")
+			_draw_wallet(font)
+			_draw_shop(font)
 
 
 func _draw_header(font: Font, title: String, sub: String) -> void:
@@ -237,6 +307,31 @@ func _draw_wallet(font: Font) -> void:
 
 
 ## Заголовок: «ДАВЛЕНИЕ» и труба, по которой бежит вода.
+## Пасхалка «Мастер»: 7 касаний по манометру в заголовке — секретный заказ.
+var _gauge_taps := 0
+
+
+## Прямоугольник манометра в трубе заголовка (та же раскладка, что в _draw_title).
+func gauge_rect() -> Rect2:
+	var cell := 80.0
+	var count := int(size.x / cell)
+	var x0 := (size.x - count * cell) / 2
+	return Rect2(x0 + (count - 1) * cell, size.y * 0.34, cell, cell)
+
+
+func _gui_input(e: InputEvent) -> void:
+	if screen != "home":
+		return
+	var pressed: bool = (e is InputEventMouseButton and e.pressed) or (e is InputEventScreenTouch and e.pressed)
+	if pressed and gauge_rect().grow(16).has_point(e.position):
+		_gauge_taps += 1
+		game.play("plink")
+		queue_redraw()
+		if _gauge_taps >= 7:
+			_gauge_taps = 0
+			game.play_secret()
+
+
 func _draw_title(font: Font) -> void:
 	_draw_wallet(font)
 	var title := _t("app_title")
@@ -261,7 +356,8 @@ func _draw_title(font: Font) -> void:
 			draw_texture_rect(PixelArt.channel(0b0010), r, false, PixelArt.water_color(1.0))
 			draw_texture_rect(PixelArt.tank(), r, false)
 		elif k == count - 1:
-			draw_texture_rect(PixelArt.gauge("ok"), r, false)
+			# после каждого касания стрелка «давления» краснеет — намёк, что тут что-то есть
+			draw_texture_rect(PixelArt.gauge("ok" if _gauge_taps < 3 else "low"), r, false)
 		else:
 			draw_texture_rect(PixelArt.pipe(0b1010), r, false)
 			var wave := 0.82 + 0.18 * sin(t * 6.0 - k * 0.9)
