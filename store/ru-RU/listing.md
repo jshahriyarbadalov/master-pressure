@@ -33,12 +33,14 @@ Pipe Pressure
 
 ## Контакты
 Электронная почта: адрес разработчика из профиля Play Console.
-Сайт: https://github.com/jshahriyarbadalov/master-pressure
+Сайт: https://github.com/jshahriyarbadalov/pipe-pressure-privacy
 
 ## Политика конфиденциальности (URL)
-https://github.com/jshahriyarbadalov/master-pressure/blob/develop/store/PRIVACY.md
+https://github.com/jshahriyarbadalov/pipe-pressure-privacy
 
 ## Графика
 - Значок 512×512: `store/icon_512.png`
 - Баннер 1024×500: `store/feature_graphic.png`
 - Скриншоты телефона 720×1280 (в этом порядке): `store/ru-RU/screenshots/1_win.png` … `6_howto.png`
+- Скриншоты планшета 7″ (1200×1920): `store/ru-RU/tablet7/1_win.png` … `4_orders.png`
+- Скриншоты планшета 10″ (1600×2560): `store/ru-RU/tablet10/1_win.png` … `4_orders.png`
