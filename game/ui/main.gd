@@ -36,7 +36,7 @@ var sound_on := true
 var vibration_on := true
 ## Тесты и скриншоты могут скрыть строку отладки и в отладочной сборке.
 var show_debug := true
-var settings := {"sound": true, "vibration": true, "left_hand": false, "seen_howto": false}
+var settings := {"sound": true, "vibration": true, "left_hand": false, "seen_howto": false, "lang": ""}
 var done := {}             ## индекс уровня -> 1 выполнен, 2 выполнен с премией
 var menu: Menu
 var btn_menu: Button
@@ -58,7 +58,7 @@ func _ready() -> void:
 	if board != null:
 		return  # уже инициализирован (тесты вызывают _ready вручную)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	texts = OrderTexts.new("ru")
+	texts = OrderTexts.new(OrderTexts.detect(OS.get_locale()))
 	bg = ColorRect.new()
 	bg.color = PixelArt.C["bg"]
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -75,6 +75,7 @@ func _ready() -> void:
 		add_child(pl)
 		_players.append(pl)
 	card = OrderCard.new()
+	card.texts = texts
 	add_child(card)
 	debug = Label.new()
 	debug.add_theme_font_size_override("font_size", 18)
@@ -84,13 +85,17 @@ func _ready() -> void:
 	add_child(board)
 	board.cell_tapped.connect(_on_cell_tapped)
 	btn_menu = _button("≡", open_menu)
-	btn_undo = _button("Отменить", undo)
-	btn_reset = _button("Заново", reset)
-	btn_next = _button("Дальше", next_level)
+	btn_undo = _button("", undo)
+	btn_reset = _button("", reset)
+	btn_next = _button("", next_level)
+	_apply_lang_texts()
 	resized.connect(_layout)
 	_layout()
 	var pack := _load_pack_levels()
-	load_pack(pack, _load_progress(pack.size()))
+	var start := _load_progress(pack.size())
+	if String(settings["lang"]) != "":
+		set_lang(String(settings["lang"]))
+	load_pack(pack, start)
 	apply_settings()
 	menu = Menu.new()
 	menu.game = self
@@ -144,9 +149,26 @@ func _load_progress(n: int) -> int:
 		var st: Dictionary = d.get("settings", {})
 		for k in settings:
 			if st.has(k):
-				settings[k] = bool(st[k])
+				settings[k] = String(st[k]) if k == "lang" else bool(st[k])
 		return clampi(int(d.get("index", 0)), 0, maxi(0, n - 1))
 	return 0
+
+
+## Язык: из настроек, а если не выбран — язык телефона.
+func set_lang(l: String) -> void:
+	settings["lang"] = l
+	texts = OrderTexts.new(l if l != "" else OrderTexts.detect(OS.get_locale()))
+	card.texts = texts
+	_apply_lang_texts()
+	if level != null:
+		_refresh()
+		_layout()  # высота карточки зависит от длины текстов
+
+
+func _apply_lang_texts() -> void:
+	btn_undo.text = texts.ui("btn_undo")
+	btn_reset.text = texts.ui("btn_restart")
+	btn_next.text = texts.ui("btn_next")
 
 
 func save_progress() -> void:
@@ -433,7 +455,7 @@ func _taps_line() -> String:
 		var p = result["taps"][j]
 		if p != null and int(p) >= int(level.req[level.taps[j]]):
 			ok += 1
-	return "Напор %d − протечки %d×%d = %d · краны %d/%d" % [level.H, result["leaks"], level.L, result["heff"], ok, level.taps.size()]
+	return texts.ui("status", {"h": level.H, "l": result["leaks"], "L": level.L, "e": result["heff"], "ok": ok, "t": level.taps.size()})
 
 
 ## Отладочная строка для прототипа: по seed уровень можно воспроизвести.

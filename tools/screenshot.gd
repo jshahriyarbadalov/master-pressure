@@ -27,6 +27,8 @@ func _initialize() -> void:
 	root.add_child(main)
 	if main.board == null:
 		main._ready()
+	if a.has("lang"):
+		main.set_lang(String(a["lang"]))
 	if a.has("store"):
 		main.show_debug = false  # как в релизе: без строки с seed
 	if a.has("menu"):
