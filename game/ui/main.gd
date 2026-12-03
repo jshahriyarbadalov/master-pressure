@@ -460,7 +460,9 @@ func _update_info() -> void:
 			"done": won, "bonus_ok": won and order_state.get("bonus_ok", false),
 			"status": _taps_line(),
 			"hint_used": hint_used,
-			"measure": texts.measure_text(meas), "measure_ok": meas.get("ok", true),
+			"measure": texts.measure_text(meas),
+			# зелёная плашка — только когда вода дошла до всех кранов: «0 труб из 4» на старте не успех
+			"measure_ok": meas.get("ok", true) and bool(result["connected"]),
 		})
 	else:
 		lines.append("Уровень %d/%d · поле %d×%d · ходов %d" % [index + 1, levels.size(), level.w, level.h, moves])
