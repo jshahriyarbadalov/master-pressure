@@ -330,6 +330,8 @@
   "btn_restart": "Yenidən",
   "btn_next": "Növbəti",
   "status": "Təzyiq {h} − sızma {l}×{L} = {e} · kranlar {ok}/{t}",
-  "bonus_chip": "≤ {n} fırlatma ×1,5"
+  "bonus_chip": "≤ {n} fırlatma ×1,5",
+  "btn_hint": "İpucu\n{cost} ₼",
+  "bonus_lost": "ipucu ilə — mükafatsız"
  }
 }

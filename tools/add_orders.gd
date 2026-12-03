@@ -31,7 +31,10 @@ func _init() -> void:
 		k += 1
 		if lv.order.has("hard"):
 			hard += 1
-		out.append(lv.to_dict())
+		var dd: Dictionary = lv.to_dict()
+		# решения — для подсказки мастера без решателя на телефоне (T-30)
+		dd["winners"] = Order.encode_rots(Order.analyze(lv))
+		out.append(dd)
 	pack["levels"] = out
 	var rooms := []
 	for d in out:

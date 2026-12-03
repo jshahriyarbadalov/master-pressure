@@ -30,6 +30,9 @@ var won := false
 var moves := 0        ## поворотов: касание +1, «Отменить» −1, «Заново» — 0
 var money := 0        ## кошелёк мастера, сохраняется
 var paid := false     ## оплата за текущий заказ уже начислена
+const HINT_COST := 20 ## цена подсказки мастера, ₼
+var hint_used := false ## в этом заказе брали подсказку — премии не будет
+var _sols := []        ## решения текущего уровня (Order.analyze) — считаются при первой подсказке
 var order_state := {} ## Order.check для текущего положения
 var texts = null
 var sound_on := true
@@ -87,7 +90,7 @@ func _ready() -> void:
 	btn_menu = _button("≡", open_menu)
 	btn_undo = _button("", undo)
 	btn_reset = _button("", reset)
-	btn_next = _button("", next_level)
+	btn_next = _button("", _next_or_hint)
 	_apply_lang_texts()
 	resized.connect(_layout)
 	_layout()
@@ -168,7 +171,58 @@ func set_lang(l: String) -> void:
 func _apply_lang_texts() -> void:
 	btn_undo.text = texts.ui("btn_undo")
 	btn_reset.text = texts.ui("btn_restart")
-	btn_next.text = texts.ui("btn_next")
+	_update_next_button()
+
+
+## Правая кнопка: пока заказ не выполнен — «Подсказка · 20 ₼», потом — «Дальше».
+func _update_next_button() -> void:
+	if btn_next == null:
+		return
+	var hint_mode: bool = level != null and not won and not level.order.is_empty()
+	if hint_mode:
+		btn_next.text = texts.ui("btn_hint", {"cost": HINT_COST})
+		btn_next.add_theme_font_size_override("font_size", 22)
+		btn_next.disabled = money < HINT_COST
+	else:
+		btn_next.text = texts.ui("btn_next")
+		btn_next.remove_theme_font_size_override("font_size")
+		btn_next.disabled = not won
+
+
+func _next_or_hint() -> void:
+	if won:
+		next_level()
+	else:
+		hint()
+
+
+## Подсказка мастера: за HINT_COST ₼ одна труба встаёт как в ближайшем решении,
+## выполняющем условие клиента. Премия за этот заказ после подсказки не даётся.
+func hint() -> bool:
+	if level == null or won or level.order.is_empty() or money < HINT_COST:
+		return false
+	if _sols.is_empty():
+		var stored: Array = levels[index].get("winners", []) if index < levels.size() else []
+		_sols = Order.from_rots(level, Order.decode_rots(stored)) if not stored.is_empty() else Order.analyze(level)
+	var h: Dictionary = Order.hint(level, level.order, _sols, result.get("wet", PackedByteArray()))
+	if h.is_empty():
+		return false
+	var i: int = h["cell"]
+	var guard := 0
+	while level.rots[i] != int(h["rot"]) and guard < 4:
+		level.rotate_cell(i)
+		undo_stack.append(i)
+		moves += 1
+		guard += 1
+	money -= HINT_COST
+	hint_used = true
+	board.animate_rotate(i)
+	board.highlight(i)
+	play("coin")
+	vibrate(20)
+	save_progress()
+	_refresh()
+	return true
 
 
 func save_progress() -> void:
@@ -279,6 +333,8 @@ func _load_current() -> void:
 	moves = 0
 	won = false
 	paid = false
+	hint_used = false
+	_sols = []
 	_prev_ok = 0
 	_prev_hard_fail = false
 	var th := Themes.by_index(index)
@@ -353,6 +409,9 @@ func _refresh() -> void:
 			_celebrate(false)
 	else:
 		order_state = Order.check(level, level.order, result, moves)
+		if hint_used and order_state["bonus_ok"]:
+			order_state["bonus_ok"] = false
+			order_state["pay"] = int(level.order.get("pay", 0))
 		won = order_state["done"]
 		if won and not paid:
 			paid = true
@@ -372,7 +431,7 @@ func _refresh() -> void:
 	if ok_now > _prev_ok and not won:
 		play("plink")
 	_prev_ok = ok_now
-	btn_next.disabled = not won
+	_update_next_button()
 	btn_undo.disabled = won or undo_stack.is_empty()
 	_update_info()
 
@@ -400,6 +459,7 @@ func _update_info() -> void:
 			"money": money, "call_no": int(o.get("client_id", 0)) % 1000,
 			"done": won, "bonus_ok": won and order_state.get("bonus_ok", false),
 			"status": _taps_line(),
+			"hint_used": hint_used,
 			"measure": texts.measure_text(meas), "measure_ok": meas.get("ok", true),
 		})
 	else:

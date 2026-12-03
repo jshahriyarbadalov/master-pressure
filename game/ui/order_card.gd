@@ -69,7 +69,7 @@ func show_order(d: Dictionary) -> void:
 	hard_l.visible = hard_l.text != ""
 	meas_l.text = d.get("measure", "")
 	meas_l.visible = hard_l.visible and meas_l.text != ""
-	bonus_l.text = texts.ui("bonus_chip", {"n": int(d.get("bonus_n", 0))})
+	bonus_l.text = texts.ui("bonus_lost") if d.get("hint_used", false) else texts.ui("bonus_chip", {"n": int(d.get("bonus_n", 0))})
 	moves_l.text = texts.ui("moves", {"moves": int(d.get("moves", 0)), "limit": int(d.get("bonus_n", 0))})
 	pay_l.text = texts.ui("pay", {"pay": int(d.get("pay", 0))})
 	wallet_l.text = texts.ui("wallet", {"money": int(d.get("money", 0))})

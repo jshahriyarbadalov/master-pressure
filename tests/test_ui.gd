@@ -383,3 +383,34 @@ func _solve(m) -> void:
 		if Order.check(lv, lv.order, PressureEval.evaluate(lv, sl["mask"]), 0)["done"]:
 			_tap_to(m, sl["plan"])
 			return
+
+
+## Подсказка мастера (T-30): за 20 ₼ одна труба встаёт правильно; подсказками
+## заказ всегда доводится до выполнения условия клиента, премии нет.
+func test_hint_solves_order_without_bonus() -> bool:
+	var m := _make()
+	var k := -1
+	for i in m.levels.size():
+		if m.levels[i].get("order", {}).has("hard"):
+			k = i
+			break
+	m.load_pack(m.levels, k)
+	m.money = 0
+	m._refresh()
+	check(m.btn_next.disabled, "без денег подсказка недоступна")
+	check(not m.hint(), "без денег подсказки нет")
+	m.money = 1000
+	m._refresh()
+	check(not m.btn_next.disabled and m.btn_next.text.begins_with("Подсказка"), "кнопка «Подсказка» вместо «Дальше»")
+	var used := 0
+	while not m.won and used < 60:
+		check(m.hint(), "подсказка %d сработала" % (used + 1))
+		used += 1
+	check(m.won, "подсказки довели заказ до выполнения (%d шт.)" % used)
+	check(m.order_state["hard_ok"], "условие клиента выполнено")
+	check(not m.order_state["bonus_ok"], "с подсказкой премии нет")
+	check_eq(m.money, 1000 - 20 * used + int(m.level.order["pay"]), "списано 20 ₼ за подсказку, оплата без премии")
+	check_eq(m.btn_next.text, "Дальше", "после выполнения — снова «Дальше»")
+	check(m.card.bonus_l.text.contains("без премии"), "на карточке видно, что премии не будет")
+	m.queue_free()
+	return ok()
