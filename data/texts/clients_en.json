@@ -363,7 +363,19 @@
    "mint": "Mint",
    "hot": "Hot",
    "violet": "Violet"
-  }
+  },
+  "tut_tank": "This is the tank. Water comes from here.",
+  "tut_tap": "This is the client's tap. Get the water here.",
+  "tut_rotate": "Tap the pipe to rotate it.",
+  "tut_gauge": "Water's here! A tap shows «have / need»: {have} arrived, {need} needed. Green means enough pressure.",
+  "tut_leak": "Red drops mean a leak: water escapes and the whole network loses 2 pressure.",
+  "tut_fix": "Rotate the pipe to close the leak.",
+  "tut_loss": "Every pipe costs 1 pressure: {h} in the tank, {have} at the tap. Bends and junctions cost too.",
+  "coach_bonus": "Finish in {n} moves to earn a ×1.5 bonus.",
+  "coach_hard": "The client's condition. The counter on the right must turn green, or the order won't count.",
+  "coach_next": "Got it",
+  "coach_skip": "Skip tutorial",
+  "btn_tutorial": "Tutorial"
  },
  "secret": {
   "master": {
@@ -371,6 +383,13 @@
    "place": "workshop, basement",
    "complaint": "Let's see what you've learned. Draw the first letter of my name in water.",
    "thanks": "What handwriting. Now you're a Master.",
+   "theme": "garage"
+  },
+  "mentor": {
+   "name": "Mentor",
+   "place": "training call",
+   "complaint": "Let me show you the basics — it takes a minute.",
+   "thanks": "Great! You're ready for real calls.",
    "theme": "garage"
   }
  }

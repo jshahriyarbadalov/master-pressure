@@ -10,6 +10,9 @@ const Order = preload("res://game/logic/order.gd")
 const OrderTexts = preload("res://game/logic/order_texts.gd")
 const Daily = preload("res://game/logic/daily.gd")
 const Shop = preload("res://game/logic/shop.gd")
+const Coach = preload("res://game/ui/coach.gd")
+const Pieces = preload("res://game/logic/pieces.gd")
+const TUTORIAL := "res://levels/tutorial/lessons.json"
 const PixelArt = preload("res://game/ui/pixel_art.gd")
 const Themes = preload("res://game/ui/themes.gd")
 const OrderCard = preload("res://game/ui/order_card.gd")
@@ -43,6 +46,13 @@ var toast: Label
 var clock_hour := -1   ## для тестов: подменить час; -1 — часы телефона
 var perfect := 0       ## заказы, решённые ровно за минимум касаний без подсказки (с первого раза)
 var gold := false      ## пасхалка «золотые трубы» получена (10 идеальных заказов)
+var coach                ## обучение во время игры (T-39)
+var tut_lessons := []    ## уроки обучения: уровень + шаги
+var tut_lesson := -1     ## текущий урок; -1 — обучения нет
+var tut_steps := []      ## шаги на экране сейчас (урок или подсказка к новому условию)
+var tut_step := -1
+var seen_coach := []
+var coach_delay := 0.9   ## пауза после победы в уроке (тесты ставят 0)     ## уже показанные подсказки: "bonus", "no_leaks", "max_pipes", …
 var owned := ["copper", "blue"]  ## купленное в Мастерской
 var look := {"pipe": "copper", "water": "blue"}  ## выбранные материал труб и цвет воды
 const GOLD_AFTER := 10
@@ -124,10 +134,16 @@ func _ready() -> void:
 	menu = Menu.new()
 	menu.game = self
 	add_child(menu)
+	coach = Coach.new()
+	add_child(coach)
+	coach.next_pressed.connect(_coach_advance)
+	coach.skip_pressed.connect(finish_tutorial)
 	add_child(toast)  # поверх всего, и меню тоже
 	_layout()
 	menu.play_requested.connect(_on_play_requested)
-	menu.open("home" if settings.get("seen_howto", false) else "howto")
+	menu.open("home")
+	if not settings.get("seen_howto", false):
+		start_tutorial.call_deferred()
 
 
 func _button(text: String, cb: Callable) -> Button:
@@ -175,6 +191,7 @@ func _load_progress(n: int) -> int:
 		perfect = int(d.get("perfect", 0))
 		gold = bool(d.get("gold", false))
 		owned = Array(d.get("owned", owned))
+		seen_coach = Array(d.get("seen_coach", []))
 		var lk: Dictionary = d.get("look", {})
 		for k in look:
 			if lk.has(k) and owned.has(lk[k]):
@@ -209,7 +226,11 @@ func _update_next_button() -> void:
 	if btn_next == null:
 		return
 	var hint_mode: bool = level != null and not won and not level.order.is_empty()
-	if hint_mode:
+	if tut_lesson >= 0:  # в уроке подсказка не нужна, «Дальше» ведёт наставник
+		btn_next.text = texts.ui("btn_next")
+		btn_next.add_theme_font_size_override("font_size", 34)
+		btn_next.disabled = true
+	elif hint_mode:
 		btn_next.text = texts.ui("btn_hint", {"cost": HINT_COST})
 		btn_next.add_theme_font_size_override("font_size", 22)
 		btn_next.disabled = money < HINT_COST
@@ -235,7 +256,7 @@ func _next_or_hint() -> void:
 ## Подсказка мастера: за HINT_COST ₼ одна труба встаёт как в ближайшем решении,
 ## выполняющем условие клиента. Премия за этот заказ после подсказки не даётся.
 func hint() -> bool:
-	if level == null or won or level.order.is_empty() or money < HINT_COST:
+	if level == null or won or level.order.is_empty() or money < HINT_COST or tut_lesson >= 0:
 		return false
 	if _sols.is_empty():
 		var stored: Array = _cur_dict().get("winners", [])
@@ -265,7 +286,7 @@ func save_progress() -> void:
 	var dd := {}
 	for k in done:
 		dd[str(k)] = done[k]
-	JsonIo.write(save_path, {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold, "owned": owned, "look": look})
+	JsonIo.write(save_path, {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold, "owned": owned, "look": look, "seen_coach": seen_coach})
 
 
 ## --- для меню ---
@@ -315,6 +336,15 @@ func reset_progress() -> void:
 
 
 func open_menu() -> void:
+	if tut_lesson >= 0 or coach.visible:
+		# выход в меню посреди обучения = «пропустить»
+		coach.hide_coach()
+		tut_steps = []
+		if tut_lesson >= 0:
+			tut_lesson = -1
+			settings["seen_howto"] = true
+			daily_key = ""
+			save_progress()
 	menu.open("home")
 
 
@@ -323,6 +353,7 @@ func _on_play_requested(i: int) -> void:
 	daily_key = ""
 	index = clampi(i, 0, levels.size() - 1)
 	_load_current()
+	_contextual_coach.call_deferred()
 
 
 ## Заказ дня (T-23): тот же уровень у всех в этот день.
@@ -336,6 +367,124 @@ func play_daily(key: String = "") -> void:
 	daily_level = d
 	menu.close()
 	_load_current()
+
+
+## ---------- Обучение (T-39) ----------
+
+## Два коротких урока на настоящем поле: повернуть трубу, «есть / нужно»,
+## протечка и потери напора. Запускается при первом входе и из «Настроек».
+func start_tutorial() -> void:
+	tut_lessons = JsonIo.read(TUTORIAL).get("lessons", [])
+	if tut_lessons.is_empty():
+		return
+	_tut_lesson(0)
+
+
+func _tut_lesson(k: int) -> void:
+	tut_lesson = k
+	daily_key = "tutorial:%d" % (k + 1)
+	daily_level = JsonIo.ints(tut_lessons[k]["level"])
+	menu.close()
+	_load_current()
+	tut_steps = tut_lessons[k]["steps"]
+	tut_step = -1
+	_coach_advance()
+
+
+func finish_tutorial() -> void:
+	coach.hide_coach()
+	var was := tut_lesson >= 0
+	tut_lesson = -1
+	tut_steps = []
+	if was:
+		settings["seen_howto"] = true
+		daily_key = ""
+		save_progress()
+		_on_play_requested(next_unsolved())
+
+
+## Следующий шаг: окно на цели и реплика; в конце урока — следующий урок.
+func _coach_advance() -> void:
+	tut_step += 1
+	if tut_step >= tut_steps.size():
+		coach.hide_coach()
+		tut_steps = []
+		if tut_lesson >= 0:
+			if tut_lesson + 1 < tut_lessons.size():
+				_tut_lesson(tut_lesson + 1)
+			else:
+				finish_tutorial()
+		return
+	var st: Dictionary = tut_steps[tut_step]
+	var args := {"have": _tap_have(), "need": _tap_need(), "h": level.H,
+		"n": int(level.order.get("bonus", {}).get("n", 0))}
+	coach.show_step(_target_rect(String(st["target"])), texts.ui(String(st["text"]), args),
+		String(st.get("wait", "")) == "win", texts.ui("coach_next"), texts.ui("coach_skip") if tut_lesson >= 0 else "")
+	coach.skip.visible = tut_lesson >= 0
+
+
+func _tap_have() -> int:
+	if result.is_empty() or result["taps"].is_empty() or result["taps"][0] == null:
+		return 0
+	return int(result["taps"][0])
+
+
+func _tap_need() -> int:
+	return int(level.req[level.taps[0]]) if not level.taps.is_empty() else 0
+
+
+func _coach_cell() -> int:
+	if tut_step < 0 or tut_step >= tut_steps.size():
+		return -1
+	var tg := String(tut_steps[tut_step]["target"])
+	return int(tg.substr(5)) if tg.begins_with("cell:") else -1
+
+
+func _target_rect(tg: String) -> Rect2:
+	if tg.begins_with("cell:"):
+		return _board_rect(int(tg.substr(5)))
+	match tg:
+		"tank":
+			for i in level.w * level.h:
+				if level.kinds[i] == Pieces.SOURCE:
+					return _board_rect(i)
+		"tap":
+			return _board_rect(level.taps[0])
+		"plate":
+			return Rect2(card.position + Vector2(30, card.hard_l.position.y - 4), Vector2(card.size.x - 60, card.hard_l.size.y + 8))
+		"bonus":
+			return Rect2(card.position + card.bonus_l.position - Vector2(8, 4), card.bonus_l.size + Vector2(16, 8))
+	return Rect2(size / 2.0, Vector2.ONE)
+
+
+func _board_rect(i: int) -> Rect2:
+	var r: Rect2 = board.cell_rect(i)
+	return Rect2(board.position + r.position, r.size)
+
+
+## Подсказка в кампании при первой встрече: премия на 1-м заказе, каждое новое условие.
+func _contextual_coach() -> void:
+	if tut_lesson >= 0 or daily_key != "" or level == null or level.order.is_empty() or menu.visible:
+		return
+	var id := ""
+	var target := ""
+	var key := ""
+	var hard: Dictionary = level.order.get("hard", {})
+	if not hard.is_empty() and not seen_coach.has(String(hard["type"])):
+		id = String(hard["type"])
+		target = "plate"
+		key = "coach_hard"
+	elif not seen_coach.has("bonus") and level.order.has("bonus"):
+		id = "bonus"
+		target = "bonus"
+		key = "coach_bonus"
+	if id == "":
+		return
+	seen_coach.append(id)
+	save_progress()
+	tut_steps = [{"target": target, "text": key}]
+	tut_step = -1
+	_coach_advance()
 
 
 ## Мастерская: материал труб и цвет воды применяются ко всей игре.
@@ -370,7 +519,7 @@ func shop_tap(id: String) -> String:
 
 ## Заказ дня (а не секретный заказ, который тоже играется «вне кампании»).
 func is_daily() -> bool:
-	return daily_key != "" and not daily_key.begins_with("secret")
+	return daily_key != "" and not daily_key.contains(":")  # "secret:…", "tutorial:…" — не заказ дня
 
 
 ## Пасхалка «Мастер»: секретный заказ, вода рисует букву «M».
@@ -430,6 +579,9 @@ func _layout() -> void:
 	debug.size = Vector2(size.x - 48, 24)
 	board.position = Vector2(0, top)
 	board.size = Vector2(size.x, size.y - top - BAR_H)
+	if coach != null:
+		coach.position = Vector2.ZERO
+		coach.size = size
 	if toast != null:
 		toast.position = Vector2(24, size.y * 0.5 - 30)
 		toast.size = Vector2(size.x - 48, 60)
@@ -495,6 +647,8 @@ func _load_current() -> void:
 func tap_cell(i: int) -> bool:
 	if level == null or won or not level.is_rotatable(i):
 		return false
+	if coach != null and coach.visible and not (coach.action and i == _coach_cell()):
+		return false  # во время подсказки — только клетка в «окне»
 	level.rotate_cell(i)
 	undo_stack.append(i)
 	moves += 1
@@ -539,6 +693,7 @@ func next_level() -> void:
 	index += 1
 	save_progress()
 	_load_current()
+	_contextual_coach.call_deferred()
 
 
 func _on_cell_tapped(i: int) -> void:
@@ -587,6 +742,12 @@ func _refresh() -> void:
 					show_toast(texts.ui("gold_unlocked"))
 			save_progress()
 			_celebrate(first)
+			if tut_lesson >= 0 and coach.visible and coach.action:
+				coach.hide_coach()
+				if coach_delay > 0.0 and is_inside_tree():
+					get_tree().create_timer(coach_delay).timeout.connect(_coach_advance)  # сначала праздник
+				else:
+					_coach_advance()
 		var hard_fail: bool = result["win"] and not won
 		if hard_fail and not _prev_hard_fail:
 			play("fail")
@@ -693,7 +854,7 @@ func _taps_line() -> String:
 func _debug_line() -> String:
 	var m: Dictionary = level.meta
 	var d: Dictionary = m.get("difficulty", {})
-	if daily_key.begins_with("secret"):
+	if daily_key.contains(":"):
 		return daily_key
 	if daily_key != "":
 		return "daily %s · №%d · seed %d · минимум %d" % [daily_key, Daily.number(daily_key), int(m.get("seed", 0)), int(level.order.get("min_moves", -1))]

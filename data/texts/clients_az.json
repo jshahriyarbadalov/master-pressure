@@ -363,7 +363,19 @@
    "mint": "Nanə",
    "hot": "İsti",
    "violet": "Bənövşəyi"
-  }
+  },
+  "tut_tank": "Bu çəndir. Su buradan gəlir.",
+  "tut_tap": "Bu müştərinin kranıdır. Suyu bura çatdırmaq lazımdır.",
+  "tut_rotate": "Boruya toxun — fırlanacaq.",
+  "tut_gauge": "Su çatdı! Kranda «var / lazım»: {have} çatıb, {need} lazımdır. Yaşıl — təzyiq bəsdir.",
+  "tut_leak": "Qırmızı damcılar — sızmadır: su axıb gedir, bütün şəbəkənin təzyiqi 2 azalır.",
+  "tut_fix": "Sızmanı bağlamaq üçün borunu fırlat.",
+  "tut_loss": "Hər boru təzyiqdən 1 aparır: çəndə {h}, kranda {have}. Döngələr və üçlüklər də aparır.",
+  "coach_bonus": "{n} fırlatmaya sığış — ×1,5 mükafat qazan.",
+  "coach_hard": "Müştərinin şərti. Sağdakı sayğac yaşıl olmalıdır, yoxsa sifariş sayılmayacaq.",
+  "coach_next": "Aydındır",
+  "coach_skip": "Təlimi ötür",
+  "btn_tutorial": "Təlim"
  },
  "secret": {
   "master": {
@@ -371,6 +383,13 @@
    "place": "emalatxana, zirzəmi",
    "complaint": "Görək nə öyrənmisən. Adımın ilk hərfini su ilə çək.",
    "thanks": "Bu nə xətdir! İndi sən də ustadsan.",
+   "theme": "garage"
+  },
+  "mentor": {
+   "name": "Müəllim usta",
+   "place": "təlim çağırışı",
+   "complaint": "Əsasları göstərim — bir dəqiqə çəkər.",
+   "thanks": "Əla! Əsl çağırışlara hazırsan.",
    "theme": "garage"
   }
  }

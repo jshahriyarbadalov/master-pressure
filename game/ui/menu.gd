@@ -220,7 +220,7 @@ func _build_settings() -> void:
 	var snd := _button(_t("set_sound", {"v": _t("on" if s["sound"] else "off")}), func(): _toggle("sound"))
 	var vib := _button(_t("set_vibration", {"v": _t("on" if s["vibration"] else "off")}), func(): _toggle("vibration"))
 	var hand := _button(_t("set_hand", {"v": _t("hand_left" if s["left_hand"] else "hand_right")}), func(): _toggle("left_hand"))
-	var how := _button(_t("btn_howto"), func(): open("howto"))
+	var how := _button(_t("btn_tutorial"), func(): game.start_tutorial())
 	var reset := _button(_t("btn_reset_progress") if not _confirm_reset else _t("reset_confirm"), _reset)
 	var back := _button(_t("btn_back"), func(): open("home"))
 	_stack([lang, snd, vib, hand, how, reset, back])
