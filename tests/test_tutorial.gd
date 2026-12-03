@@ -1,0 +1,99 @@
+extends "res://tests/test_case.gd"
+
+## Обучение во время игры (T-39).
+
+const JsonIo = preload("res://addons/master_core/level/json_io.gd")
+const PressureLevel = preload("res://game/logic/pressure_level.gd")
+const PressureEval = preload("res://game/logic/pressure_eval.gd")
+
+
+func _make() -> Control:
+	var scene: Control = load("res://game/ui/main.tscn").instantiate()
+	tree.root.add_child(scene)
+	if scene.board == null:
+		scene._ready()
+	scene.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	scene.size = Vector2(720, 1280)
+	scene.save_path = "user://test_progress_tut.json"
+	scene.set_lang("ru")
+	scene.done = {}
+	scene.seen_coach = []
+	scene.settings["seen_howto"] = false
+	scene.coach_delay = 0.0
+	scene.load_pack(scene.levels, 0)
+	return scene
+
+
+## Уроки корректны: старт не решён, решение выигрывает, у каждого шага есть текст на всех языках.
+func test_lessons_valid() -> bool:
+	var data: Dictionary = JsonIo.read("res://levels/tutorial/lessons.json")
+	var OrderTexts = load("res://game/logic/order_texts.gd")
+	for k in data["lessons"].size():
+		var ls: Dictionary = data["lessons"][k]
+		var lv = PressureLevel.from_dict(ls["level"])
+		check(not PressureEval.evaluate(lv, lv.masks())["win"], "урок %d: на старте не решён" % (k + 1))
+		check(PressureEval.evaluate(lv, lv.masks_for(lv.solution))["win"], "урок %d: решение выигрывает" % (k + 1))
+		for st in ls["steps"]:
+			for l in OrderTexts.LANGS:
+				check(OrderTexts.new(l).data["ui"].has(st["text"]), "%s: текст %s" % [l, st["text"]])
+	return ok()
+
+
+## Полный проход: окно на баке → кране → «коснись трубы» (другие клетки не крутятся) →
+## победа → «есть / нужно» → урок 2 с протечкой → кампания с подсказкой о премии.
+func test_tutorial_flow() -> bool:
+	var m := _make()
+	m.start_tutorial()
+	check(m.coach.visible and m.tut_lesson == 0, "урок 1 начался")
+	check(m.coach.text.contains("бак"), "сначала бак")
+	m.coach.next_pressed.emit()
+	check(m.coach.text.contains("кран"), "потом кран")
+	m.coach.next_pressed.emit()
+	check(m.coach.action and m.coach.text.contains("Коснись"), "теперь действие: коснуться трубы")
+	check(not m.tap_cell(0), "клетку вне окна крутить нельзя")
+	m.money = 1000
+	check(not m.hint() and m.btn_next.disabled, "в уроке подсказки нет")
+	check(m.tap_cell(4), "трубу в окне — можно")
+	check(m.won, "урок 1 решён")
+	check(m.coach.text.contains("дошло 3, нужно 2"), "объяснение «есть / нужно» с числами: " + m.coach.text)
+	m.coach.next_pressed.emit()
+	check_eq(m.tut_lesson, 1, "урок 2")
+	check(m.coach.text.contains("протечка"), "про протечку")
+	m.coach.next_pressed.emit()
+	check(m.tap_cell(6), "закрыть протечку")
+	check(m.won, "урок 2 решён")
+	check(m.coach.text.contains("в баке 5, на кране 3"), "потери напора с числами: " + m.coach.text)
+	m.coach.next_pressed.emit()
+	check(m.tut_lesson == -1 and m.settings["seen_howto"], "обучение пройдено и запомнено")
+	check(m.daily_key == "" and m.index == 0, "дальше — первый заказ кампании")
+	m._contextual_coach()
+	check(m.coach.visible and m.coach.text.contains("премию"), "на первом заказе — подсказка о премии")
+	m.coach.next_pressed.emit()
+	check(not m.coach.visible, "подсказка закрывается")
+	m._contextual_coach()
+	check(not m.coach.visible, "второй раз не показывается")
+	m.queue_free()
+	return ok()
+
+
+## Первое условие клиента в кампании — подсказка на плашке условия; «Пропустить» в уроке.
+func test_condition_coach_and_skip() -> bool:
+	var m := _make()
+	m.seen_coach = ["bonus"]
+	var k := -1
+	for i in m.levels.size():
+		if m.levels[i]["order"].has("hard"):
+			k = i
+			break
+	m._on_play_requested(k)
+	m._contextual_coach()
+	check(m.coach.visible and m.coach.text.contains("Условие клиента"), "подсказка про условие")
+	m.coach.next_pressed.emit()
+	m.start_tutorial()
+	m.open_menu()
+	check(m.tut_lesson == -1 and not m.coach.visible and m.menu.visible, "меню посреди урока закрывает обучение")
+	m.start_tutorial()
+	m.coach.skip_pressed.emit()
+	check(m.tut_lesson == -1 and not m.coach.visible and m.settings["seen_howto"], "обучение можно пропустить")
+	m.queue_free()
+	return ok()

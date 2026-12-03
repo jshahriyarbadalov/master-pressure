@@ -1,0 +1,21 @@
+{
+ "lessons": [
+  {"level": {"version": 1, "w": 3, "h": 3, "rows": ["...", "SIT", "..."], "rots": ["000", "000", "000"],
+    "solution": ["000", "010", "000"], "outlets": [1], "taps": [{"x": 2, "y": 1, "req": 2}], "H": 4, "L": 2,
+    "meta": {"tutorial": 1}, "order": {"secret": "mentor", "min_moves": 1, "bonus": {"type": "max_moves", "n": 1}, "pay": 0}},
+   "steps": [
+    {"target": "tank", "text": "tut_tank"},
+    {"target": "tap", "text": "tut_tap"},
+    {"target": "cell:4", "text": "tut_rotate", "wait": "win"},
+    {"target": "tap", "text": "tut_gauge"}
+   ]},
+  {"level": {"version": 1, "w": 4, "h": 3, "rows": ["....", "SIIT", "...."], "rots": ["0000", "0100", "0000"],
+    "solution": ["0000", "0110", "0000"], "outlets": [1], "taps": [{"x": 3, "y": 1, "req": 2}], "H": 5, "L": 2,
+    "meta": {"tutorial": 2}, "order": {"secret": "mentor", "min_moves": 1, "bonus": {"type": "max_moves", "n": 1}, "pay": 0}},
+   "steps": [
+    {"target": "cell:5", "text": "tut_leak"},
+    {"target": "cell:6", "text": "tut_fix", "wait": "win"},
+    {"target": "tap", "text": "tut_loss"}
+   ]}
+ ]
+}
