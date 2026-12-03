@@ -36,6 +36,9 @@ const ROT_TIME := 0.18      ## поворот с пружинкой, секун�
 const WIN_TIME := 0.9       ## кольца от кранов при победе
 var _rot_start := {}        ## клетка -> время начала поворота
 var _win_start := -100.0
+const HINT_TIME := 1.6      ## золотая рамка вокруг клетки из подсказки
+var _hint_cell := -1
+var _hint_start := -100.0
 
 
 func _init() -> void:
@@ -51,6 +54,11 @@ func animate_rotate(i: int) -> void:
 	_rot_start[i] = now()
 
 
+func highlight(i: int) -> void:
+	_hint_cell = i
+	_hint_start = now()
+
+
 func animate_win() -> void:
 	_win_start = now()
 
@@ -64,7 +72,7 @@ static func back_out(t: float) -> float:
 
 func _process(_delta: float) -> void:
 	# вода течёт и капли летят всегда, когда есть мокрая сеть
-	if level != null and (not result.is_empty() or not _rot_start.is_empty()):
+	if level != null and (not result.is_empty() or not _rot_start.is_empty() or now() - _hint_start < HINT_TIME):
 		queue_redraw()
 
 
@@ -127,6 +135,16 @@ func _draw() -> void:
 		_draw_cell(i)
 	_draw_leaks()
 	_draw_win_rings()
+	_draw_hint()
+
+
+## Подсказка: мигающая золотая рамка вокруг клетки, гаснет за HINT_TIME.
+func _draw_hint() -> void:
+	var t := (now() - _hint_start) / HINT_TIME
+	if _hint_cell < 0 or t < 0.0 or t > 1.0:
+		return
+	var a := (1.0 - t) * (0.6 + 0.4 * sin(t * TAU * 3.0))
+	draw_rect(cell_rect(_hint_cell).grow(-cell * 0.04), Color(Color("f2c14e"), a), false, maxf(3.0, cell * 0.08))
 
 
 ## Победа: от каждого крана расходятся кольца воды.

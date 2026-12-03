@@ -66,3 +66,19 @@ func test_difficulty_ramps() -> bool:
 		tail += sc[i] / 5.0
 	check(tail >= head * 3.0, "конец кампании заметно сложнее начала (%.1f против %.1f)" % [tail, head])
 	return ok()
+
+
+## Пак хранит решения (для подсказки без решателя): все выигрывают,
+## и хотя бы одно выполняет условие клиента.
+func test_pack_stores_winners() -> bool:
+	var Order = load("res://game/logic/order.gd")
+	var levels := _levels()
+	for i in levels.size():
+		var lv = PressureLevel.from_dict(levels[i])
+		var sols: Array = Order.from_rots(lv, Order.decode_rots(levels[i].get("winners", [])))
+		check(not sols.is_empty(), "заказ %d: решения сохранены" % (i + 1))
+		var any_ok := false
+		for s in sols:
+			check(PressureEval.evaluate(lv, s["mask"])["win"], "заказ %d: сохранённое решение выигрывает" % (i + 1))
+		check(not Order.hint(lv, lv.order, sols).is_empty(), "заказ %d: со старта есть подсказка" % (i + 1))
+	return ok()

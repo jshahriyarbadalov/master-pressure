@@ -330,6 +330,8 @@
   "btn_restart": "Restart",
   "btn_next": "Next",
   "status": "Pressure {h} − leaks {l}×{L} = {e} · taps {ok}/{t}",
-  "bonus_chip": "≤ {n} moves ×1.5"
+  "bonus_chip": "≤ {n} moves ×1.5",
+  "btn_hint": "Hint\n{cost} ₼",
+  "bonus_lost": "hint: no bonus"
  }
 }
