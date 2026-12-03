@@ -1,0 +1,335 @@
+{
+ "version": 1,
+ "lang": "en",
+ "clients": [
+  {
+   "id": "c01",
+   "name": "Aunt Sevinj",
+   "place": "Yasamal, 3rd floor",
+   "complaint": "The kitchen tap barely drips, and my guests arrive at seven!",
+   "thanks": "Golden hands! Sit down, at least have some tea.",
+   "theme": "kitchen"
+  },
+  {
+   "id": "c02",
+   "name": "Mr. Rashad, teacher",
+   "place": "Nasimi, School No. 6",
+   "complaint": "Staff-room tap hisses, no water. Meeting in an hour.",
+   "thanks": "An A for you. With a plus.",
+   "theme": "school"
+  },
+  {
+   "id": "c03",
+   "name": "Anna Petrovna",
+   "place": "Sabail, old building",
+   "complaint": "The pipes are a century old, pressure like a teapot.",
+   "thanks": "The house is pre-revolution, but the water is like new!",
+   "theme": "parquet"
+  },
+  {
+   "id": "c04",
+   "name": "Café «Boulevard»",
+   "place": "Seaside Boulevard",
+   "complaint": "The dishwasher stopped, and the hall is full.",
+   "thanks": "Coffee's on the house. Always.",
+   "theme": "cafe"
+  },
+  {
+   "id": "c05",
+   "name": "Elchin",
+   "place": "Khatai, new building",
+   "complaint": "We just moved in, and the shower is a thin trickle.",
+   "thanks": "Brother, you saved me. The housewarming is with you!",
+   "theme": "bathroom"
+  },
+  {
+   "id": "c06",
+   "name": "Granny Gulshan",
+   "place": "Binagadi, private house",
+   "complaint": "No water for the garden, the tomatoes are sulking.",
+   "thanks": "Take some tomatoes. No, take more.",
+   "theme": "garden"
+  },
+  {
+   "id": "c07",
+   "name": "Timur",
+   "place": "Narimanov, recording studio",
+   "complaint": "The studio tap hums so loudly it gets on the recording.",
+   "thanks": "Silence. Perfect. We're recording!",
+   "theme": "carpet"
+  },
+  {
+   "id": "c08",
+   "name": "The Aliyev family",
+   "place": "Nizami, 9th floor",
+   "complaint": "Water doesn't reach the ninth floor. At all.",
+   "thanks": "Water on the ninth floor — it's a holiday!",
+   "theme": "kitchen"
+  },
+  {
+   "id": "c09",
+   "name": "Salon «Leyla»",
+   "place": "Nasimi, Torgovaya Street",
+   "complaint": "No water to wash clients' hair, and the queue keeps growing.",
+   "thanks": "A haircut for you — no appointment needed.",
+   "theme": "marble"
+  },
+  {
+   "id": "c10",
+   "name": "Uncle Mammad",
+   "place": "Surakhani, garage",
+   "complaint": "The car-wash hose barely breathes. The car is waiting.",
+   "thanks": "The car shines, and so do you.",
+   "theme": "garage"
+  },
+  {
+   "id": "c11",
+   "name": "Nargiz",
+   "place": "Khazar, seaside dacha",
+   "complaint": "The dacha shower is dead, and it's nearly forty degrees.",
+   "thanks": "The sea is close, but your own shower is better!",
+   "theme": "garden"
+  },
+  {
+   "id": "c12",
+   "name": "«Gunesh» kindergarten",
+   "place": "Yasamal",
+   "complaint": "The little ones can't wash their hands, and lunch is soon.",
+   "thanks": "The kids drew you a card.",
+   "theme": "school"
+  },
+  {
+   "id": "c13",
+   "name": "Professor Hasanov",
+   "place": "Sabail, by the university",
+   "complaint": "The lab sink won't draw. The experiment is falling apart.",
+   "thanks": "The experiment worked. So did the repair.",
+   "theme": "bathroom"
+  },
+  {
+   "id": "c14",
+   "name": "Irina",
+   "place": "Khatai, 5th floor",
+   "complaint": "The washing machine says «no water». I believe it.",
+   "thanks": "The washing machine is happy. So am I.",
+   "theme": "bathroom"
+  },
+  {
+   "id": "c15",
+   "name": "Teahouse «Samad»",
+   "place": "Icherisheher",
+   "complaint": "No water for the samovars, the guests are left without tea.",
+   "thanks": "Thyme tea — the first glass is yours.",
+   "theme": "courtyard"
+  },
+  {
+   "id": "c16",
+   "name": "Farid",
+   "place": "Binagadi, gym",
+   "complaint": "After training, the shower gives one drop a minute.",
+   "thanks": "Pressure like a champion!",
+   "theme": "carpet"
+  },
+  {
+   "id": "c17",
+   "name": "Aunt Zarifa",
+   "place": "Nizami, yard with a fig tree",
+   "complaint": "No water for the fig tree — our most important resident.",
+   "thanks": "Come by in autumn — the figs are yours.",
+   "theme": "courtyard"
+  },
+  {
+   "id": "c18",
+   "name": "Bakery «Tandir»",
+   "place": "Narimanov",
+   "complaint": "No water to knead the dough, and morning is almost here.",
+   "thanks": "Hot bread every day — drop in.",
+   "theme": "kitchen"
+  },
+  {
+   "id": "c19",
+   "name": "Vagif",
+   "place": "Surakhani, workshop",
+   "complaint": "No water to cool the lathe, the work has stopped.",
+   "thanks": "One master respects another.",
+   "theme": "garage"
+  },
+  {
+   "id": "c20",
+   "name": "Hotel «Caspian»",
+   "place": "Sabail, waterfront",
+   "complaint": "Guests on the upper floors complain about the shower.",
+   "thanks": "Five-star reviews. Thank you!",
+   "theme": "marble"
+  },
+  {
+   "id": "c21",
+   "name": "Lala and Orkhan",
+   "place": "Yasamal, wedding in a week",
+   "complaint": "Renovating for the wedding, and the bathroom leaks.",
+   "thanks": "Come to the wedding — you'll be our guest of honour!",
+   "theme": "bathroom"
+  },
+  {
+   "id": "c22",
+   "name": "Grandpa Aslan",
+   "place": "Khazar, Mardakan",
+   "complaint": "The garden has no water, the roses are wilting.",
+   "thanks": "The roses are alive again. And so am I.",
+   "theme": "garden"
+  },
+  {
+   "id": "c23",
+   "name": "Music school",
+   "place": "Nasimi",
+   "complaint": "The corridor pipes howl on an A note.",
+   "thanks": "Now only the violins sing.",
+   "theme": "carpet"
+  },
+  {
+   "id": "c24",
+   "name": "Samira",
+   "place": "Khatai, open-plan kitchen",
+   "complaint": "A brand-new mixer tap — and still no water.",
+   "thanks": "Pretty, and it works. That never happens!",
+   "theme": "kitchen"
+  },
+  {
+   "id": "c25",
+   "name": "Car wash «Shine»",
+   "place": "Nizami, by the highway",
+   "complaint": "No pressure — the cars are queued to the crossroads.",
+   "thanks": "Car wash for you — free forever.",
+   "theme": "garage"
+  },
+  {
+   "id": "c26",
+   "name": "Aunt Ofelia",
+   "place": "Sabail, communal flat",
+   "complaint": "Three families, one pipe, and a fight over who goes first.",
+   "thanks": "For the first time in a year, the neighbours aren't arguing.",
+   "theme": "parquet"
+  },
+  {
+   "id": "c27",
+   "name": "Restaurant «Nar»",
+   "place": "Icherisheher",
+   "complaint": "A banquet in the kitchen, and the sink only whispers.",
+   "thanks": "Plov with chestnuts is waiting for you.",
+   "theme": "cafe"
+  },
+  {
+   "id": "c28",
+   "name": "Kamran",
+   "place": "Binagadi, aquariums",
+   "complaint": "No water to change the tanks, the fish are nervous.",
+   "thanks": "The fish are calm. So am I.",
+   "theme": "parquet"
+  },
+  {
+   "id": "c29",
+   "name": "Clinic No. 3",
+   "place": "Narimanov",
+   "complaint": "The tap in the treatment room barely works.",
+   "thanks": "Thanks from the whole ward.",
+   "theme": "school"
+  },
+  {
+   "id": "c30",
+   "name": "A Baku courtyard",
+   "place": "Yasamal, shared yard",
+   "complaint": "The shared tap in the yard is silent. The whole yard waits.",
+   "thanks": "The whole yard says: that's our master!",
+   "theme": "courtyard"
+  }
+ ],
+ "hard": {
+  "no_leaks": [
+   "No puddles — the parquet is new.",
+   "Not a drop out of place! The downstairs neighbours already came up.",
+   "No leaks, please — I have an inspection soon.",
+   "Do it clean, without a single leak."
+  ],
+  "max_tees": [
+   "No more than {n} tees — they're expensive.",
+   "Junctions — {n} at most, don't build me a maze.",
+   "No more than {n} branches, or I'll never figure it out.",
+   "Skip the extra tees: {n} at most."
+  ],
+  "tap_min": [
+   "The starred tap needs pressure of at least {n} — that's the main one.",
+   "Where the star is, there's the kitchen: give it at least {n}.",
+   "The star tap is my favourite. At least {n}, please.",
+   "The marked tap matters most: pressure {n} or more."
+  ],
+  "max_pipes": [
+   "No more than {n} pipes — materials cost a fortune these days.",
+   "Keep it to {n} sections, don't run anything extra.",
+   "No more than {n} pipes — I'm paying for each one.",
+   "Thrifty: {n} sections in the network at most."
+  ]
+ },
+ "bonus": [
+  "Done in {n} moves — I'll pay extra.",
+  "Make it in {n} moves and I'll add a bonus.",
+  "In {n} moves? Then I pay more.",
+  "Be quick, {n} moves, and there's a bonus."
+ ],
+ "ui": {
+  "pay": "{pay} ₼",
+  "bonus_suffix": "×1.5",
+  "done": "Order complete! You got {pay} ₼.",
+  "done_bonus": "Fast job! You got {pay} ₼ (with bonus).",
+  "hard_failed": "The water's there, but the client's condition isn't met.",
+  "wallet": "wallet {money} ₼",
+  "call": "CALL #{n}",
+  "stamp_done": "DONE",
+  "moves": "moves {moves}/{limit}",
+  "hard_failed_detail": "The water's there, but {what}. Rearrange the pipes.",
+  "measure": {
+   "no_leaks": "leaks {v}",
+   "max_tees": "junctions {v}/{n}",
+   "max_pipes": "pipes {v}/{n}",
+   "tap_min": "pressure {v}/{n}"
+  },
+  "fail_what": {
+   "no_leaks": "it leaks in {v} places — the client asked for no leaks",
+   "max_tees": "there are {v} junctions, and only {n} are allowed",
+   "max_pipes": "there are {v} pipes, and only {n} are allowed",
+   "tap_min": "the marked tap has {v}, and it needs {n}"
+  },
+  "lang_name": "English",
+  "app_title": "PIPE PRESSURE",
+  "app_subtitle": "plumber on call",
+  "btn_continue": "Continue · order {n}",
+  "btn_orders": "Orders",
+  "btn_settings": "Settings",
+  "btn_back": "Back",
+  "set_sound": "Sound: {v}",
+  "set_vibration": "Vibration: {v}",
+  "set_hand": "Hand: {v}",
+  "set_lang": "Language: {v}",
+  "on": "on",
+  "off": "off",
+  "hand_left": "left",
+  "hand_right": "right",
+  "btn_howto": "How to play",
+  "btn_reset_progress": "Reset progress",
+  "reset_confirm": "Really reset? Tap again",
+  "btn_ok": "Got it",
+  "orders_sub": "completed {d} of {n}",
+  "home_done": "orders completed: {d} of {n}",
+  "howto": [
+   "Tap pipes to rotate them — bring water from the tank to every tap.",
+   "Each pipe costs 1 pressure, each bend in the flow 1 more, each junction 1 more.",
+   "A tap shows «have / need». Green means enough pressure, orange means too little.",
+   "A leak lowers the pressure of the whole network by 2. Close off loose pipe ends.",
+   "Meet the client's condition within the move limit to earn a bonus."
+  ],
+  "btn_undo": "Undo",
+  "btn_restart": "Restart",
+  "btn_next": "Next",
+  "status": "Pressure {h} − leaks {l}×{L} = {e} · taps {ok}/{t}",
+  "bonus_chip": "≤ {n} moves ×1.5"
+ }
+}

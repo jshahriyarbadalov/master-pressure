@@ -1,0 +1,335 @@
+{
+ "version": 1,
+ "lang": "az",
+ "clients": [
+  {
+   "id": "c01",
+   "name": "Sevinc xala",
+   "place": "Yasamal, 3-cü mərtəbə",
+   "complaint": "Mətbəxdə su güclə damır, qonaqlarım isə saat yeddidə gəlir!",
+   "thanks": "Qızıl əllərin var! Otur, heç olmasa bir çay iç.",
+   "theme": "kitchen"
+  },
+  {
+   "id": "c02",
+   "name": "Rəşad müəllim",
+   "place": "Nəsimi, 6 nömrəli məktəb",
+   "complaint": "Müəllimlər otağında kran fısıldayır. Şura bir saatdan sonra.",
+   "thanks": "Sənə beş. Özü də artı ilə.",
+   "theme": "school"
+  },
+  {
+   "id": "c03",
+   "name": "Anna Petrovna",
+   "place": "Səbail, köhnə bina",
+   "complaint": "Borular yüz yaşındadır, təzyiq çaydan kimidir.",
+   "thanks": "Bina inqilabdan qalma, su isə təptəzə!",
+   "theme": "parquet"
+  },
+  {
+   "id": "c04",
+   "name": "«Bulvar» kafesi",
+   "place": "Dənizkənarı bulvar",
+   "complaint": "Qabyuyan dayandı, zal isə adamla doludur.",
+   "thanks": "Qəhvə həmişə müəssisənin hesabına.",
+   "theme": "cafe"
+  },
+  {
+   "id": "c05",
+   "name": "Elçin",
+   "place": "Xətai, yeni tikili",
+   "complaint": "Təzə köçmüşük, duşdan su sap kimi axır.",
+   "thanks": "Qardaş, köməyə çatdın. Ev qonaqlığı səninlə!",
+   "theme": "bathroom"
+  },
+  {
+   "id": "c06",
+   "name": "Gülşən nənə",
+   "place": "Binəqədi, həyət evi",
+   "complaint": "Bostanı suvarmağa su yoxdur, pomidorlar küsüb.",
+   "thanks": "Pomidor götür. Yox, çox götür.",
+   "theme": "garden"
+  },
+  {
+   "id": "c07",
+   "name": "Teymur",
+   "place": "Nərimanov, səsyazma studiyası",
+   "complaint": "Studiyada kran elə uğuldayır ki, səsi yazıya düşür.",
+   "thanks": "Sükut. Əla. Yazırıq!",
+   "theme": "carpet"
+  },
+  {
+   "id": "c08",
+   "name": "Əliyevlər ailəsi",
+   "place": "Nizami, 9-cu mərtəbə",
+   "complaint": "Doqquzuncu mərtəbəyə su çatmır. Heç.",
+   "thanks": "Doqquzuncu mərtəbədə su — bayramdır!",
+   "theme": "kitchen"
+  },
+  {
+   "id": "c09",
+   "name": "«Leyla» salonu",
+   "place": "Nəsimi, Torqovı",
+   "complaint": "Müştərilərin başını yumağa su yoxdur, növbə uzanır.",
+   "thanks": "Sənə saç düzümü — növbəsiz.",
+   "theme": "marble"
+  },
+  {
+   "id": "c10",
+   "name": "Məmməd dayı",
+   "place": "Suraxanı, qaraj",
+   "complaint": "Maşın yuyan şlanq güclə nəfəs alır. Maşın gözləyir.",
+   "thanks": "Maşın parıldayır, sən də əhsən.",
+   "theme": "garage"
+  },
+  {
+   "id": "c11",
+   "name": "Nərgiz",
+   "place": "Xəzər, dəniz kənarında bağ",
+   "complaint": "Bağdakı yay duşu işləmir, isti isə qırx dərəcədir.",
+   "thanks": "Dəniz yaxındır, amma öz duşun daha yaxşıdır!",
+   "theme": "garden"
+  },
+  {
+   "id": "c12",
+   "name": "«Günəş» uşaq bağçası",
+   "place": "Yasamal",
+   "complaint": "Balacaların əl yumağa suyu yoxdur, nahar isə yaxındır.",
+   "thanks": "Uşaqlar sənə açıqca çəkiblər.",
+   "theme": "school"
+  },
+  {
+   "id": "c13",
+   "name": "Professor Həsənov",
+   "place": "Səbail, universitetin yanı",
+   "complaint": "Laboratoriyada yuyucu su çəkmir. Təcrübə pozulur.",
+   "thanks": "Təcrübə alındı. Təmir də.",
+   "theme": "bathroom"
+  },
+  {
+   "id": "c14",
+   "name": "İrina",
+   "place": "Xətai, 5-ci mərtəbə",
+   "complaint": "Paltaryuyan «su yoxdur» yazır. Mən ona inanıram.",
+   "thanks": "Paltaryuyan razıdır. Mən də.",
+   "theme": "bathroom"
+  },
+  {
+   "id": "c15",
+   "name": "«Səməd» çayxanası",
+   "place": "İçərişəhər",
+   "complaint": "Samovarları doldurmağa su yoxdur, qonaqlar çaysız qalıb.",
+   "thanks": "Kəklikotulu çayın birincisi sənə.",
+   "theme": "courtyard"
+  },
+  {
+   "id": "c16",
+   "name": "Fərid",
+   "place": "Binəqədi, idman zalı",
+   "complaint": "Məşqdən sonra duşdan dəqiqədə bir damcı gəlir.",
+   "thanks": "Təzyiq çempion kimidir!",
+   "theme": "carpet"
+  },
+  {
+   "id": "c17",
+   "name": "Zərifə xala",
+   "place": "Nizami, əncirli həyət",
+   "complaint": "Əncirə verməyə su yoxdur, o isə həyətin əsas sakinidir.",
+   "thanks": "Payızda gəl — əncir sənindir.",
+   "theme": "courtyard"
+  },
+  {
+   "id": "c18",
+   "name": "«Təndir» çörəkxanası",
+   "place": "Nərimanov",
+   "complaint": "Xəmir yoğurmağa su yoxdur, səhər isə yaxındır.",
+   "thanks": "Hər gün isti çörək — gəl.",
+   "theme": "kitchen"
+  },
+  {
+   "id": "c19",
+   "name": "Vaqif",
+   "place": "Suraxanı, emalatxana",
+   "complaint": "Dəzgahı soyutmağa su yoxdur, iş dayanıb.",
+   "thanks": "Usta ustanın qədrini bilər.",
+   "theme": "garage"
+  },
+  {
+   "id": "c20",
+   "name": "«Xəzər» mehmanxanası",
+   "place": "Səbail, sahil",
+   "complaint": "Yuxarı mərtəbələrdə qonaqlar duşdan şikayət edir.",
+   "thanks": "Rəylər — beş ulduz. Sağ ol!",
+   "theme": "marble"
+  },
+  {
+   "id": "c21",
+   "name": "Lalə və Orxan",
+   "place": "Yasamal, toya bir həftə qalıb",
+   "complaint": "Toya təmir edirik, vanna otağında isə su sızır.",
+   "thanks": "Toya gəl — fəxri qonağımız olacaqsan!",
+   "theme": "bathroom"
+  },
+  {
+   "id": "c22",
+   "name": "Aslan baba",
+   "place": "Xəzər, Mərdəkan",
+   "complaint": "Bağ susuz qalıb, güllər solur.",
+   "thanks": "Güllər yenə dirildi. Mən də onlarla.",
+   "theme": "garden"
+  },
+  {
+   "id": "c23",
+   "name": "Musiqi məktəbi",
+   "place": "Nəsimi",
+   "complaint": "Dəhlizdəki borular «lya» notunda ulayır.",
+   "thanks": "İndi yalnız skripkalar səslənir.",
+   "theme": "carpet"
+  },
+  {
+   "id": "c24",
+   "name": "Samirə",
+   "place": "Xətai, mətbəx-qonaq otağı",
+   "complaint": "Qarışdırıcı təzədir, su isə yenə yoxdur.",
+   "thanks": "Həm gözəldir, həm işləyir. Belə olmur axı!",
+   "theme": "kitchen"
+  },
+  {
+   "id": "c25",
+   "name": "«Parıltı» avtoyuma",
+   "place": "Nizami, magistral yanı",
+   "complaint": "Təzyiq yoxdur — maşınlar dördyola qədər növbədədir.",
+   "thanks": "Sənə yuma ömürlük pulsuzdur.",
+   "theme": "garage"
+  },
+  {
+   "id": "c26",
+   "name": "Ofeliya xala",
+   "place": "Səbail, kommunal mənzil",
+   "complaint": "Üç ailə, bir boru və bitməyən mübahisə: kim birinci.",
+   "thanks": "Qonşular bir ildə ilk dəfə mübahisə etmir.",
+   "theme": "parquet"
+  },
+  {
+   "id": "c27",
+   "name": "«Nar» restoranı",
+   "place": "İçərişəhər",
+   "complaint": "Mətbəxdə ziyafətdir, yuyucu isə pıçıldayır.",
+   "thanks": "Şabalıdlı plov səni gözləyir.",
+   "theme": "cafe"
+  },
+  {
+   "id": "c28",
+   "name": "Kamran",
+   "place": "Binəqədi, akvariumlar",
+   "complaint": "Akvariumlarda suyu dəyişməyə su yoxdur, balıqlar əsəbiləşir.",
+   "thanks": "Balıqlar sakitdir. Mən də.",
+   "theme": "parquet"
+  },
+  {
+   "id": "c29",
+   "name": "3 nömrəli poliklinika",
+   "place": "Nərimanov",
+   "complaint": "Prosedur otağında kran güclə işləyir.",
+   "thanks": "Bütün şöbədən təşəkkür.",
+   "theme": "school"
+  },
+  {
+   "id": "c30",
+   "name": "Bakı həyəti",
+   "place": "Yasamal, ümumi həyət",
+   "complaint": "Həyətdəki ümumi kran susur. Bütün həyət gözləyir.",
+   "thanks": "Bütün həyət deyir: bizim usta!",
+   "theme": "courtyard"
+  }
+ ],
+ "hard": {
+  "no_leaks": [
+   "Gölməçə olmasın — parket təzədir.",
+   "Bir damcı da kənara getməsin! Aşağı qonşular artıq gəlib.",
+   "Sızma olmasın — bu günlərdə yoxlama var.",
+   "Təmiz işlə, bir dənə də sızma olmasın."
+  ],
+  "max_tees": [
+   "Üçlük ən çoxu {n} dənə — bahadır.",
+   "Budaq ən çoxu {n}, mənə labirint qurma.",
+   "Ən çoxu {n} şaxə, yoxsa sonra özüm başa düşmərəm.",
+   "Artıq üçlük qoyma: ən çoxu {n}."
+  ],
+  "tap_min": [
+   "Ulduzlu kranda təzyiq ən azı {n} olsun — əsas odur.",
+   "Ulduz haradadırsa, mətbəx oradadır: ora ən azı {n} ver.",
+   "Ulduzlu kran mənim sevimlimdir. Ən azı {n}, xahiş edirəm.",
+   "İşarəli kran ən vacibidir: təzyiq ən azı {n}."
+  ],
+  "max_pipes": [
+   "Ən çoxu {n} boru — material indi bahadır.",
+   "Ən çoxu {n} hissə, artığını çəkmə.",
+   "Ən çoxu {n} boru — hər birinin pulunu mən verirəm.",
+   "Qənaətlə: şəbəkədə ən çoxu {n} hissə."
+  ]
+ },
+ "bonus": [
+  "{n} fırlatmada bitirsən — üstünə verərəm.",
+  "{n} fırlatmaya sığışsan — əlavə verəcəyəm.",
+  "{n} fırlatmada? Onda çox ödəyirəm.",
+  "Tez et, {n} fırlatmada — mükafat olacaq."
+ ],
+ "ui": {
+  "pay": "{pay} ₼",
+  "bonus_suffix": "×1,5",
+  "done": "Sifariş hazırdır! {pay} ₼ qazandın.",
+  "done_bonus": "Tez bitirdin! {pay} ₼ qazandın (mükafatla).",
+  "hard_failed": "Su çatdı, amma müştərinin şərti yerinə yetməyib.",
+  "wallet": "pul kisəsi {money} ₼",
+  "call": "ÇAĞIRIŞ №{n}",
+  "stamp_done": "HAZIRDIR",
+  "moves": "fırlatma {moves}/{limit}",
+  "hard_failed_detail": "Su çatdı, amma {what}. Boruları dəyiş.",
+  "measure": {
+   "no_leaks": "sızma {v}",
+   "max_tees": "üçlük {v}/{n}",
+   "max_pipes": "boru {v}/{n}",
+   "tap_min": "təzyiq {v}/{n}"
+  },
+  "fail_what": {
+   "no_leaks": "{v} yerdən sızır — müştəri sızmasız istəyib",
+   "max_tees": "üçlük {v} dənədir, ən çoxu {n} olar",
+   "max_pipes": "boru {v} dənədir, ən çoxu {n} olar",
+   "tap_min": "işarəli kranda {v} var, {n} lazımdır"
+  },
+  "lang_name": "Azərbaycanca",
+  "app_title": "TƏZYİQ",
+  "app_subtitle": "çağırışa gələn usta",
+  "btn_continue": "Davam et · sifariş {n}",
+  "btn_orders": "Sifarişlər",
+  "btn_settings": "Ayarlar",
+  "btn_back": "Geri",
+  "set_sound": "Səs: {v}",
+  "set_vibration": "Titrəmə: {v}",
+  "set_hand": "Əl: {v}",
+  "set_lang": "Dil: {v}",
+  "on": "açıq",
+  "off": "bağlı",
+  "hand_left": "sol",
+  "hand_right": "sağ",
+  "btn_howto": "Necə oynamalı",
+  "btn_reset_progress": "İrəliləyişi sıfırla",
+  "reset_confirm": "Doğrudan sıfırlansın? Yenə bas",
+  "btn_ok": "Aydındır",
+  "orders_sub": "{n} sifarişdən {d} hazırdır",
+  "home_done": "hazır sifarişlər: {d} / {n}",
+  "howto": [
+   "Boruya toxunub fırlat — suyu çəndən bütün kranlara çatdır.",
+   "Hər boru təzyiqdən 1 aparır, suyun hər döngəsi daha 1, hər üçlük daha 1.",
+   "Kranda «var / lazım» yazılır. Yaşıl — təzyiq bəsdir, narıncı — azdır.",
+   "Sızma bütün şəbəkənin təzyiqini 2 azaldır. Boruların artıq uclarını bağla.",
+   "Müştərinin şərtini yerinə yetir, fırlatma limitinə sığış — mükafat qazan."
+  ],
+  "btn_undo": "Geri al",
+  "btn_restart": "Yenidən",
+  "btn_next": "Növbəti",
+  "status": "Təzyiq {h} − sızma {l}×{L} = {e} · kranlar {ok}/{t}",
+  "bonus_chip": "≤ {n} fırlatma ×1,5"
+ }
+}

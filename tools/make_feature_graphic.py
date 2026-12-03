@@ -1,9 +1,15 @@
 """Баннер Google Play 1024×500 из скриншота игры и иконки (T-27).
-   python3 tools/make_feature_graphic.py store/ru-RU/screenshots/2_game.png store/feature_graphic.png"""
+   python3 tools/make_feature_graphic.py <скриншот> <выход.png> [ru|en|az]"""
 import sys
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance
 
 shot, out = sys.argv[1], sys.argv[2]
+lang = sys.argv[3] if len(sys.argv) > 3 else "ru"
+TEXT = {
+    "ru": ("Давление · мастер по вызову", "Крути трубы. Держи напор.", "Выполняй заказы клиентов."),
+    "en": ("Plumber on call", "Rotate pipes. Keep the pressure.", "Fix every client's order."),
+    "az": ("Təzyiq · çağırışa gələn usta", "Boruları fırlat. Təzyiqi saxla.", "Müştərilərin sifarişlərini yerinə yetir."),
+}[lang]
 W, H = 1024, 500
 bg = Image.new("RGB", (W, H), (20, 24, 33))
 g = Image.open(shot).convert("RGB")
@@ -22,11 +28,11 @@ bg = Image.composite(Image.new("RGB", (W, H), (20, 24, 33)), bg, shade)
 icon = Image.open("assets/icons/icon_192.png").convert("RGBA").resize((144, 144), Image.NEAREST)
 bg.paste(icon, (48, 60), icon)
 d = ImageDraw.Draw(bg)
-bold = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-reg = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+bold = "assets/fonts/NotoSans-SemiBold.ttf"
+reg = "assets/fonts/NotoSans-SemiBold.ttf"  # есть Ə
 d.text((48, 232), "Pipe Pressure", font=ImageFont.truetype(bold, 64), fill=(233, 168, 98))
-d.text((50, 312), "Давление · мастер по вызову", font=ImageFont.truetype(reg, 30), fill=(230, 222, 200))
-d.text((50, 372), "Крути трубы. Держи напор.", font=ImageFont.truetype(reg, 26), fill=(150, 200, 230))
-d.text((50, 408), "Выполняй заказы клиентов.", font=ImageFont.truetype(reg, 26), fill=(150, 200, 230))
+d.text((50, 312), TEXT[0], font=ImageFont.truetype(reg, 30), fill=(230, 222, 200))
+d.text((50, 372), TEXT[1], font=ImageFont.truetype(reg, 26), fill=(150, 200, 230))
+d.text((50, 408), TEXT[2], font=ImageFont.truetype(reg, 26), fill=(150, 200, 230))
 bg.save(out)
 print("feature graphic:", out, bg.size)

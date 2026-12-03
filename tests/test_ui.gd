@@ -18,6 +18,10 @@ func _make() -> Control:
 	scene.save_path = "user://test_progress_ui.json"
 	scene.done = {}
 	scene.money = 0
+	# тексты в тестах проверяются по-русски, независимо от языка машины
+	scene.set_lang("ru")
+	# и с первого заказа, а не с того, где остановился user://progress.json машины
+	scene.load_pack(scene.levels, 0)
 	if scene.menu != null:
 		scene.menu.close()
 	scene._layout()

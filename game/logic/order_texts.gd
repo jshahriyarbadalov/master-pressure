@@ -5,11 +5,26 @@ extends RefCounted
 
 const JsonIo = preload("res://addons/master_core/level/json_io.gd")
 
+## Языки игры в порядке переключения в настройках.
+const LANGS := ["ru", "az", "en"]
+
 var data := {}
+var lang := "ru"
 
 
-func _init(lang: String = "ru") -> void:
+func _init(l: String = "ru") -> void:
+	lang = l if LANGS.has(l) else "en"
 	data = JsonIo.read("res://data/texts/clients_%s.json" % lang)
+
+
+## Язык по умолчанию — язык телефона, если игра его знает, иначе английский.
+static func detect(locale: String) -> String:
+	var code := locale.substr(0, 2).to_lower()
+	return code if LANGS.has(code) else "en"
+
+
+static func next_lang(l: String) -> String:
+	return LANGS[(LANGS.find(l) + 1) % LANGS.size()]
 
 
 func client(order: Dictionary) -> Dictionary:
@@ -51,3 +66,7 @@ func fail_text(m: Dictionary) -> String:
 
 func ui(key: String, args: Dictionary = {}) -> String:
 	return String(data["ui"][key]).format(args)
+
+
+func ui_list(key: String) -> Array:
+	return data["ui"][key]
