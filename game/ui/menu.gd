@@ -82,9 +82,13 @@ func _stack(buttons: Array) -> void:
 	var pad := 16.0
 	var y := size.y - pad - h
 	for k in range(buttons.size() - 1, -1, -1):
-		var b: Button = buttons[k]
-		b.position = Vector2(pad, y)
-		b.size = Vector2(size.x - pad * 2, h)
+		# элемент-массив — ряд кнопок поровну по ширине (чтобы всё влезло в нижнюю треть)
+		var row: Array = buttons[k] if buttons[k] is Array else [buttons[k]]
+		var bw := (size.x - pad * (row.size() + 1)) / row.size()
+		for j in row.size():
+			var b: Button = row[j]
+			b.position = Vector2(pad + j * (bw + pad), y)
+			b.size = Vector2(bw, h)
 		y -= h + pad
 
 
@@ -105,7 +109,17 @@ func _build_home() -> void:
 	var cont := _button(_t("btn_continue", {"n": next + 1}), func(): play_requested.emit(next), true)
 	var orders := _button(_t("btn_orders"), func(): open("orders"))
 	var sett := _button(_t("btn_settings"), func(): open("settings"))
-	_stack([cont, orders, sett])
+	_stack([_daily_button(), cont, [orders, sett]])
+
+
+## Заказ дня: не сыгран — играть; сыгран — «готово · серия N», касание = поделиться.
+func _daily_button() -> Button:
+	var Daily = load("res://game/logic/daily.gd")
+	var key: String = Daily.today_key()
+	var n: int = Daily.number(key)
+	if game.daily.has(key):
+		return _button(_t("btn_daily_done", {"n": n, "s": game.daily_streak()}), func(): game.share_daily(key))
+	return _button(_t("btn_daily", {"n": n}), func(): game.play_daily(key))
 
 
 func _build_orders() -> void:
