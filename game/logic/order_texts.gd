@@ -28,6 +28,8 @@ static func next_lang(l: String) -> String:
 
 
 func client(order: Dictionary) -> Dictionary:
+	if order.has("secret"):  # пасхалка: секретный клиент вне списка 30
+		return data["secret"][String(order["secret"])]
 	var cl: Array = data["clients"]
 	return cl[int(order.get("client_id", 0)) % cl.size()]
 

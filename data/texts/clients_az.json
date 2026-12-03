@@ -341,6 +341,18 @@
   "share_moves": "💧 fırlatma: {m} (ən yaxşı yol — {min})",
   "share_bonus": "⭐ mükafatla",
   "share_hint": "💡 ipucu ilə",
-  "share_streak": "🔥 seriya: {n} gün"
+  "share_streak": "🔥 seriya: {n} gün",
+  "night_line": "Gecə saat üçdür, sən çağırışdasan? İki qat ödəyirəm.",
+  "night_stamp": "GECƏ NÖVBƏSİ ×2",
+  "gold_unlocked": "Usta səni gördü: qızıl borular!"
+ },
+ "secret": {
+  "master": {
+   "name": "Ustad Mahir",
+   "place": "emalatxana, zirzəmi",
+   "complaint": "Görək nə öyrənmisən. Adımın ilk hərfini su ilə çək.",
+   "thanks": "Bu nə xətdir! İndi sən də ustadsan.",
+   "theme": "garage"
+  }
  }
 }

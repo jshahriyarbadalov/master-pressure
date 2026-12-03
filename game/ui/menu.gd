@@ -237,6 +237,31 @@ func _draw_wallet(font: Font) -> void:
 
 
 ## Заголовок: «ДАВЛЕНИЕ» и труба, по которой бежит вода.
+## Пасхалка «Мастер»: 7 касаний по манометру в заголовке — секретный заказ.
+var _gauge_taps := 0
+
+
+## Прямоугольник манометра в трубе заголовка (та же раскладка, что в _draw_title).
+func gauge_rect() -> Rect2:
+	var cell := 80.0
+	var count := int(size.x / cell)
+	var x0 := (size.x - count * cell) / 2
+	return Rect2(x0 + (count - 1) * cell, size.y * 0.34, cell, cell)
+
+
+func _gui_input(e: InputEvent) -> void:
+	if screen != "home":
+		return
+	var pressed: bool = (e is InputEventMouseButton and e.pressed) or (e is InputEventScreenTouch and e.pressed)
+	if pressed and gauge_rect().grow(16).has_point(e.position):
+		_gauge_taps += 1
+		game.play("plink")
+		queue_redraw()
+		if _gauge_taps >= 7:
+			_gauge_taps = 0
+			game.play_secret()
+
+
 func _draw_title(font: Font) -> void:
 	_draw_wallet(font)
 	var title := _t("app_title")
@@ -261,7 +286,8 @@ func _draw_title(font: Font) -> void:
 			draw_texture_rect(PixelArt.channel(0b0010), r, false, PixelArt.water_color(1.0))
 			draw_texture_rect(PixelArt.tank(), r, false)
 		elif k == count - 1:
-			draw_texture_rect(PixelArt.gauge("ok"), r, false)
+			# после каждого касания стрелка «давления» краснеет — намёк, что тут что-то есть
+			draw_texture_rect(PixelArt.gauge("ok" if _gauge_taps < 3 else "low"), r, false)
 		else:
 			draw_texture_rect(PixelArt.pipe(0b1010), r, false)
 			var wave := 0.82 + 0.18 * sin(t * 6.0 - k * 0.9)

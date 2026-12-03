@@ -38,6 +38,11 @@ var daily_key := ""    ## "" — кампания; иначе дата зака�
 var daily_level := {}  ## словарь уровня дня
 var daily := {}        ## дата -> {moves, min, bonus, hint}: сыгранные заказы дня
 var toast: Label
+## Пасхалки (T-38, docs/EASTER_EGGS.md)
+var clock_hour := -1   ## для тестов: подменить час; -1 — часы телефона
+var perfect := 0       ## заказы, решённые ровно за минимум касаний без подсказки (с первого раза)
+var gold := false      ## золотые трубы — награда за 10 идеальных заказов
+const GOLD_AFTER := 10
 var order_state := {} ## Order.check для текущего положения
 var texts = null
 var sound_on := true
@@ -164,6 +169,8 @@ func _load_progress(n: int) -> int:
 		for k in d.get("done", {}):
 			done[int(k)] = int(d["done"][k])
 		daily = d.get("daily", {})
+		perfect = int(d.get("perfect", 0))
+		gold = bool(d.get("gold", false))
 		var st: Dictionary = d.get("settings", {})
 		for k in settings:
 			if st.has(k):
@@ -198,7 +205,7 @@ func _update_next_button() -> void:
 		btn_next.text = texts.ui("btn_hint", {"cost": HINT_COST})
 		btn_next.add_theme_font_size_override("font_size", 22)
 		btn_next.disabled = money < HINT_COST
-	elif daily_key != "" and won:
+	elif is_daily() and won:
 		btn_next.text = texts.ui("btn_share")
 		btn_next.add_theme_font_size_override("font_size", 26)
 		btn_next.disabled = false
@@ -209,7 +216,7 @@ func _update_next_button() -> void:
 
 
 func _next_or_hint() -> void:
-	if won and daily_key != "":
+	if won and is_daily():
 		share_daily()
 	elif won:
 		next_level()
@@ -250,7 +257,7 @@ func save_progress() -> void:
 	var dd := {}
 	for k in done:
 		dd[str(k)] = done[k]
-	JsonIo.write(save_path, {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily})
+	JsonIo.write(save_path, {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold})
 
 
 ## --- для меню ---
@@ -285,6 +292,7 @@ func room_of(i: int) -> String:
 
 
 func apply_settings() -> void:
+	board.gold = gold
 	sound_on = settings["sound"]
 	vibration_on = settings["vibration"]
 	_layout()
@@ -322,6 +330,28 @@ func play_daily(key: String = "") -> void:
 	_load_current()
 
 
+## Заказ дня (а не секретный заказ, который тоже играется «вне кампании»).
+func is_daily() -> bool:
+	return daily_key != "" and not daily_key.begins_with("secret")
+
+
+## Пасхалка «Мастер»: секретный заказ, вода рисует букву «M».
+func play_secret() -> void:
+	var d: Dictionary = JsonIo.read("res://levels/secret/master.json")
+	if d.is_empty():
+		return
+	daily_key = "secret:master"
+	daily_level = JsonIo.ints(d)
+	menu.close()
+	_load_current()
+
+
+## Пасхалка «Ночная смена»: с 3:00 до 3:59 по часам телефона оплата вдвое.
+func night_shift() -> bool:
+	var h := clock_hour if clock_hour >= 0 else int(Time.get_time_dict_from_system()["hour"])
+	return h == 3
+
+
 func daily_streak() -> int:
 	return Daily.streak(daily, Daily.today_key())
 
@@ -329,7 +359,7 @@ func daily_streak() -> int:
 ## «Поделиться»: текст без ответа — в буфер обмена (на Android — через системный буфер).
 func share_daily(key: String = "") -> String:
 	if key == "":
-		key = daily_key if daily_key != "" else Daily.today_key()
+		key = daily_key if is_daily() else Daily.today_key()
 	if not daily.has(key):
 		return ""
 	var txt := Daily.share_text(texts, key, daily[key], Daily.streak(daily, key))
@@ -491,6 +521,8 @@ func _refresh() -> void:
 		if hint_used and order_state["bonus_ok"]:
 			order_state["bonus_ok"] = false
 			order_state["pay"] = int(level.order.get("pay", 0))
+		if night_shift():
+			order_state["pay"] = int(order_state["pay"]) * 2
 		won = order_state["done"]
 		if won and not paid:
 			paid = true
@@ -506,6 +538,12 @@ func _refresh() -> void:
 				if first:
 					money += int(order_state["pay"])  # повтор заказа денег не даёт
 				done[index] = maxi(int(done.get(index, 0)), 2 if order_state["bonus_ok"] else 1)
+			if first and not hint_used and moves == int(level.order.get("min_moves", -1)):
+				perfect += 1
+				if perfect >= GOLD_AFTER and not gold:
+					gold = true
+					board.gold = true
+					show_toast(texts.ui("gold_unlocked"))
 			save_progress()
 			_celebrate(first)
 		var hard_fail: bool = result["win"] and not won
@@ -531,6 +569,8 @@ func _update_info() -> void:
 		var o: Dictionary = level.order
 		var c: Dictionary = texts.client(o)
 		var said: String = c["complaint"]
+		if night_shift() and not won:
+			said = texts.ui("night_line")
 		var err := false
 		var meas: Dictionary = Order.measure(level, o, result)
 		if won:
@@ -547,6 +587,7 @@ func _update_info() -> void:
 			"done": won, "bonus_ok": won and order_state.get("bonus_ok", false),
 			"status": _taps_line(),
 			"hint_used": hint_used,
+			"night": night_shift(),
 			"measure": texts.measure_text(meas),
 			# зелёная плашка — только когда вода дошла до всех кранов: «0 труб из 4» на старте не успех
 			"measure_ok": meas.get("ok", true) and bool(result["connected"]),
@@ -611,6 +652,8 @@ func _taps_line() -> String:
 func _debug_line() -> String:
 	var m: Dictionary = level.meta
 	var d: Dictionary = m.get("difficulty", {})
+	if daily_key.begins_with("secret"):
+		return daily_key
 	if daily_key != "":
 		return "daily %s · №%d · seed %d · минимум %d" % [daily_key, Daily.number(daily_key), int(m.get("seed", 0)), int(level.order.get("min_moves", -1))]
 	if not m.has("seed"):
