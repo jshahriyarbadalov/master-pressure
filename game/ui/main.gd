@@ -8,6 +8,7 @@ const BoardView = preload("res://game/ui/board_view.gd")
 const JsonIo = preload("res://addons/master_core/level/json_io.gd")
 const Order = preload("res://game/logic/order.gd")
 const OrderTexts = preload("res://game/logic/order_texts.gd")
+const Daily = preload("res://game/logic/daily.gd")
 const PixelArt = preload("res://game/ui/pixel_art.gd")
 const Themes = preload("res://game/ui/themes.gd")
 const OrderCard = preload("res://game/ui/order_card.gd")
@@ -33,6 +34,10 @@ var paid := false     ## оплата за текущий заказ уже на
 const HINT_COST := 20 ## цена подсказки мастера, ₼
 var hint_used := false ## в этом заказе брали подсказку — премии не будет
 var _sols := []        ## решения текущего уровня (Order.analyze) — считаются при первой подсказке
+var daily_key := ""    ## "" — кампания; иначе дата заказа дня, который сейчас играется
+var daily_level := {}  ## словарь уровня дня
+var daily := {}        ## дата -> {moves, min, bonus, hint}: сыгранные заказы дня
+var toast: Label
 var order_state := {} ## Order.check для текущего положения
 var texts = null
 var sound_on := true
@@ -80,6 +85,14 @@ func _ready() -> void:
 	card = OrderCard.new()
 	card.texts = texts
 	add_child(card)
+	toast = Label.new()
+	toast.visible = false
+	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	toast.add_theme_font_size_override("font_size", 28)
+	toast.add_theme_color_override("font_color", Color.WHITE)
+	toast.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	toast.add_theme_constant_override("outline_size", 8)
+	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	debug = Label.new()
 	debug.add_theme_font_size_override("font_size", 18)
 	debug.add_theme_color_override("font_color", PixelArt.C["text_dim"])
@@ -103,6 +116,7 @@ func _ready() -> void:
 	menu = Menu.new()
 	menu.game = self
 	add_child(menu)
+	add_child(toast)  # поверх всего, и меню тоже
 	_layout()
 	menu.play_requested.connect(_on_play_requested)
 	menu.open("home" if settings.get("seen_howto", false) else "howto")
@@ -149,6 +163,7 @@ func _load_progress(n: int) -> int:
 		done = {}
 		for k in d.get("done", {}):
 			done[int(k)] = int(d["done"][k])
+		daily = d.get("daily", {})
 		var st: Dictionary = d.get("settings", {})
 		for k in settings:
 			if st.has(k):
@@ -183,14 +198,20 @@ func _update_next_button() -> void:
 		btn_next.text = texts.ui("btn_hint", {"cost": HINT_COST})
 		btn_next.add_theme_font_size_override("font_size", 22)
 		btn_next.disabled = money < HINT_COST
+	elif daily_key != "" and won:
+		btn_next.text = texts.ui("btn_share")
+		btn_next.add_theme_font_size_override("font_size", 26)
+		btn_next.disabled = false
 	else:
 		btn_next.text = texts.ui("btn_next")
-		btn_next.remove_theme_font_size_override("font_size")
+		btn_next.add_theme_font_size_override("font_size", 34)
 		btn_next.disabled = not won
 
 
 func _next_or_hint() -> void:
-	if won:
+	if won and daily_key != "":
+		share_daily()
+	elif won:
 		next_level()
 	else:
 		hint()
@@ -202,7 +223,7 @@ func hint() -> bool:
 	if level == null or won or level.order.is_empty() or money < HINT_COST:
 		return false
 	if _sols.is_empty():
-		var stored: Array = levels[index].get("winners", []) if index < levels.size() else []
+		var stored: Array = _cur_dict().get("winners", [])
 		_sols = Order.from_rots(level, Order.decode_rots(stored)) if not stored.is_empty() else Order.analyze(level)
 	var h: Dictionary = Order.hint(level, level.order, _sols, result.get("wet", PackedByteArray()))
 	if h.is_empty():
@@ -229,7 +250,7 @@ func save_progress() -> void:
 	var dd := {}
 	for k in done:
 		dd[str(k)] = done[k]
-	JsonIo.write(save_path, {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings})
+	JsonIo.write(save_path, {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily})
 
 
 ## --- для меню ---
@@ -283,8 +304,51 @@ func open_menu() -> void:
 
 func _on_play_requested(i: int) -> void:
 	menu.close()
+	daily_key = ""
 	index = clampi(i, 0, levels.size() - 1)
 	_load_current()
+
+
+## Заказ дня (T-23): тот же уровень у всех в этот день.
+func play_daily(key: String = "") -> void:
+	if key == "":
+		key = Daily.today_key()
+	var d := Daily.level_for(key)
+	if d.is_empty():
+		return
+	daily_key = key
+	daily_level = d
+	menu.close()
+	_load_current()
+
+
+func daily_streak() -> int:
+	return Daily.streak(daily, Daily.today_key())
+
+
+## «Поделиться»: текст без ответа — в буфер обмена (на Android — через системный буфер).
+func share_daily(key: String = "") -> String:
+	if key == "":
+		key = daily_key if daily_key != "" else Daily.today_key()
+	if not daily.has(key):
+		return ""
+	var txt := Daily.share_text(texts, key, daily[key], Daily.streak(daily, key))
+	DisplayServer.clipboard_set(txt)
+	show_toast(texts.ui("copied"))
+	return txt
+
+
+func show_toast(msg: String) -> void:
+	if toast == null:
+		return
+	toast.text = msg
+	toast.visible = true
+	toast.modulate.a = 1.0
+	if is_inside_tree():
+		var tw := create_tween()
+		tw.tween_interval(1.6)
+		tw.tween_property(toast, "modulate:a", 0.0, 0.4)
+		tw.tween_callback(func(): toast.visible = false)
 
 
 func _layout() -> void:
@@ -298,6 +362,9 @@ func _layout() -> void:
 	debug.size = Vector2(size.x - 48, 24)
 	board.position = Vector2(0, top)
 	board.size = Vector2(size.x, size.y - top - BAR_H)
+	if toast != null:
+		toast.position = Vector2(24, size.y * 0.5 - 30)
+		toast.size = Vector2(size.x - 48, 60)
 	board.refit()
 	if menu != null:
 		menu.position = Vector2.ZERO
@@ -326,8 +393,15 @@ func load_pack(dicts: Array, start_index: int = 0) -> void:
 	_load_current()
 
 
+## Словарь текущего уровня: заказ дня или уровень кампании.
+func _cur_dict() -> Dictionary:
+	if daily_key != "":
+		return daily_level
+	return levels[index] if index < levels.size() else {}
+
+
 func _load_current() -> void:
-	level = PressureLevel.from_dict(levels[index])
+	level = PressureLevel.from_dict(_cur_dict())
 	start_rots = level.rots.duplicate()
 	undo_stack.clear()
 	moves = 0
@@ -385,6 +459,11 @@ func reset() -> void:
 func next_level() -> void:
 	if not won:
 		return
+	if daily_key != "":
+		daily_key = ""
+		save_progress()
+		open_menu()
+		return
 	if index + 1 >= levels.size():
 		save_progress()
 		open_menu()
@@ -415,10 +494,18 @@ func _refresh() -> void:
 		won = order_state["done"]
 		if won and not paid:
 			paid = true
-			var first := not done.has(index)
-			if first:
-				money += int(order_state["pay"])  # повтор заказа денег не даёт
-			done[index] = maxi(int(done.get(index, 0)), 2 if order_state["bonus_ok"] else 1)
+			var first := false
+			if daily_key != "":
+				first = not daily.has(daily_key)
+				if first:
+					money += int(order_state["pay"])
+					daily[daily_key] = {"moves": moves, "min": int(level.order.get("min_moves", 0)),
+						"bonus": bool(order_state["bonus_ok"]), "hint": hint_used}
+			else:
+				first = not done.has(index)
+				if first:
+					money += int(order_state["pay"])  # повтор заказа денег не даёт
+				done[index] = maxi(int(done.get(index, 0)), 2 if order_state["bonus_ok"] else 1)
 			save_progress()
 			_celebrate(first)
 		var hard_fail: bool = result["win"] and not won
@@ -524,6 +611,8 @@ func _taps_line() -> String:
 func _debug_line() -> String:
 	var m: Dictionary = level.meta
 	var d: Dictionary = m.get("difficulty", {})
+	if daily_key != "":
+		return "daily %s · №%d · seed %d · минимум %d" % [daily_key, Daily.number(daily_key), int(m.get("seed", 0)), int(level.order.get("min_moves", -1))]
 	if not m.has("seed"):
 		return "пример из документа"
 	return "%d/%d · seed %d · оценка %.1f · минимум %d" % [index + 1, levels.size(), int(m["seed"]), float(d.get("score", 0)), int(level.order.get("min_moves", -1))]

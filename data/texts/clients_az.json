@@ -332,6 +332,15 @@
   "status": "Təzyiq {h} − sızma {l}×{L} = {e} · kranlar {ok}/{t}",
   "bonus_chip": "≤ {n} fırlatma ×1,5",
   "btn_hint": "İpucu\n{cost} ₼",
-  "bonus_lost": "ipucu: mükafat yox"
+  "bonus_lost": "ipucu: mükafat yox",
+  "btn_daily": "Günün sifarişi №{n}",
+  "btn_daily_done": "Günün sifarişi №{n} — hazır · seriya {s}",
+  "btn_share": "Paylaş",
+  "copied": "Kopyalandı — çata yapışdır",
+  "share_title": "Pipe Pressure — günün sifarişi №{n} 🔧",
+  "share_moves": "💧 fırlatma: {m} (ən yaxşı yol — {min})",
+  "share_bonus": "⭐ mükafatla",
+  "share_hint": "💡 ipucu ilə",
+  "share_streak": "🔥 seriya: {n} gün"
  }
 }

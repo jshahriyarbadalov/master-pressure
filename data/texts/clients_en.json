@@ -332,6 +332,15 @@
   "status": "Pressure {h} − leaks {l}×{L} = {e} · taps {ok}/{t}",
   "bonus_chip": "≤ {n} moves ×1.5",
   "btn_hint": "Hint\n{cost} ₼",
-  "bonus_lost": "hint: no bonus"
+  "bonus_lost": "hint: no bonus",
+  "btn_daily": "Daily order #{n}",
+  "btn_daily_done": "Daily order #{n} — done · streak {s}",
+  "btn_share": "Share",
+  "copied": "Copied — paste it into a chat",
+  "share_title": "Pipe Pressure — daily order #{n} 🔧",
+  "share_moves": "💧 moves: {m} (best path — {min})",
+  "share_bonus": "⭐ with bonus",
+  "share_hint": "💡 with a hint",
+  "share_streak": "🔥 streak: {n} days"
  }
 }

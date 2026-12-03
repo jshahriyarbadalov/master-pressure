@@ -270,10 +270,12 @@ func test_menu_flow() -> bool:
 	var menu = m.menu
 	menu.open("home")
 	check(menu.visible, "меню открыто")
-	check(menu._buttons.size() == 3, "на главном три кнопки")
+	check(menu._buttons.size() == 4, "на главном четыре кнопки: заказ дня, продолжить, заказы, настройки")
 	for b in menu._buttons:
 		check(b.position.y >= 1280 * 2.0 / 3.0 - 1, "кнопка «%s» в нижней трети" % b.text)
-	check(menu._buttons[0].text.contains("заказ 1"), "продолжить с первого заказа")
+	var texts: Array = menu._buttons.map(func(b): return b.text)
+	check(texts.any(func(t): return t.begins_with("Заказ дня №")), "есть кнопка заказа дня")
+	check(texts.any(func(t): return t.contains("заказ 1")), "продолжить с первого заказа")
 	# открыт только первый заказ
 	menu.open("orders")
 	check_eq(menu._tiles.size(), m.levels.size(), "плитки на все заказы")
