@@ -7,6 +7,7 @@
 extends Control
 
 const Themes = preload("res://game/ui/themes.gd")
+const UiStyle = preload("res://game/ui/ui_style.gd")
 
 const PAPER := Color("efe3c8")
 const PAPER_EDGE := Color("cbb994")
@@ -40,6 +41,9 @@ var moves_l: Label   ## счётчик поворотов
 var status_l: Label  ## совместимость: в релизе не показывается
 var hard_lines := 1
 var _rows := []      ## [{"label": Label, "cnt": Label, "state": "wait|ok|fail"}]
+var _pulse := {}     ## счётчик → время изменения: вспышка вокруг счётчика (≈0,5 с)
+var _prev_cnt := {}
+var _shown_at := 0.0 ## карточка «въезжает» при новом заказе
 
 
 func _init() -> void:
@@ -60,6 +64,7 @@ func _init() -> void:
 	moves_l = _label(20, Color.WHITE)
 	for l in [goal_cnt, meas_l, moves_l]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	status_l = _label(16, INK_DIM)
 	status_l.visible = false
 
@@ -81,11 +86,22 @@ func _label(fs: int, col: Color, wrap := false) -> Label:
 ## d: {theme, name, place, said, said_is_error, cond, measure, cond_state, taps_ok, taps_total,
 ##     goal_ok, bonus_n, moves, hint_used, pay, money, call_no, done, bonus_ok, night, status}
 func show_order(d: Dictionary) -> void:
+	var new_order: bool = data.get("name", "") != d.get("name", "") or data.get("call_no", -1) != d.get("call_no", -1)
 	data = d
+	_apply_colors()
+	if new_order:
+		_shown_at = _now()
+		_prev_cnt = {}
+		_pulse = {}
+		if is_inside_tree():  # «въезд» новой карточки сверху, с проявлением
+			modulate.a = 0.0
+			var tw := create_tween().set_parallel()
+			tw.tween_property(self, "modulate:a", 1.0, 0.25)
+			tw.tween_method(func(v: float): position.y = v, -24.0, 0.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	name_l.text = d.get("name", "")
 	place_l.text = d.get("place", "")
 	said_l.text = "«%s»" % d.get("said", "")
-	said_l.add_theme_color_override("font_color", RED if d.get("said_is_error", false) else INK)
+	said_l.add_theme_color_override("font_color", RED if d.get("said_is_error", false) else UiStyle.col("ink"))
 	pay_l.text = texts.ui("pay", {"pay": int(d.get("pay", 0))})
 	wallet_l.text = texts.ui("wallet", {"money": int(d.get("money", 0))})
 	goal_l.text = texts.ui("goal")
@@ -109,8 +125,43 @@ func show_order(d: Dictionary) -> void:
 	elif d.get("done", false):
 		bstate = "ok" if d.get("bonus_ok", false) else "fail"
 	_rows.append({"label": bonus_l, "cnt": moves_l, "state": bstate})
+	for r in _rows:
+		var cnt: Label = r["cnt"]
+		var key := str(cnt.get_instance_id())
+		if _prev_cnt.has(key) and _prev_cnt[key] != cnt.text + r["state"]:
+			_pulse[key] = _now()
+		_prev_cnt[key] = cnt.text + r["state"]
 	_layout()
 	queue_redraw()
+
+
+func _now() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+
+func _process(_d: float) -> void:
+	if not visible:
+		return
+	var t := _now()
+	var active := t - _shown_at < 0.5
+	for k in _pulse:
+		active = active or t - float(_pulse[k]) < 0.6
+	if active or data.get("done", false):
+		queue_redraw()
+
+
+func _apply_colors() -> void:
+	var ink := UiStyle.col("ink")
+	var dim := UiStyle.col("ink_dim")
+	for l in [name_l, goal_l, hard_l, bonus_l, pay_l]:
+		l.add_theme_color_override("font_color", ink)
+	for l in [place_l, wallet_l]:
+		l.add_theme_color_override("font_color", dim)
+	if UiStyle.flag("band"):
+		name_l.add_theme_color_override("font_color", Color.WHITE)
+		place_l.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))
+		pay_l.add_theme_color_override("font_color", Color.WHITE)
+		wallet_l.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))
 
 
 func _notification(what: int) -> void:
@@ -154,7 +205,7 @@ func _layout() -> void:
 		var lab: Label = r["label"]
 		var cnt: Label = r["cnt"]
 		_place(lab, Vector2(84, y + 10), w - 84 - 200, 28)
-		_place(cnt, Vector2(w - 192, y + 10), 150, 28)
+		_place(cnt, Vector2(w - 192, y + 5), 150, 36)
 		y += ROW_H + ROW_GAP
 	hard_lines = 1
 
@@ -167,43 +218,76 @@ func _draw() -> void:
 	if data.is_empty():
 		return
 	var w := size.x
-	var h := size.y - 6
-	# лист бумаги с зубчатым нижним краем
-	draw_rect(Rect2(16, 8, w - 32, h - 14), PAPER_EDGE)
-	draw_rect(Rect2(18, 10, w - 36, h - 18), PAPER)
-	var zx := 18.0
-	while zx < w - 18:
-		draw_colored_polygon(PackedVector2Array([Vector2(zx, h - 8), Vector2(zx + 8, h), Vector2(zx + 16, h - 8)]), PAPER)
-		zx += 16
-	# шапка: иконка места; штамп вызова / ночной смены — маленький, над оплатой
-	draw_rect(Rect2(30, 20, 56, 56), Color("e2d3b0"))
-	draw_texture_rect(Themes.icon(data.get("theme", "")), Rect2(34, 24, 48, 48), false)
-	draw_texture_rect(Themes.small("coin"), Rect2(w - 44, 22, 26, 26), false)
+	var h := size.y - 10
+	var t := _now()
+	var card := Rect2(14, 8, w - 28, h - 12)
+	var cartoon := UiStyle.flag("band")
+	# тень и сама карточка
+	var shadow := UiStyle.panel("card")
+	shadow.bg_color = UiStyle.col("card_shadow")
+	shadow.draw(get_canvas_item(), Rect2(card.position + (Vector2(0, 7) if cartoon else Vector2(0, 4)), card.size))
+	var panel := UiStyle.panel("card")
+	panel.set_border_width_all(4 if cartoon else 2)
+	panel.border_color = UiStyle.col("card_border")
+	panel.draw(get_canvas_item(), card)
+	var accent := UiStyle.room(String(data.get("theme", "")))
+	if cartoon:
+		# цветная шапка помещения
+		var band := UiStyle.panel("card")
+		band.bg_color = accent
+		band.corner_radius_bottom_left = 0
+		band.corner_radius_bottom_right = 0
+		band.draw(get_canvas_item(), Rect2(card.position + Vector2(4, 4), Vector2(card.size.x - 8, HEAD_H - 4)))
+	elif UiStyle.flag("paper_edge"):
+		draw_rect(Rect2(card.position + Vector2(10, HEAD_H + 2), Vector2(card.size.x - 20, 2)), Color(UiStyle.col("card_border"), 0.5))
+	else:
+		draw_rect(Rect2(card.position + Vector2(18, 4), Vector2(card.size.x - 36, 3)), Color(accent, 0.9))
+	# аватар: круг с иконкой помещения, слегка «дышит»
+	var ac := Vector2(58, 48)
+	var breathe := 1.0 + 0.03 * sin(t * 2.2)
+	draw_circle(ac, 30 * breathe, Color.WHITE if cartoon else UiStyle.col("bubble"))
+	draw_arc(ac, 30 * breathe, 0, TAU, 32, UiStyle.col("card_border") if not cartoon else Color(0, 0, 0, 0.35), 3.0, true)
+	draw_texture_rect(Themes.icon(data.get("theme", "")), Rect2(ac - Vector2(20, 20), Vector2(40, 40)), false)
+	draw_texture_rect(Themes.small("coin"), Rect2(w - 46, 24, 24, 24), false)
 	if data.get("night", false):
 		_stamp(Vector2(w * 0.55, 66), texts.ui("night_stamp"), Color("3b5bdb"), 15, -0.06)
-	# облачко реплики с хвостиком к иконке
+	# облачко реплики
 	var b := Rect2(30, HEAD_H + 12, w - 60, BUBBLE_LINES * LINE_H + 20)
-	draw_rect(b.grow(2), PAPER_EDGE)
-	draw_rect(b, BUBBLE)
-	draw_colored_polygon(PackedVector2Array([Vector2(48, b.position.y + 1), Vector2(58, b.position.y - 12), Vector2(70, b.position.y + 1)]), BUBBLE)
+	var bub := UiStyle.panel("bubble", 0.6)
+	if cartoon:
+		bub.set_border_width_all(3)
+		bub.border_color = UiStyle.col("card_border")
+	bub.draw(get_canvas_item(), b)
+	draw_colored_polygon(PackedVector2Array([Vector2(50, b.position.y + 2), Vector2(58, b.position.y - 12), Vector2(70, b.position.y + 2)]), UiStyle.col("bubble"))
 	# задачи
 	for r in _rows:
 		var rr := row_rect(r["label"])
-		draw_rect(rr, ROW)
+		var row := UiStyle.panel("row", 0.6)
+		row.draw(get_canvas_item(), rr)
 		var st: String = r["state"]
-		var c := rr.position + Vector2(26, ROW_H / 2)
-		_badge(c, st)
+		_badge(rr.position + Vector2(26, ROW_H / 2), st)
 		var cnt: Label = r["cnt"]
-		var pill := Rect2(cnt.position + Vector2(-4, -6), Vector2(cnt.size.x + 8, 36))
-		draw_rect(pill, GREEN if st == "ok" else (RED if st == "fail" else INK_DIM))
-	# полоска поворотов под счётчиком премии
-	var lim := maxi(1, int(data.get("bonus_n", 1)))
-	var mv := int(data.get("moves", 0))
-	var bar := Rect2(moves_l.position + Vector2(-4, 30), Vector2(moves_l.size.x + 8, 5))
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(float(mv) / lim, 0.0, 1.0), bar.size.y)), GOLD if mv <= lim else RED)
-	# штамп «ВЫПОЛНЕНО»
+		var pill := Rect2(cnt.position + Vector2(-4, 0), Vector2(cnt.size.x + 8, 36))
+		var pc := GREEN if st == "ok" else (RED if st == "fail" else UiStyle.col("ink_dim"))
+		var ps := UiStyle.panel("row")
+		ps.bg_color = pc
+		ps.set_corner_radius_all(18)
+		ps.draw(get_canvas_item(), pill)
+		# вспышка при изменении счётчика
+		var key := str(cnt.get_instance_id())
+		if _pulse.has(key):
+			var pt := (t - float(_pulse[key])) / 0.6
+			if pt < 1.0:
+				var g := UiStyle.panel("row")
+				g.bg_color = Color(0, 0, 0, 0)
+				g.set_border_width_all(3)
+				g.border_color = Color(pc.lightened(0.4), 1.0 - pt)
+				g.set_corner_radius_all(22)
+				g.draw(get_canvas_item(), pill.grow(4 + 10 * pt))
+	# штамп «ВЫПОЛНЕНО» — с покачиванием
 	if data.get("done", false):
-		_stamp(Vector2(w * 0.7, HEAD_H + 12 + BUBBLE_LINES * LINE_H * 0.6), texts.ui("stamp_done") + ("  ★" if data.get("bonus_ok", false) else ""), Color(GREEN, 0.85), 34, -0.12)
+		var wob := 0.03 * sin(t * 3.0)
+		_stamp(Vector2(w * 0.7, HEAD_H + 12 + BUBBLE_LINES * LINE_H * 0.6), texts.ui("stamp_done") + ("  ★" if data.get("bonus_ok", false) else ""), Color(GREEN, 0.9), 34, -0.12 + wob)
 
 
 ## Кружок состояния задачи: пустой — ждёт, зелёный с галочкой — готово, красный с крестом — провал.
@@ -217,7 +301,7 @@ func _badge(c: Vector2, st: String) -> void:
 			draw_line(c + Vector2(-6, -6), c + Vector2(6, 6), Color.WHITE, 4.0)
 			draw_line(c + Vector2(6, -6), c + Vector2(-6, 6), Color.WHITE, 4.0)
 		_:
-			draw_arc(c, 12, 0, TAU, 24, INK_DIM, 3.0)
+			draw_arc(c, 12, 0, TAU, 24, UiStyle.col("ink_dim"), 3.0, true)
 
 
 func _stamp(center: Vector2, text: String, col: Color, fs: int, angle: float) -> void:
@@ -225,7 +309,11 @@ func _stamp(center: Vector2, text: String, col: Color, fs: int, angle: float) ->
 	var sz := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
 	draw_set_transform(center, angle)
 	var r := Rect2(-sz.x / 2 - 10, -sz.y / 2 - 4, sz.x + 20, sz.y + 8)
-	draw_rect(r, Color(PAPER, 0.85))
-	draw_rect(r, col, false, 3.0)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(Color.WHITE, 0.85)
+	sb.set_border_width_all(3)
+	sb.border_color = col
+	sb.set_corner_radius_all(8)
+	sb.draw(get_canvas_item(), r)
 	draw_string(font, Vector2(-sz.x / 2, sz.y * 0.3), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 	draw_set_transform(Vector2.ZERO, 0.0)

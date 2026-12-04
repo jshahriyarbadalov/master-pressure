@@ -64,15 +64,15 @@ func _button(text: String, cb: Callable, primary := false) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.add_theme_font_size_override("font_size", 34)
-	var st := PixelArt.button_styles()
-	if primary:
-		st["normal"] = st["normal"].duplicate()
-		st["normal"].bg_color = Color("3a5f3f")
-		st["hover"] = st["normal"]
+	var UiStyle = load("res://game/ui/ui_style.gd")
+	var st: Dictionary = UiStyle.button("primary" if primary else "normal")
 	for k in st:
 		b.add_theme_stylebox_override(k, st[k])
-	b.add_theme_color_override("font_color", PixelArt.C["text"])
-	b.add_theme_color_override("font_disabled_color", PixelArt.C["text_dim"])
+	b.add_theme_color_override("font_color", UiStyle.text_color())
+	b.add_theme_color_override("font_hover_color", UiStyle.text_color())
+	b.add_theme_color_override("font_pressed_color", UiStyle.text_color())
+	b.add_theme_color_override("font_disabled_color", Color(UiStyle.text_color(), 0.45))
+	load("res://game/ui/main.gd").press_anim(b)
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(cb)
 	add_child(b)
