@@ -18,6 +18,10 @@ func _make() -> Control:
 	scene.save_path = "user://test_progress_ui.json"
 	scene.done = {}
 	scene.money = 0
+	# тексты в тестах проверяются по-русски, независимо от языка машины
+	scene.set_lang("ru")
+	# и с первого заказа, а не с того, где остановился user://progress.json машины
+	scene.load_pack(scene.levels, 0)
 	if scene.menu != null:
 		scene.menu.close()
 	scene._layout()
@@ -266,10 +270,12 @@ func test_menu_flow() -> bool:
 	var menu = m.menu
 	menu.open("home")
 	check(menu.visible, "меню открыто")
-	check(menu._buttons.size() == 3, "на главном три кнопки")
+	check(menu._buttons.size() == 5, "на главном пять кнопок: заказ дня, продолжить, заказы, мастерская, настройки")
 	for b in menu._buttons:
 		check(b.position.y >= 1280 * 2.0 / 3.0 - 1, "кнопка «%s» в нижней трети" % b.text)
-	check(menu._buttons[0].text.contains("заказ 1"), "продолжить с первого заказа")
+	var texts: Array = menu._buttons.map(func(b): return b.text)
+	check(texts.any(func(t): return t.begins_with("Заказ дня №")), "есть кнопка заказа дня")
+	check(texts.any(func(t): return t.contains("заказ 1")), "продолжить с первого заказа")
 	# открыт только первый заказ
 	menu.open("orders")
 	check_eq(menu._tiles.size(), m.levels.size(), "плитки на все заказы")
@@ -336,15 +342,22 @@ func test_howto_first_launch() -> bool:
 	return ok()
 
 
-## Заказ 2 («Школа музыки», не больше 6 труб): напор в норме при 7 трубах,
+## Заказ «не больше N труб» (баг с заказа 2 старого пака): напор в норме при лишних трубах,
 ## а игрок не видел почему. Теперь счётчик «труб 7/6» и реплика с числами.
 func test_max_pipes_counter_shows_why() -> bool:
 	var Order = load("res://game/logic/order.gd")
 	var m := _make()
 	m.save_path = "user://test_progress_orders.json"
-	m.load_pack(m.levels, 1)
+	var first := -1
+	for k in m.levels.size():
+		var oo: Dictionary = m.levels[k].get("order", {})
+		if oo.has("hard") and oo["hard"]["type"] == "max_pipes":
+			first = k
+			break
+	check(first >= 0, "в паке есть заказ «не больше N труб»")
+	m.load_pack(m.levels, maxi(0, first))
 	var o: Dictionary = m.level.order
-	check_eq(String(o["hard"]["type"]), "max_pipes", "у заказа 2 условие на число труб")
+	check_eq(String(o["hard"]["type"]), "max_pipes", "у заказа условие на число труб")
 	var n := int(o["hard"]["n"])
 	var sols: Array = Order.analyze(m.level)
 	var over := -1
@@ -379,3 +392,73 @@ func _solve(m) -> void:
 		if Order.check(lv, lv.order, PressureEval.evaluate(lv, sl["mask"]), 0)["done"]:
 			_tap_to(m, sl["plan"])
 			return
+
+
+## Подсказка мастера (T-30): за 20 ₼ одна труба встаёт правильно; подсказками
+## заказ всегда доводится до выполнения условия клиента, премии нет.
+func test_hint_solves_order_without_bonus() -> bool:
+	var m := _make()
+	var k := -1
+	for i in m.levels.size():
+		if m.levels[i].get("order", {}).has("hard"):
+			k = i
+			break
+	m.load_pack(m.levels, k)
+	m.money = 0
+	m._refresh()
+	check(m.btn_next.disabled, "без денег подсказка недоступна")
+	check(not m.hint(), "без денег подсказки нет")
+	m.money = 1000
+	m._refresh()
+	check(not m.btn_next.disabled and m.btn_next.text.begins_with("Подсказка"), "кнопка «Подсказка» вместо «Дальше»")
+	var used := 0
+	while not m.won and used < 60:
+		check(m.hint(), "подсказка %d сработала" % (used + 1))
+		used += 1
+	check(m.won, "подсказки довели заказ до выполнения (%d шт.)" % used)
+	check(m.order_state["hard_ok"], "условие клиента выполнено")
+	check(not m.order_state["bonus_ok"], "с подсказкой премии нет")
+	check_eq(m.money, 1000 - 20 * used + int(m.level.order["pay"]), "списано 20 ₼ за подсказку, оплата без премии")
+	check_eq(m.btn_next.text, "Дальше", "после выполнения — снова «Дальше»")
+	check(m.card.bonus_l.text.contains("премии нет"), "на карточке видно, что премии не будет")
+	m.queue_free()
+	return ok()
+
+
+## Мастерская (T-32): купить на заработанное, выбрать, сохранить.
+func test_workshop() -> bool:
+	var PixelArt = load("res://game/ui/pixel_art.gd")
+	var m := _make()
+	m.owned = ["copper", "blue"]
+	m.look = {"pipe": "copper", "water": "blue"}
+	m.money = 100
+	m.menu.open("shop")
+	check_eq(m.menu._tiles.size(), 9, "9 товаров: 5 материалов и 4 цвета воды")
+	for t in m.menu._tiles:
+		check(t.size.x >= 96.0, "плитка ≥ 48 dp")
+	check_eq(m.shop_tap("chrome"), "short", "на хром (300 ₼) не хватает")
+	check_eq(m.money, 100, "деньги не списаны")
+	check_eq(m.shop_tap("pvc"), "bought", "пластик за 80 ₼ куплен")
+	check_eq(m.money, 20, "списано 80 ₼")
+	check(PixelArt.pipe_mat == "pvc", "трубы стали пластиковыми")
+	check_eq(m.shop_tap("copper"), "selected", "медь выбирается бесплатно")
+	check_eq(m.shop_tap("pvc"), "selected", "купленное выбирается снова без оплаты")
+	check_eq(m.money, 20, "повторный выбор денег не стоит")
+	m.save_progress()
+	m.owned = ["copper", "blue"]
+	m.look = {"pipe": "copper", "water": "blue"}
+	m._load_progress(m.levels.size())
+	check(m.owned.has("pvc") and m.look["pipe"] == "pvc", "покупка и выбор сохранились")
+	PixelArt.pipe(0b0110, "pvc")
+	var a: Image = PixelArt._images["pipe_%d_pvc" % 0b0110]
+	var b: Image = PixelArt._images["pipe_%d" % 0b0110]
+	var diff := 0
+	for y in a.get_height():
+		for x in a.get_width():
+			if a.get_pixel(x, y).a > 0.0 and not a.get_pixel(x, y).is_equal_approx(b.get_pixel(x, y)):
+				diff += 1
+	check(diff > 20, "текстура трубы перекрашена (%d пикселей)" % diff)
+	m.look = {"pipe": "copper", "water": "blue"}
+	m.apply_look()
+	m.queue_free()
+	return ok()

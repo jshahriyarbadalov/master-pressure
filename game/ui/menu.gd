@@ -82,9 +82,13 @@ func _stack(buttons: Array) -> void:
 	var pad := 16.0
 	var y := size.y - pad - h
 	for k in range(buttons.size() - 1, -1, -1):
-		var b: Button = buttons[k]
-		b.position = Vector2(pad, y)
-		b.size = Vector2(size.x - pad * 2, h)
+		# элемент-массив — ряд кнопок поровну по ширине (чтобы всё влезло в нижнюю треть)
+		var row: Array = buttons[k] if buttons[k] is Array else [buttons[k]]
+		var bw := (size.x - pad * (row.size() + 1)) / row.size()
+		for j in row.size():
+			var b: Button = row[j]
+			b.position = Vector2(pad + j * (bw + pad), y)
+			b.size = Vector2(bw, h)
 		y -= h + pad
 
 
@@ -97,15 +101,29 @@ func _rebuild() -> void:
 		"orders": _build_orders()
 		"settings": _build_settings()
 		"howto": _build_howto()
+		"shop": _build_shop()
 	queue_redraw()
 
 
 func _build_home() -> void:
 	var next: int = game.next_unsolved()
-	var cont := _button("Продолжить · заказ %d" % (next + 1), func(): play_requested.emit(next), true)
-	var orders := _button("Заказы", func(): open("orders"))
-	var sett := _button("Настройки", func(): open("settings"))
-	_stack([cont, orders, sett])
+	var cont := _button(_t("btn_continue", {"n": next + 1}), func(): play_requested.emit(next), true)
+	var orders := _button(_t("btn_orders"), func(): open("orders"))
+	var sett := _button(_t("btn_settings"), func(): open("settings"))
+	var shop := _button(_t("btn_shop"), func(): open("shop"))
+	for b in [orders, shop, sett]:
+		b.add_theme_font_size_override("font_size", 26)
+	_stack([_daily_button(), cont, [orders, shop, sett]])
+
+
+## Заказ дня: не сыгран — играть; сыгран — «готово · серия N», касание = поделиться.
+func _daily_button() -> Button:
+	var Daily = load("res://game/logic/daily.gd")
+	var key: String = Daily.today_key()
+	var n: int = Daily.number(key)
+	if game.daily.has(key):
+		return _button(_t("btn_daily_done", {"n": n, "s": game.daily_streak()}), func(): game.share_daily(key))
+	return _button(_t("btn_daily", {"n": n}), func(): game.play_daily(key))
 
 
 func _build_orders() -> void:
@@ -130,24 +148,87 @@ func _build_orders() -> void:
 		b.pressed.connect(func(): play_requested.emit(idx))
 		add_child(b)
 		_tiles.append(b)
-	var back := _button("Назад", func(): open("home"))
+	var back := _button(_t("btn_back"), func(): open("home"))
 	_stack([back])
+
+
+## Мастерская (T-32): плитки товаров — трубы (ряд материалов) и вода (ряд цветов).
+const Shop = preload("res://game/logic/shop.gd")
+var _shop_ids := []
+
+
+func _build_shop() -> void:
+	_shop_ids = []
+	var gap := 12.0
+	var cols := 3
+	var tile := minf(150.0, (size.x - gap * (cols + 1)) / cols)
+	var left := (size.x - (cols * tile + (cols - 1) * gap)) / 2.0
+	var y := size.y * 0.28
+	for kind in ["pipe", "water"]:
+		y += 50.0  # подпись раздела
+		var ids := Shop.ITEMS.filter(func(it): return it[1] == kind).map(func(it): return it[0])
+		for k in ids.size():
+			var b := Button.new()
+			b.focus_mode = Control.FOCUS_NONE
+			b.position = Vector2(left + (k % cols) * (tile + gap), y + (k / cols) * (tile + gap))
+			b.size = Vector2(tile, tile)
+			for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+				b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+			var id: String = ids[k]
+			b.pressed.connect(func():
+				game.shop_tap(id)
+				queue_redraw())
+			add_child(b)
+			_tiles.append(b)
+			_shop_ids.append(id)
+		y += ceili(float(ids.size()) / cols) * (tile + gap)
+	var back := _button(_t("btn_back"), func(): open("home"))
+	_stack([back])
+
+
+func _draw_shop(font: Font) -> void:
+	var names: Dictionary = game.texts.data["ui"]["items"]
+	var shown := {}
+	for k in _tiles.size():
+		var b := _tiles[k]
+		var id: String = _shop_ids[k]
+		var kind := Shop.kind(id)
+		if not shown.has(kind):
+			shown[kind] = true
+			draw_string(font, b.position + Vector2(0, -14), _t("shop_pipes" if kind == "pipe" else "shop_water"), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, PixelArt.C["text_dim"])
+		var r := Rect2(b.position, b.size)
+		var sel: bool = game.look[kind] == id
+		var have: bool = game.owned.has(id)
+		draw_rect(r, Color("f2c14e") if sel else (Color("57c785") if have else Color("3a4256")))
+		draw_rect(r.grow(-4), PixelArt.C["cell"])
+		# образец: угол трубы с водой в этом материале / этого цвета
+		var pr := Rect2(r.position + Vector2(r.size.x * 0.27, 6), Vector2(r.size.x * 0.46, r.size.x * 0.46))
+		var mat: String = id if kind == "pipe" else game.look["pipe"]
+		var wat: String = id if kind == "water" else game.look["water"]
+		draw_texture_rect(PixelArt.pipe(0b0110, mat), pr, false)
+		draw_texture_rect(PixelArt.channel(0b0110), pr, false, PixelArt.water_color(0.7, wat))
+		var name: String = names[id]
+		draw_string(font, r.position + Vector2(8, r.size.y - 36), name, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16, 22, PixelArt.C["text"])
+		var label := _t("shop_selected") if sel else (_t("shop_owned") if have else "%d ₼" % Shop.price(id))
+		var col := Color("f2c14e") if sel else (Color("57c785") if have else (PixelArt.C["text"] if game.money >= Shop.price(id) else Color("e4573d")))
+		draw_string(font, r.position + Vector2(8, r.size.y - 10), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16, 22, col)
 
 
 func _build_settings() -> void:
 	var s: Dictionary = game.settings
-	var snd := _button("Звук: " + ("вкл" if s["sound"] else "выкл"), func(): _toggle("sound"))
-	var vib := _button("Вибрация: " + ("вкл" if s["vibration"] else "выкл"), func(): _toggle("vibration"))
-	var hand := _button("Рука: " + ("левая" if s["left_hand"] else "правая"), func(): _toggle("left_hand"))
-	var how := _button("Как играть", func(): open("howto"))
-	var reset := _button("Сбросить прогресс" if not _confirm_reset else "Точно сбросить? Нажми ещё раз", _reset)
-	var back := _button("Назад", func(): open("home"))
-	_stack([snd, vib, hand, how, reset, back])
+	var lang := _button(_t("set_lang", {"v": _t("lang_name")}), _next_lang)
+	var snd := _button(_t("set_sound", {"v": _t("on" if s["sound"] else "off")}), func(): _toggle("sound"))
+	var vib := _button(_t("set_vibration", {"v": _t("on" if s["vibration"] else "off")}), func(): _toggle("vibration"))
+	var hand := _button(_t("set_hand", {"v": _t("hand_left" if s["left_hand"] else "hand_right")}), func(): _toggle("left_hand"))
+	var how := _button(_t("btn_tutorial"), func(): game.start_tutorial())
+	var reset := _button(_t("btn_reset_progress") if not _confirm_reset else _t("reset_confirm"), _reset)
+	var back := _button(_t("btn_back"), func(): open("home"))
+	_stack([lang, snd, vib, hand, how, reset, back])
 
 
 ## «Как играть»: показывается при первом запуске и из настроек.
 func _build_howto() -> void:
-	var ok := _button("Понятно", _howto_done, true)
+	var ok := _button(_t("btn_ok"), _howto_done, true)
 	_stack([ok])
 
 
@@ -159,6 +240,18 @@ func _howto_done() -> void:
 		play_requested.emit(game.next_unsolved())
 	else:
 		open("settings")
+
+
+func _t(key: String, args: Dictionary = {}) -> String:
+	return game.texts.ui(key, args)
+
+
+## Язык по кругу: русский → азербайджанский → английский.
+func _next_lang() -> void:
+	game.set_lang(game.texts.next_lang(game.texts.lang))
+	game.save_progress()
+	settings_changed.emit()
+	_rebuild()
 
 
 func _toggle(key: String) -> void:
@@ -187,12 +280,16 @@ func _draw() -> void:
 		"home":
 			_draw_title(font)
 		"orders":
-			_draw_header(font, "Заказы", "выполнено %d из %d" % [game.solved_count(), game.levels.size()])
+			_draw_header(font, _t("btn_orders"), _t("orders_sub", {"d": game.solved_count(), "n": game.levels.size()}))
 			_draw_tiles(font)
 		"settings":
-			_draw_header(font, "Настройки", "")
+			_draw_header(font, _t("btn_settings"), "")
 		"howto":
 			_draw_howto(font)
+		"shop":
+			_draw_header(font, _t("btn_shop"), "")
+			_draw_wallet(font)
+			_draw_shop(font)
 
 
 func _draw_header(font: Font, title: String, sub: String) -> void:
@@ -210,15 +307,40 @@ func _draw_wallet(font: Font) -> void:
 
 
 ## Заголовок: «ДАВЛЕНИЕ» и труба, по которой бежит вода.
+## Пасхалка «Мастер»: 7 касаний по манометру в заголовке — секретный заказ.
+var _gauge_taps := 0
+
+
+## Прямоугольник манометра в трубе заголовка (та же раскладка, что в _draw_title).
+func gauge_rect() -> Rect2:
+	var cell := 80.0
+	var count := int(size.x / cell)
+	var x0 := (size.x - count * cell) / 2
+	return Rect2(x0 + (count - 1) * cell, size.y * 0.34, cell, cell)
+
+
+func _gui_input(e: InputEvent) -> void:
+	if screen != "home":
+		return
+	var pressed: bool = (e is InputEventMouseButton and e.pressed) or (e is InputEventScreenTouch and e.pressed)
+	if pressed and gauge_rect().grow(16).has_point(e.position):
+		_gauge_taps += 1
+		game.play("plink")
+		queue_redraw()
+		if _gauge_taps >= 7:
+			_gauge_taps = 0
+			game.play_secret()
+
+
 func _draw_title(font: Font) -> void:
 	_draw_wallet(font)
-	var title := "ДАВЛЕНИЕ"
+	var title := _t("app_title")
 	var fs := 92
 	var tw := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var ty := size.y * 0.22
 	draw_string(font, Vector2((size.x - tw) / 2 + 5, ty + 5), title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, PixelArt.C["pipe_dark"])
 	draw_string(font, Vector2((size.x - tw) / 2, ty), title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, PixelArt.C["copper_ui"])
-	var sub := "мастер по вызову"
+	var sub := _t("app_subtitle")
 	var sw := font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
 	draw_string(font, Vector2((size.x - sw) / 2, ty + 56), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, PixelArt.C["text_dim"])
 	# труба через весь экран: бак → прямые → кран-манометр
@@ -234,13 +356,14 @@ func _draw_title(font: Font) -> void:
 			draw_texture_rect(PixelArt.channel(0b0010), r, false, PixelArt.water_color(1.0))
 			draw_texture_rect(PixelArt.tank(), r, false)
 		elif k == count - 1:
-			draw_texture_rect(PixelArt.gauge("ok"), r, false)
+			# после каждого касания стрелка «давления» краснеет — намёк, что тут что-то есть
+			draw_texture_rect(PixelArt.gauge("ok" if _gauge_taps < 3 else "low"), r, false)
 		else:
 			draw_texture_rect(PixelArt.pipe(0b1010), r, false)
 			var wave := 0.82 + 0.18 * sin(t * 6.0 - k * 0.9)
 			var c := PixelArt.water_color(1.0 - float(k) / count)
 			draw_texture_rect(PixelArt.channel(0b1010), r, false, Color(c.r * wave, c.g * wave, c.b * wave))
-	var done := "выполнено заказов: %d из %d" % [game.solved_count(), game.levels.size()]
+	var done := _t("home_done", {"d": game.solved_count(), "n": game.levels.size()})
 	var dw := font.get_string_size(done, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
 	draw_string(font, Vector2((size.x - dw) / 2, y + cell + 60), done, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, PixelArt.C["text_dim"])
 
@@ -268,21 +391,17 @@ func _draw_tiles(font: Font) -> void:
 			draw_arc(r.position + Vector2(r.size.x - 24, r.size.y - 38), 7, PI, TAU, 8, PixelArt.C["text_dim"], 3)
 
 
-const HOWTO := [
-	["tank_pipe_gauge", "Крути трубы касанием — доведи воду от бака до всех кранов."],
-	["corner", "Каждая труба отнимает 1 напора, поворот воды — ещё 1, развилка — ещё 1."],
-	["gauge", "На кране «есть / нужно». Зелёный — напора хватает, оранжевый — мало."],
-	["drop", "Протечка снижает напор всей сети на 2. Закрывай лишние концы труб."],
-	["star", "Выполни условие клиента и уложись в повороты — получишь премию."],
-]
+## Картинки к пяти правилам; тексты — ui.howto в файле языка.
+const HOWTO_PICS := ["tank_pipe_gauge", "corner", "gauge", "drop", "star"]
 
 
 func _draw_howto(font: Font) -> void:
-	draw_string(font, Vector2(32, 90), "Как играть", HORIZONTAL_ALIGNMENT_LEFT, -1, 56, PixelArt.C["text"])
+	draw_string(font, Vector2(32, 90), _t("btn_howto"), HORIZONTAL_ALIGNMENT_LEFT, -1, 56, PixelArt.C["text"])
 	var y := 150.0
 	var row := 150.0
-	for item in HOWTO:
-		var pic: String = item[0]
+	var lines: Array = game.texts.ui_list("howto")
+	for k in HOWTO_PICS.size():
+		var pic: String = HOWTO_PICS[k]
 		var r := Rect2(32, y + 10, 96, 96)
 		match pic:
 			"tank_pipe_gauge":
@@ -310,5 +429,5 @@ func _draw_howto(font: Font) -> void:
 			"star":
 				draw_texture_rect(Themes.small("star"), Rect2(r.position + Vector2(16, 16), Vector2(64, 64)), false)
 		var tx := 176.0 if pic != "tank_pipe_gauge" else 176.0
-		draw_multiline_string(font, Vector2(tx, y + 50), item[1], HORIZONTAL_ALIGNMENT_LEFT, size.x - tx - 32, 28, 3, PixelArt.C["text"])
+		draw_multiline_string(font, Vector2(tx, y + 50), String(lines[k]), HORIZONTAL_ALIGNMENT_LEFT, size.x - tx - 32, 28, 3, PixelArt.C["text"])
 		y += row

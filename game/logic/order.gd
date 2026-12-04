@@ -34,8 +34,14 @@ static func analyze(lv) -> Array:
 	s.store_winners = MAX_WINNERS
 	s.max_winners = MAX_WINNERS
 	s.solve()
+	return from_rots(lv, s.winner_rots)
+
+
+## Те же решения из готового списка поворотов (пак хранит их в "winners",
+## чтобы подсказка на телефоне не запускала решатель).
+static func from_rots(lv, rots_list: Array) -> Array:
 	var out := []
-	for rots in s.winner_rots:
+	for rots in rots_list:
 		var m: PackedByteArray = lv.masks_for(rots)
 		var r := PressureEval.evaluate(lv, m)
 		var tees := 0
@@ -55,6 +61,61 @@ static func recompute_moves(lv, sols: Array) -> void:
 		s["plan"] = min_plan(lv, lv.rots, s["mask"], s["wet"])
 		s["moves"] = min_moves(lv, lv.rots, s["mask"], s["wet"])
 	sols.sort_custom(func(a, b): return int(a["moves"]) < int(b["moves"]))
+
+
+## Подсказка мастера (T-30): ближайшее от текущих поворотов решение, выполняющее
+## условие клиента, и одна клетка, которую надо до него докрутить.
+## Возвращает {"cell": i, "rot": r} или {} (уже решено / решений нет).
+## Сначала — клетки, соседние с уже мокрой сетью: подсказка продолжает трубу от воды.
+## Повороты решений ↔ строки цифр для пака.
+static func encode_rots(sols: Array) -> Array:
+	var out := []
+	for s in sols:
+		var t := ""
+		for v in s["rots"]:
+			t += str(v)
+		out.append(t)
+	return out
+
+
+static func decode_rots(list: Array) -> Array:
+	var out := []
+	for t in list:
+		var b := PackedByteArray()
+		for ch in String(t):
+			b.append(int(ch))
+		out.append(b)
+	return out
+
+
+static func hint(lv, order: Dictionary, sols: Array, wet_now: PackedByteArray = PackedByteArray()) -> Dictionary:
+	recompute_moves(lv, sols)
+	for s in sols:
+		if not _hard_ok_solution(order, s):
+			continue
+		var plan: PackedByteArray = s["plan"]
+		var first := -1
+		for i in lv.w * lv.h:
+			if plan[i] == lv.rots[i] or not lv.is_rotatable(i):
+				continue
+			if first < 0:
+				first = i
+			if not wet_now.is_empty() and _near_wet(lv, i, wet_now):
+				return {"cell": i, "rot": int(plan[i])}
+		if first >= 0:
+			return {"cell": first, "rot": int(plan[first])}
+		return {}
+	return {}
+
+
+static func _near_wet(lv, i: int, wet: PackedByteArray) -> bool:
+	if wet[i] == 1:
+		return true
+	for d in 4:
+		var q := Grid.neighbor(lv.w, lv.h, i, d)
+		if q >= 0 and (wet[q] == 1 or lv.kinds[q] == Pieces.SOURCE):
+			return true
+	return false
 
 
 ## Нижняя граница «не слишком легко»: минимум касаний ≥ max(4, половина
@@ -133,7 +194,9 @@ static func _would_connect(lv, target: PackedByteArray, wet: PackedByteArray, i:
 
 ## Составить заказ для уровня. rng — SeededRng. Возвращает словарь заказа.
 ## sols — готовый Order.analyze (с касаниями от текущего старта), чтобы не гонять решатель снова.
-static func make(lv, rng, sols: Array = []) -> Dictionary:
+## want — какое условие нужно (для кампании T-29): "" — любое, "none" — без условия,
+## иначе тип условия; если такого нет, заказ возвращается без "hard".
+static func make(lv, rng, sols: Array = [], want: String = "") -> Dictionary:
 	if sols.is_empty():
 		sols = analyze(lv)
 	var order := {"client_id": rng.rand_int(0, 9999)}
@@ -174,6 +237,10 @@ static func make(lv, rng, sols: Array = []) -> Dictionary:
 		options.append(rng.pick(tap_opts))
 	# условие должно оставлять головоломку точной: под ним ≤ MAX_OK решений
 	options = options.filter(func(o): return _count_ok(o, sols) <= MAX_OK)
+	if want == "none":
+		options = []
+	elif want != "":
+		options = options.filter(func(o): return o["type"] == want)
 	if not options.is_empty():
 		order["hard"] = rng.pick(options)
 	# бонус: минимум поворотов среди решений, выполняющих жёсткое условие, + небольшой запас
