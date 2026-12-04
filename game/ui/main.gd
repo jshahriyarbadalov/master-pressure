@@ -121,10 +121,10 @@ func _ready() -> void:
 	board = BoardView.new()
 	add_child(board)
 	board.cell_tapped.connect(_on_cell_tapped)
-	btn_menu = _button("≡", open_menu)
-	btn_undo = _button("", undo)
-	btn_reset = _button("", reset)
-	btn_next = _button("", _next_or_hint)
+	btn_menu = _icon_button("menu", open_menu)
+	btn_undo = _icon_button("undo", undo)
+	btn_reset = _icon_button("restart", reset)
+	btn_next = _icon_button("hint", _next_or_hint)
 	_apply_lang_texts()
 	resized.connect(_layout)
 	_layout()
@@ -146,6 +146,28 @@ func _ready() -> void:
 	menu.play_requested.connect(_on_play_requested)
 	menu.open("home")
 	_maybe_tutorial.call_deferred()
+
+
+## Кнопка нижней панели: пиксельная иконка сверху, короткая подпись снизу.
+func _icon_button(icon_name: String, cb: Callable) -> Button:
+	var b := _button("", cb)
+	b.add_theme_font_size_override("font_size", 20)
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.set_meta("icon_name", icon_name)
+	_set_icon(b, icon_name)
+	return b
+
+
+func _set_icon(b: Button, icon_name: String) -> void:
+	b.icon = PixelArt.ui_icon(icon_name, PixelArt.C["text"], 4)
+	b.add_theme_color_override("icon_disabled_color", Color(1, 1, 1, 0.3))
+
+
+func _style(b: Button, kind: String) -> void:
+	var st := PixelArt.button_styles_kind(kind)
+	for k in st:
+		b.add_theme_stylebox_override(k, st[k])
 
 
 func _button(text: String, cb: Callable) -> Button:
@@ -220,6 +242,7 @@ func set_lang(l: String) -> void:
 func _apply_lang_texts() -> void:
 	btn_undo.text = texts.ui("btn_undo")
 	btn_reset.text = texts.ui("btn_restart")
+	btn_menu.text = texts.ui("btn_menu")
 	_update_next_button()
 
 
@@ -228,22 +251,30 @@ func _update_next_button() -> void:
 	if btn_next == null:
 		return
 	var hint_mode: bool = level != null and not won and not level.order.is_empty()
+	var icon := "next"
+	var kind := "normal"
 	if tut_lesson >= 0:  # в уроке подсказка не нужна, «Дальше» ведёт наставник
 		btn_next.text = texts.ui("btn_next")
-		btn_next.add_theme_font_size_override("font_size", 34)
 		btn_next.disabled = true
 	elif hint_mode:
-		btn_next.text = texts.ui("btn_hint", {"cost": HINT_COST})
-		btn_next.add_theme_font_size_override("font_size", 22)
+		btn_next.text = texts.ui("btn_hint", {"cost": HINT_COST}).replace("\n", " · ")
 		btn_next.disabled = money < HINT_COST
+		icon = "hint"
+		kind = "hint"
 	elif is_shareable() and won:
 		btn_next.text = texts.ui("btn_share")
-		btn_next.add_theme_font_size_override("font_size", 26)
 		btn_next.disabled = false
+		icon = "share"
+		kind = "primary"
 	else:
 		btn_next.text = texts.ui("btn_next")
-		btn_next.add_theme_font_size_override("font_size", 34)
 		btn_next.disabled = not won
+		kind = "primary" if won else "normal"
+	btn_next.add_theme_font_size_override("font_size", 20)
+	if btn_next.get_meta("icon_name", "") != icon:
+		btn_next.set_meta("icon_name", icon)
+		_set_icon(btn_next, icon)
+	_style(btn_next, kind)
 
 
 func _next_or_hint() -> void:
@@ -473,9 +504,11 @@ func _target_rect(tg: String) -> Rect2:
 		"tap":
 			return _board_rect(level.taps[0])
 		"plate":
-			return Rect2(card.position + Vector2(30, card.hard_l.position.y - 4), Vector2(card.size.x - 60, card.hard_l.size.y + 8))
+			var pr: Rect2 = card.row_rect(card.hard_l)
+			return Rect2(card.position + pr.position, pr.size)
 		"bonus":
-			return Rect2(card.position + card.bonus_l.position - Vector2(8, 4), card.bonus_l.size + Vector2(16, 8))
+			var br: Rect2 = card.row_rect(card.bonus_l)
+			return Rect2(card.position + br.position, br.size)
 	return Rect2(size / 2.0, Vector2.ONE)
 
 
@@ -660,12 +693,15 @@ func show_toast(msg: String) -> void:
 
 func _layout() -> void:
 	var top := floorf(size.y / 3.0)
+	if card != null and card.visible and level != null:
+		# поле — не выше нижних двух третей (одна рука); карточке — сколько ей нужно, но не меньше трети
+		top = maxf(top, floorf(card.needed_height(level.order.has("hard")) + 4))
 	info.position = Vector2(24, 20)
 	info.size = Vector2(size.x - 48, top - 52)
 	card.position = Vector2(0, 0)
-	card.size = Vector2(size.x, top - 28)
+	card.size = Vector2(size.x, top - 4)
 	card.relayout()
-	debug.position = Vector2(24, top - 30)
+	debug.position = Vector2(24, top + 2)
 	debug.size = Vector2(size.x - 48, 24)
 	board.position = Vector2(0, top)
 	board.size = Vector2(size.x, size.y - top - BAR_H)
@@ -682,8 +718,8 @@ func _layout() -> void:
 	# нижняя полоса: ≡ узкая, остальные поровну; для левши — зеркально
 	var y := size.y - BAR_H + PAD
 	var bh := BAR_H - PAD * 2
-	var menu_w := 96.0
-	var bw := (size.x - PAD * 5 - menu_w) / 3.0
+	var menu_w := 112.0
+	var bw := (size.x - PAD * 5 - menu_w) / 3.4  # «Отменить», «Заново» — уже; главная кнопка шире
 	var order := [btn_menu, btn_undo, btn_reset, btn_next]
 	if settings.get("left_hand", false):
 		order.reverse()
@@ -691,7 +727,7 @@ func _layout() -> void:
 	for b in order:
 		if b == null:
 			continue
-		var bwid := menu_w if b == btn_menu else bw
+		var bwid := menu_w if b == btn_menu else (bw * 1.4 if b == btn_next else bw)
 		b.position = Vector2(x, y)
 		b.size = Vector2(bwid, bh)
 		x += bwid + PAD
@@ -731,6 +767,7 @@ func _load_current() -> void:
 	bg.color = Themes.BG.get(th, PixelArt.C["bg"])
 	board.set_level(level)
 	_refresh()
+	_layout()  # высота карточки зависит от того, есть ли условие клиента
 
 
 ## Касание клетки: повернуть, если это поворачиваемый участок и уровень не решён.
@@ -865,6 +902,9 @@ func _update_info() -> void:
 			said = texts.ui("night_line")
 		var err := false
 		var meas: Dictionary = Order.measure(level, o, result)
+		var hard_story: String = texts.hard_text(o)
+		if hard_story != "" and not won and not result["win"] and not night_shift():
+			said += " " + hard_story  # причина условия — словами клиента
 		if won:
 			said = c["thanks"]
 		elif result["win"]:
@@ -872,7 +912,9 @@ func _update_info() -> void:
 			err = true
 		card.show_order({
 			"theme": c.get("theme", ""), "name": c["name"], "place": c["place"],
-			"said": said, "said_is_error": err, "hard": texts.hard_text(o),
+			"said": said, "said_is_error": err, "hard": hard_story,
+			"cond": texts.cond_text(o), "cond_state": _cond_state(meas),
+			"taps_ok": _count_ok(), "taps_total": level.taps.size(), "goal_ok": bool(result["win"]),
 			"bonus_n": int(o["bonus"]["n"]), "moves": moves,
 			"pay": int(order_state["pay"]) if won else int(o.get("pay", 0)),
 			"money": money, "call_no": int(o.get("client_id", 0)) % 1000,
@@ -893,6 +935,21 @@ func _update_info() -> void:
 	debug.text = _debug_line()
 	# отладочная строка с seed — только в отладочных сборках, в релизе её нет
 	debug.visible = OS.is_debug_build() and show_debug
+
+
+## Состояние условия для карточки: выполнено — когда вода дошла до всех кранов и счётчик в норме;
+## провал — когда предел уже превышен (труб/развилок больше N, есть протечка при «без протечек»).
+func _cond_state(meas: Dictionary) -> String:
+	if meas.is_empty():
+		return "wait"
+	if meas["ok"] and bool(result["connected"]):
+		return "ok"
+	var t := String(meas["type"])
+	if (t == "max_pipes" or t == "max_tees") and not meas["ok"]:
+		return "fail"
+	if t == "no_leaks" and not meas["ok"] and bool(result["connected"]):
+		return "fail"
+	return "wait"
 
 
 func _count_ok() -> int:
