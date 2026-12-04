@@ -12,6 +12,7 @@ const Daily = preload("res://game/logic/daily.gd")
 const Shop = preload("res://game/logic/shop.gd")
 const Coach = preload("res://game/ui/coach.gd")
 const Challenge = preload("res://game/logic/challenge.gd")
+const UiStyle = preload("res://game/ui/ui_style.gd")
 const Pieces = preload("res://game/logic/pieces.gd")
 const TUTORIAL := "res://levels/tutorial/lessons.json"
 const PixelArt = preload("res://game/ui/pixel_art.gd")
@@ -156,16 +157,17 @@ func _icon_button(icon_name: String, cb: Callable) -> Button:
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.set_meta("icon_name", icon_name)
 	_set_icon(b, icon_name)
+	_style(b, "normal")
 	return b
 
 
 func _set_icon(b: Button, icon_name: String) -> void:
-	b.icon = PixelArt.ui_icon(icon_name, PixelArt.C["text"], 4)
+	b.icon = PixelArt.ui_icon(icon_name, UiStyle.text_color(), 4)
 	b.add_theme_color_override("icon_disabled_color", Color(1, 1, 1, 0.3))
 
 
 func _style(b: Button, kind: String) -> void:
-	var st := PixelArt.button_styles_kind(kind)
+	var st := UiStyle.button(kind, String(b.get_meta("icon_name", "")))
 	for k in st:
 		b.add_theme_stylebox_override(k, st[k])
 
@@ -177,13 +179,26 @@ func _button(text: String, cb: Callable) -> Button:
 	var st := PixelArt.button_styles()
 	for k in st:
 		b.add_theme_stylebox_override(k, st[k])
-	b.add_theme_color_override("font_color", PixelArt.C["text"])
-	b.add_theme_color_override("font_pressed_color", PixelArt.C["copper_ui"])
-	b.add_theme_color_override("font_disabled_color", PixelArt.C["text_dim"])
+	b.add_theme_color_override("font_color", UiStyle.text_color())
+	b.add_theme_color_override("font_pressed_color", UiStyle.text_color())
+	b.add_theme_color_override("font_hover_color", UiStyle.text_color())
+	b.add_theme_color_override("font_disabled_color", Color(UiStyle.text_color(), 0.45))
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(cb)
+	press_anim(b)
 	add_child(b)
 	return b
+
+
+## «Живая» кнопка: при нажатии чуть сжимается и пружинит обратно.
+static func press_anim(b: Button) -> void:
+	b.resized.connect(func(): b.pivot_offset = b.size / 2.0)
+	b.button_down.connect(func():
+		if b.is_inside_tree():
+			b.create_tween().tween_property(b, "scale", Vector2(0.94, 0.94), 0.06))
+	b.button_up.connect(func():
+		if b.is_inside_tree():
+			b.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(b, "scale", Vector2.ONE, 0.22))
 
 
 ## Пак прототипа (levels/packs/proto.json); если его нет — три примера из GAME_DESIGN.

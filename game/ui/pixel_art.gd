@@ -272,6 +272,10 @@ static func water_color(t: float, w: String = "") -> Color:
 
 ## Стиль кнопок и панели: плоский, без скруглений, медная рамка.
 static func button_styles() -> Dictionary:
+	return load("res://game/ui/ui_style.gd").button("normal")
+
+
+static func _old_button_styles() -> Dictionary:
 	var normal := StyleBoxFlat.new()
 	normal.bg_color = C["cell_hi"]
 	normal.border_color = C["copper_ui"]
@@ -325,18 +329,5 @@ static func ui_icon(name: String, col: Color, scale: int = 4) -> ImageTexture:
 
 
 ## Стили основной кнопки (зелёная — «Дальше», «Поделиться») и кнопки подсказки (золотая рамка).
-static func button_styles_kind(kind: String) -> Dictionary:
-	var st := button_styles()
-	var n: StyleBoxFlat = st["normal"].duplicate()
-	match kind:
-		"primary":
-			n.bg_color = Color("2f6b45")
-			n.border_color = Color("8fd19e")
-		"hint":
-			n.border_color = Color("f2c14e")
-	var p: StyleBoxFlat = n.duplicate()
-	p.bg_color = n.bg_color.darkened(0.25)
-	st["normal"] = n
-	st["hover"] = n
-	st["pressed"] = p
-	return st
+static func button_styles_kind(kind: String, action: String = "") -> Dictionary:
+	return load("res://game/ui/ui_style.gd").button(kind, action)

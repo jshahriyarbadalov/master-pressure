@@ -64,15 +64,15 @@ func _button(text: String, cb: Callable, primary := false) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.add_theme_font_size_override("font_size", 34)
-	var st := PixelArt.button_styles()
-	if primary:
-		st["normal"] = st["normal"].duplicate()
-		st["normal"].bg_color = Color("3a5f3f")
-		st["hover"] = st["normal"]
+	var UiStyle = load("res://game/ui/ui_style.gd")
+	var st: Dictionary = UiStyle.button("primary" if primary else "normal")
 	for k in st:
 		b.add_theme_stylebox_override(k, st[k])
-	b.add_theme_color_override("font_color", PixelArt.C["text"])
-	b.add_theme_color_override("font_disabled_color", PixelArt.C["text_dim"])
+	b.add_theme_color_override("font_color", UiStyle.text_color())
+	b.add_theme_color_override("font_hover_color", UiStyle.text_color())
+	b.add_theme_color_override("font_pressed_color", UiStyle.text_color())
+	b.add_theme_color_override("font_disabled_color", Color(UiStyle.text_color(), 0.45))
+	load("res://game/ui/main.gd").press_anim(b)
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(cb)
 	add_child(b)
@@ -207,8 +207,8 @@ func _draw_shop(font: Font) -> void:
 		var r := Rect2(b.position, b.size)
 		var sel: bool = game.look[kind] == id
 		var have: bool = game.owned.has(id)
-		draw_rect(r, Color("f2c14e") if sel else (Color("57c785") if have else Color("3a4256")))
-		draw_rect(r.grow(-4), PixelArt.C["cell"])
+		_round(r, Color("f2c14e") if sel else (Color("57c785") if have else Color("3a4256")), 18)
+		_round(r.grow(-4), PixelArt.C["cell"], 15)
 		# образец: угол трубы с водой в этом материале / этого цвета
 		var pr := Rect2(r.position + Vector2(r.size.x * 0.27, 6), Vector2(r.size.x * 0.46, r.size.x * 0.46))
 		var mat: String = id if kind == "pipe" else game.look["pipe"]
@@ -232,6 +232,17 @@ func _build_challenge() -> void:
 	code_edit.placeholder_text = _t("challenge_hint")
 	code_edit.add_theme_font_size_override("font_size", 32)
 	code_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var es := StyleBoxFlat.new()
+	es.bg_color = Color("fffdf6")
+	es.set_corner_radius_all(26)
+	es.set_border_width_all(4)
+	es.border_color = Color("1b2a3a")
+	es.content_margin_left = 16
+	es.content_margin_right = 16
+	for k in ["normal", "focus", "read_only"]:
+		code_edit.add_theme_stylebox_override(k, es)
+	code_edit.add_theme_color_override("font_color", Color("1b2a3a"))
+	code_edit.add_theme_color_override("font_placeholder_color", Color("8a95a5"))
 	code_edit.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_DEFAULT
 	code_edit.text_submitted.connect(func(t): game.play_challenge(t))
 	add_child(code_edit)
@@ -402,6 +413,15 @@ func _draw_title(font: Font) -> void:
 	draw_string(font, Vector2((size.x - dw) / 2, y + cell + 60), done, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, PixelArt.C["text_dim"])
 
 
+func _round(r: Rect2, c: Color, radius: int) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = c
+	sb.set_corner_radius_all(radius)
+	sb.corner_detail = 8
+	sb.anti_aliasing = true
+	sb.draw(get_canvas_item(), r)
+
+
 ## Плитки заказов: номер, иконка помещения, отметка ✓ / ★ / замок.
 func _draw_tiles(font: Font) -> void:
 	for i in _tiles.size():
@@ -411,8 +431,10 @@ func _draw_tiles(font: Font) -> void:
 		var locked := b.disabled
 		var status0: int = game.level_status(i)
 		var border := Color("f2c14e") if status0 == 2 else (Color("57c785") if status0 == 1 else Color("3a4256"))
-		draw_rect(r, border)
-		draw_texture_rect(Themes.floor_tile(room, false), r.grow(-4), false, Color(1, 1, 1, 0.35) if locked else Color(0.85, 0.85, 0.85))
+		# скруглённая плитка: цветная рамка, внутри — цвет помещения (в мультяшном стиле)
+		_round(r, border, 18)
+		var UiStyle = load("res://game/ui/ui_style.gd")
+		_round(r.grow(-4), Color(UiStyle.room(room), 0.35 if locked else 0.9), 15)
 		var icon_col := Color(1, 1, 1, 0.35) if locked else Color.WHITE
 		draw_texture_rect(Themes.icon(room), Rect2(r.position + Vector2(r.size.x * 0.25, r.size.y * 0.12), r.size * 0.5), false, icon_col)
 		var num := str(i + 1)
