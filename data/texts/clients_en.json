@@ -385,7 +385,18 @@
   "challenge_bad": "Code has a typo — check the letters",
   "challenge_wait": "Preparing the order…",
   "challenge_share": "Pipe Pressure — challenge {code} 🔧\n💧 my result: {m} moves (best path — {min})\nCan you beat it? Enter the code in «Challenge».",
-  "challenge_stamp": "CHALLENGE {code}"
+  "challenge_stamp": "CHALLENGE {code}",
+  "goal": "Water to every tap",
+  "goal_cnt": "taps {ok}/{t}",
+  "bonus_row": "×1.5 bonus: at most {n} moves",
+  "moves_cnt": "{moves}/{limit}",
+  "cond": {
+   "no_leaks": "No leaks",
+   "max_tees": "At most {n} junctions",
+   "max_pipes": "At most {n} pipes",
+   "tap_min": "★ tap pressure at least {n}"
+  },
+  "btn_menu": "Menu"
  },
  "secret": {
   "master": {

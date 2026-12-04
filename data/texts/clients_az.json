@@ -385,7 +385,18 @@
   "challenge_bad": "Kodda səhv var — hərfləri yoxla",
   "challenge_wait": "Sifariş hazırlanır…",
   "challenge_share": "Pipe Pressure — çağırış {code} 🔧\n💧 nəticəm: {m} fırlatma (ən yaxşı yol — {min})\nDaha tez bacararsan? Kodu «Dosta çağırış»-da yaz.",
-  "challenge_stamp": "ÇAĞIRIŞ {code}"
+  "challenge_stamp": "ÇAĞIRIŞ {code}",
+  "goal": "Su bütün kranlara",
+  "goal_cnt": "kranlar {ok}/{t}",
+  "bonus_row": "×1,5 mükafat: ən çoxu {n} fırlatma",
+  "moves_cnt": "{moves}/{limit}",
+  "cond": {
+   "no_leaks": "Sızma olmasın",
+   "max_tees": "Ən çoxu {n} üçlük",
+   "max_pipes": "Ən çoxu {n} boru",
+   "tap_min": "★ kranda təzyiq ən azı {n}"
+  },
+  "btn_menu": "Menyu"
  },
  "secret": {
   "master": {

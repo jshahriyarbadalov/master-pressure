@@ -53,6 +53,14 @@ func bonus_text(order: Dictionary) -> String:
 	return _variant(data["bonus"], order, 1).format({"n": order["bonus"]["n"]})
 
 
+## Условие клиента коротко — строка задачи на карточке: «Труб не больше 6».
+func cond_text(order: Dictionary) -> String:
+	if not order.has("hard"):
+		return ""
+	var h: Dictionary = order["hard"]
+	return String(data["ui"]["cond"][h["type"]]).format({"n": int(h.get("n", 0))})
+
+
 ## Короткий счётчик условия для плашки: «труб 7/6».
 func measure_text(m: Dictionary) -> String:
 	if m.is_empty():

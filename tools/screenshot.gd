@@ -27,6 +27,7 @@ func _initialize() -> void:
 	root.add_child(main)
 	if main.board == null:
 		main._ready()
+	main.settings["seen_howto"] = true  # без обучения поверх кадра
 	if a.has("lang"):
 		main.set_lang(String(a["lang"]))
 	if a.has("store"):

@@ -283,3 +283,60 @@ static func button_styles() -> Dictionary:
 	disabled.border_color = C["cell_hi"]
 	disabled.bg_color = C["cell_lo"]
 	return {"normal": normal, "hover": normal, "pressed": pressed, "disabled": disabled, "focus": StyleBoxEmpty.new()}
+
+
+
+## Иконки нижней панели (T-42), 12×12, «#» — пиксель. Увеличиваются в целое число раз.
+const UI_ICONS := {
+	"menu": [
+		"............", "............", ".##########.", ".##########.", "............", ".##########.",
+		".##########.", "............", ".##########.", ".##########.", "............", "............"],
+	"undo": [
+		"............", "...#........", "..##........", ".#########..", "..##......#.", "...#.......#",
+		"...........#", "...........#", "..........#.", "..#######...", "............", "............"],
+	"restart": [
+		"............", "....####.#..", "..##....##..", ".#.....###..", ".#..........", "#...........",
+		"#..........#", ".#.........#", ".#........#.", "..##....##..", "....####....", "............"],
+	"hint": [
+		"....####....", "...#....#...", "..#......#..", "..#......#..", "..#......#..", "...#....#...",
+		"....#..#....", "....####....", "....####....", ".....##.....", "............", "............"],
+	"next": [
+		"............", "......#.....", "......##....", "......###...", "##########..", "###########.",
+		"###########.", "##########..", "......###...", "......##....", "......#.....", "............"],
+	"share": [
+		"........##..", ".......####.", ".......####.", "....##..##..", "..##........", ".####.......",
+		".####.......", "..##........", "....##..##..", ".......####.", ".......####.", "........##.."],
+}
+
+
+static func ui_icon(name: String, col: Color, scale: int = 4) -> ImageTexture:
+	var key := "uiicon_%s_%s_%d" % [name, col.to_html(), scale]
+	if _cache.has(key):
+		return _cache[key]
+	var rows: Array = UI_ICONS[name]
+	var im := Image.create(12, 12, false, Image.FORMAT_RGBA8)
+	im.fill(Color(0, 0, 0, 0))
+	for y in 12:
+		for x in 12:
+			if String(rows[y])[x] == "#":
+				im.set_pixel(x, y, col)
+	im.resize(12 * scale, 12 * scale, Image.INTERPOLATE_NEAREST)
+	return _tex(key, im)
+
+
+## Стили основной кнопки (зелёная — «Дальше», «Поделиться») и кнопки подсказки (золотая рамка).
+static func button_styles_kind(kind: String) -> Dictionary:
+	var st := button_styles()
+	var n: StyleBoxFlat = st["normal"].duplicate()
+	match kind:
+		"primary":
+			n.bg_color = Color("2f6b45")
+			n.border_color = Color("8fd19e")
+		"hint":
+			n.border_color = Color("f2c14e")
+	var p: StyleBoxFlat = n.duplicate()
+	p.bg_color = n.bg_color.darkened(0.25)
+	st["normal"] = n
+	st["hover"] = n
+	st["pressed"] = p
+	return st
