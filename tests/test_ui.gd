@@ -270,7 +270,7 @@ func test_menu_flow() -> bool:
 	var menu = m.menu
 	menu.open("home")
 	check(menu.visible, "меню открыто")
-	check(menu._buttons.size() == 5, "на главном пять кнопок: заказ дня, продолжить, заказы, мастерская, настройки")
+	check(menu._buttons.size() == 6, "на главном шесть кнопок: заказ дня, продолжить, вызов, заказы, мастерская, настройки")
 	for b in menu._buttons:
 		check(b.position.y >= 1280 * 2.0 / 3.0 - 1, "кнопка «%s» в нижней трети" % b.text)
 	var texts: Array = menu._buttons.map(func(b): return b.text)

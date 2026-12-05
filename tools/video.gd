@@ -48,6 +48,7 @@ func _initialize() -> void:
 	root.add_child(main)
 	if main.board == null:
 		main._ready()
+	main.settings["seen_howto"] = true  # без обучения поверх кадра
 	main.save_path = "user://video_progress.json"
 	main.show_debug = false
 	main.set_lang(lang)

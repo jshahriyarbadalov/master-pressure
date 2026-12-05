@@ -375,7 +375,28 @@
   "coach_hard": "Условие клиента. Справа счётчик: он должен стать зелёным, иначе заказ не засчитают.",
   "coach_next": "Понятно",
   "coach_skip": "Пропустить обучение",
-  "btn_tutorial": "Обучение"
+  "btn_tutorial": "Обучение",
+  "btn_challenge": "Вызов другу",
+  "challenge_title": "Вызов другу",
+  "challenge_sub": "Один и тот же заказ у тебя и у друга. Кто меньше поворотов?",
+  "challenge_new": "Новый вызов",
+  "challenge_play": "Играть по коду",
+  "challenge_hint": "Код друга, например PP-7K3F2QX",
+  "challenge_bad": "Код с ошибкой — проверь буквы",
+  "challenge_wait": "Готовлю заказ…",
+  "challenge_share": "Pipe Pressure — вызов {code} 🔧\n💧 мой результат: {m} поворотов (лучший путь — {min})\nСможешь быстрее? Введи код в «Вызов другу».",
+  "challenge_stamp": "ВЫЗОВ {code}",
+  "goal": "Вода на все краны",
+  "goal_cnt": "краны {ok}/{t}",
+  "bonus_row": "Премия ×1,5: поворотов не больше {n}",
+  "moves_cnt": "{moves}/{limit}",
+  "cond": {
+   "no_leaks": "Без протечек",
+   "max_tees": "Развилок не больше {n}",
+   "max_pipes": "Труб не больше {n}",
+   "tap_min": "Напор на кране ★ не меньше {n}"
+  },
+  "btn_menu": "Меню"
  },
  "secret": {
   "master": {

@@ -11,6 +11,8 @@ const OrderTexts = preload("res://game/logic/order_texts.gd")
 const Daily = preload("res://game/logic/daily.gd")
 const Shop = preload("res://game/logic/shop.gd")
 const Coach = preload("res://game/ui/coach.gd")
+const Challenge = preload("res://game/logic/challenge.gd")
+const UiStyle = preload("res://game/ui/ui_style.gd")
 const Pieces = preload("res://game/logic/pieces.gd")
 const TUTORIAL := "res://levels/tutorial/lessons.json"
 const PixelArt = preload("res://game/ui/pixel_art.gd")
@@ -52,7 +54,9 @@ var tut_lesson := -1     ## текущий урок; -1 — обучения н�
 var tut_steps := []      ## шаги на экране сейчас (урок или подсказка к новому условию)
 var tut_step := -1
 var seen_coach := []
-var coach_delay := 0.9   ## пауза после победы в уроке (тесты ставят 0)     ## уже показанные подсказки: "bonus", "no_leaks", "max_pipes", …
+var coach_delay := 0.9
+var _challenge_thread: Thread
+var challenges_made := 0  ## счётчик для новых кодов   ## пауза после победы в уроке (тесты ставят 0)     ## уже показанные подсказки: "bonus", "no_leaks", "max_pipes", …
 var owned := ["copper", "blue"]  ## купленное в Мастерской
 var look := {"pipe": "copper", "water": "blue"}  ## выбранные материал труб и цвет воды
 const GOLD_AFTER := 10
@@ -118,10 +122,10 @@ func _ready() -> void:
 	board = BoardView.new()
 	add_child(board)
 	board.cell_tapped.connect(_on_cell_tapped)
-	btn_menu = _button("≡", open_menu)
-	btn_undo = _button("", undo)
-	btn_reset = _button("", reset)
-	btn_next = _button("", _next_or_hint)
+	btn_menu = _icon_button("menu", open_menu)
+	btn_undo = _icon_button("undo", undo)
+	btn_reset = _icon_button("restart", reset)
+	btn_next = _icon_button("hint", _next_or_hint)
 	_apply_lang_texts()
 	resized.connect(_layout)
 	_layout()
@@ -142,8 +146,30 @@ func _ready() -> void:
 	_layout()
 	menu.play_requested.connect(_on_play_requested)
 	menu.open("home")
-	if not settings.get("seen_howto", false):
-		start_tutorial.call_deferred()
+	_maybe_tutorial.call_deferred()
+
+
+## Кнопка нижней панели: пиксельная иконка сверху, короткая подпись снизу.
+func _icon_button(icon_name: String, cb: Callable) -> Button:
+	var b := _button("", cb)
+	b.add_theme_font_size_override("font_size", 20)
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.set_meta("icon_name", icon_name)
+	_set_icon(b, icon_name)
+	_style(b, "normal")
+	return b
+
+
+func _set_icon(b: Button, icon_name: String) -> void:
+	b.icon = PixelArt.ui_icon(icon_name, UiStyle.text_color(), 4)
+	b.add_theme_color_override("icon_disabled_color", Color(1, 1, 1, 0.3))
+
+
+func _style(b: Button, kind: String) -> void:
+	var st := UiStyle.button(kind, String(b.get_meta("icon_name", "")))
+	for k in st:
+		b.add_theme_stylebox_override(k, st[k])
 
 
 func _button(text: String, cb: Callable) -> Button:
@@ -153,13 +179,26 @@ func _button(text: String, cb: Callable) -> Button:
 	var st := PixelArt.button_styles()
 	for k in st:
 		b.add_theme_stylebox_override(k, st[k])
-	b.add_theme_color_override("font_color", PixelArt.C["text"])
-	b.add_theme_color_override("font_pressed_color", PixelArt.C["copper_ui"])
-	b.add_theme_color_override("font_disabled_color", PixelArt.C["text_dim"])
+	b.add_theme_color_override("font_color", UiStyle.text_color())
+	b.add_theme_color_override("font_pressed_color", UiStyle.text_color())
+	b.add_theme_color_override("font_hover_color", UiStyle.text_color())
+	b.add_theme_color_override("font_disabled_color", Color(UiStyle.text_color(), 0.45))
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(cb)
+	press_anim(b)
 	add_child(b)
 	return b
+
+
+## «Живая» кнопка: при нажатии чуть сжимается и пружинит обратно.
+static func press_anim(b: Button) -> void:
+	b.resized.connect(func(): b.pivot_offset = b.size / 2.0)
+	b.button_down.connect(func():
+		if b.is_inside_tree():
+			b.create_tween().tween_property(b, "scale", Vector2(0.94, 0.94), 0.06))
+	b.button_up.connect(func():
+		if b.is_inside_tree():
+			b.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(b, "scale", Vector2.ONE, 0.22))
 
 
 ## Пак прототипа (levels/packs/proto.json); если его нет — три примера из GAME_DESIGN.
@@ -218,6 +257,7 @@ func set_lang(l: String) -> void:
 func _apply_lang_texts() -> void:
 	btn_undo.text = texts.ui("btn_undo")
 	btn_reset.text = texts.ui("btn_restart")
+	btn_menu.text = texts.ui("btn_menu")
 	_update_next_button()
 
 
@@ -226,26 +266,36 @@ func _update_next_button() -> void:
 	if btn_next == null:
 		return
 	var hint_mode: bool = level != null and not won and not level.order.is_empty()
+	var icon := "next"
+	var kind := "normal"
 	if tut_lesson >= 0:  # в уроке подсказка не нужна, «Дальше» ведёт наставник
 		btn_next.text = texts.ui("btn_next")
-		btn_next.add_theme_font_size_override("font_size", 34)
 		btn_next.disabled = true
 	elif hint_mode:
-		btn_next.text = texts.ui("btn_hint", {"cost": HINT_COST})
-		btn_next.add_theme_font_size_override("font_size", 22)
+		btn_next.text = texts.ui("btn_hint", {"cost": HINT_COST}).replace("\n", " · ")
 		btn_next.disabled = money < HINT_COST
-	elif is_daily() and won:
+		icon = "hint"
+		kind = "hint"
+	elif is_shareable() and won:
 		btn_next.text = texts.ui("btn_share")
-		btn_next.add_theme_font_size_override("font_size", 26)
 		btn_next.disabled = false
+		icon = "share"
+		kind = "primary"
 	else:
 		btn_next.text = texts.ui("btn_next")
-		btn_next.add_theme_font_size_override("font_size", 34)
 		btn_next.disabled = not won
+		kind = "primary" if won else "normal"
+	btn_next.add_theme_font_size_override("font_size", 20)
+	if btn_next.get_meta("icon_name", "") != icon:
+		btn_next.set_meta("icon_name", icon)
+		_set_icon(btn_next, icon)
+	_style(btn_next, kind)
 
 
 func _next_or_hint() -> void:
-	if won and is_daily():
+	if won and is_challenge():
+		share_challenge()
+	elif won and is_daily():
 		share_daily()
 	elif won:
 		next_level()
@@ -349,6 +399,7 @@ func open_menu() -> void:
 
 
 func _on_play_requested(i: int) -> void:
+	_drop_coach()
 	menu.close()
 	daily_key = ""
 	index = clampi(i, 0, levels.size() - 1)
@@ -363,6 +414,7 @@ func play_daily(key: String = "") -> void:
 	var d := Daily.level_for(key)
 	if d.is_empty():
 		return
+	_drop_coach()
 	daily_key = key
 	daily_level = d
 	menu.close()
@@ -373,6 +425,22 @@ func play_daily(key: String = "") -> void:
 
 ## Два коротких урока на настоящем поле: повернуть трубу, «есть / нужно»,
 ## протечка и потери напора. Запускается при первом входе и из «Настроек».
+func _maybe_tutorial() -> void:
+	if not settings.get("seen_howto", false) and tut_lesson < 0:
+		start_tutorial()
+
+
+## Уйти из обучения в другую игру (заказ дня, вызов, кампания) = пропустить его.
+func _drop_coach() -> void:
+	if coach == null:
+		return
+	coach.hide_coach()
+	tut_steps = []
+	if tut_lesson >= 0:
+		tut_lesson = -1
+		settings["seen_howto"] = true
+
+
 func start_tutorial() -> void:
 	tut_lessons = JsonIo.read(TUTORIAL).get("lessons", [])
 	if tut_lessons.is_empty():
@@ -451,9 +519,11 @@ func _target_rect(tg: String) -> Rect2:
 		"tap":
 			return _board_rect(level.taps[0])
 		"plate":
-			return Rect2(card.position + Vector2(30, card.hard_l.position.y - 4), Vector2(card.size.x - 60, card.hard_l.size.y + 8))
+			var pr: Rect2 = card.row_rect(card.hard_l)
+			return Rect2(card.position + pr.position, pr.size)
 		"bonus":
-			return Rect2(card.position + card.bonus_l.position - Vector2(8, 4), card.bonus_l.size + Vector2(16, 8))
+			var br: Rect2 = card.row_rect(card.bonus_l)
+			return Rect2(card.position + br.position, br.size)
 	return Rect2(size / 2.0, Vector2.ONE)
 
 
@@ -533,6 +603,63 @@ func play_secret() -> void:
 	_load_current()
 
 
+## ---------- Вызов другу (T-40) ----------
+
+func is_challenge() -> bool:
+	return daily_key.begins_with("challenge:")
+
+
+## Можно поделиться результатом: заказ дня или вызов.
+func is_shareable() -> bool:
+	return is_daily() or is_challenge()
+
+
+func new_challenge(sync := false) -> String:
+	challenges_made += 1
+	var code := Challenge.new_code(challenges_made + money)
+	play_challenge(code, sync)
+	return code
+
+
+## Сыграть вызов по коду. Уровень строится генератором (у друга такой же);
+## на телефоне — в отдельном потоке, чтобы экран не замирал.
+func play_challenge(code: String, sync := false) -> bool:
+	var c := Challenge.decode(code)
+	if c.is_empty():
+		show_toast(texts.ui("challenge_bad"))
+		return false
+	var norm := Challenge.encode(int(c["preset"]), int(c["seed"]))
+	if sync or not is_inside_tree():
+		_challenge_ready(norm, Challenge.generate(norm))
+		return true
+	show_toast(texts.ui("challenge_wait"))
+	if _challenge_thread != null and _challenge_thread.is_started():
+		_challenge_thread.wait_to_finish()
+	_challenge_thread = Thread.new()
+	_challenge_thread.start(func():
+		var d := Challenge.generate(norm)
+		_challenge_ready.call_deferred(norm, d))
+	return true
+
+
+func _challenge_ready(code: String, d: Dictionary) -> void:
+	if _challenge_thread != null and _challenge_thread.is_started() and not _challenge_thread.is_alive():
+		_challenge_thread.wait_to_finish()
+	if d.is_empty():
+		show_toast(texts.ui("challenge_bad"))
+		return
+	_drop_coach()
+	daily_key = "challenge:" + code
+	daily_level = d
+	menu.close()
+	_load_current()
+
+
+func _exit_tree() -> void:
+	if _challenge_thread != null and _challenge_thread.is_started():
+		_challenge_thread.wait_to_finish()
+
+
 ## Пасхалка «Ночная смена»: с 3:00 до 3:59 по часам телефона оплата вдвое.
 func night_shift() -> bool:
 	var h := clock_hour if clock_hour >= 0 else int(Time.get_time_dict_from_system()["hour"])
@@ -555,6 +682,17 @@ func share_daily(key: String = "") -> String:
 	return txt
 
 
+func share_challenge() -> String:
+	if not is_challenge() or not daily.has(daily_key):
+		return ""
+	var rec: Dictionary = daily[daily_key]
+	var txt: String = texts.ui("challenge_share", {"code": daily_key.substr(10), "m": int(rec.get("moves", 0)), "min": int(rec.get("min", 0))})
+	txt += "\n" + Daily.STORE_URL
+	DisplayServer.clipboard_set(txt)
+	show_toast(texts.ui("copied"))
+	return txt
+
+
 func show_toast(msg: String) -> void:
 	if toast == null:
 		return
@@ -570,12 +708,15 @@ func show_toast(msg: String) -> void:
 
 func _layout() -> void:
 	var top := floorf(size.y / 3.0)
+	if card != null and card.visible and level != null:
+		# поле — не выше нижних двух третей (одна рука); карточке — сколько ей нужно, но не меньше трети
+		top = maxf(top, floorf(card.needed_height(level.order.has("hard")) + 4))
 	info.position = Vector2(24, 20)
 	info.size = Vector2(size.x - 48, top - 52)
 	card.position = Vector2(0, 0)
-	card.size = Vector2(size.x, top - 28)
+	card.size = Vector2(size.x, top - 4)
 	card.relayout()
-	debug.position = Vector2(24, top - 30)
+	debug.position = Vector2(24, top + 2)
 	debug.size = Vector2(size.x - 48, 24)
 	board.position = Vector2(0, top)
 	board.size = Vector2(size.x, size.y - top - BAR_H)
@@ -592,8 +733,8 @@ func _layout() -> void:
 	# нижняя полоса: ≡ узкая, остальные поровну; для левши — зеркально
 	var y := size.y - BAR_H + PAD
 	var bh := BAR_H - PAD * 2
-	var menu_w := 96.0
-	var bw := (size.x - PAD * 5 - menu_w) / 3.0
+	var menu_w := 112.0
+	var bw := (size.x - PAD * 5 - menu_w) / 3.4  # «Отменить», «Заново» — уже; главная кнопка шире
 	var order := [btn_menu, btn_undo, btn_reset, btn_next]
 	if settings.get("left_hand", false):
 		order.reverse()
@@ -601,7 +742,7 @@ func _layout() -> void:
 	for b in order:
 		if b == null:
 			continue
-		var bwid := menu_w if b == btn_menu else bw
+		var bwid := menu_w if b == btn_menu else (bw * 1.4 if b == btn_next else bw)
 		b.position = Vector2(x, y)
 		b.size = Vector2(bwid, bh)
 		x += bwid + PAD
@@ -641,6 +782,7 @@ func _load_current() -> void:
 	bg.color = Themes.BG.get(th, PixelArt.C["bg"])
 	board.set_level(level)
 	_refresh()
+	_layout()  # высота карточки зависит от того, есть ли условие клиента
 
 
 ## Касание клетки: повернуть, если это поворачиваемый участок и уровень не решён.
@@ -775,6 +917,9 @@ func _update_info() -> void:
 			said = texts.ui("night_line")
 		var err := false
 		var meas: Dictionary = Order.measure(level, o, result)
+		var hard_story: String = texts.hard_text(o)
+		if hard_story != "" and not won and not result["win"] and not night_shift():
+			said += " " + hard_story  # причина условия — словами клиента
 		if won:
 			said = c["thanks"]
 		elif result["win"]:
@@ -782,7 +927,9 @@ func _update_info() -> void:
 			err = true
 		card.show_order({
 			"theme": c.get("theme", ""), "name": c["name"], "place": c["place"],
-			"said": said, "said_is_error": err, "hard": texts.hard_text(o),
+			"said": said, "said_is_error": err, "hard": hard_story,
+			"cond": texts.cond_text(o), "cond_state": _cond_state(meas),
+			"taps_ok": _count_ok(), "taps_total": level.taps.size(), "goal_ok": bool(result["win"]),
 			"bonus_n": int(o["bonus"]["n"]), "moves": moves,
 			"pay": int(order_state["pay"]) if won else int(o.get("pay", 0)),
 			"money": money, "call_no": int(o.get("client_id", 0)) % 1000,
@@ -803,6 +950,21 @@ func _update_info() -> void:
 	debug.text = _debug_line()
 	# отладочная строка с seed — только в отладочных сборках, в релизе её нет
 	debug.visible = OS.is_debug_build() and show_debug
+
+
+## Состояние условия для карточки: выполнено — когда вода дошла до всех кранов и счётчик в норме;
+## провал — когда предел уже превышен (труб/развилок больше N, есть протечка при «без протечек»).
+func _cond_state(meas: Dictionary) -> String:
+	if meas.is_empty():
+		return "wait"
+	if meas["ok"] and bool(result["connected"]):
+		return "ok"
+	var t := String(meas["type"])
+	if (t == "max_pipes" or t == "max_tees") and not meas["ok"]:
+		return "fail"
+	if t == "no_leaks" and not meas["ok"] and bool(result["connected"]):
+		return "fail"
+	return "wait"
 
 
 func _count_ok() -> int:
