@@ -396,7 +396,16 @@
    "max_pipes": "Труб не больше {n}",
    "tap_min": "Напор на кране ★ не меньше {n}"
   },
-  "btn_menu": "Меню"
+  "btn_menu": "Меню",
+  "win_title": "Заказ выполнен!",
+  "almost_title": "Почти!",
+  "row_pay": "Оплата",
+  "row_bonus": "Премия ×1,5",
+  "row_night": "Ночная смена ×2",
+  "row_repeat": "Повтор — без оплаты",
+  "btn_again": "Ещё раз",
+  "btn_to_menu": "В меню",
+  "btn_fix": "Исправлю"
  },
  "secret": {
   "master": {
