@@ -56,6 +56,7 @@ const WATERS := {
 	"mint": ["136b55", "8ff5d0"],
 	"hot": ["8a2a12", "ffb36b"],
 	"violet": ["4a2580", "d9a8ff"],
+	"goldwater": ["8a5a08", "ffe58a"],
 }
 static var pipe_mat := "copper"
 static var water := "blue"

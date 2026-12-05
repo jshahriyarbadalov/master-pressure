@@ -362,7 +362,8 @@
    "blue": "Blue",
    "mint": "Mint",
    "hot": "Hot",
-   "violet": "Violet"
+   "violet": "Violet",
+   "goldwater": "Golden"
   },
   "tut_tank": "This is the tank. Water comes from here.",
   "tut_tap": "This is the client's tap. Get the water here.",
@@ -396,7 +397,34 @@
    "max_pipes": "At most {n} pipes",
    "tap_min": "★ tap pressure at least {n}"
   },
-  "btn_menu": "Menu"
+  "btn_menu": "Menu",
+  "win_title": "Order complete!",
+  "almost_title": "Almost!",
+  "row_pay": "Payment",
+  "row_bonus": "Bonus ×1.5",
+  "row_night": "Night shift ×2",
+  "row_repeat": "Replay — no payment",
+  "btn_again": "Again",
+  "btn_to_menu": "Menu",
+  "btn_fix": "I'll fix it",
+  "chapters": [
+   "Yasamal",
+   "Old City",
+   "Boulevard",
+   "Nizami",
+   "Khazar",
+   "Flame Towers"
+  ],
+  "chapter_title": "Chapter {n} · {name}",
+  "chapter_sub": "completed {d} of 10",
+  "boss_title": "BOSS ORDER",
+  "boss_pay": "Payment ×2",
+  "btn_accept": "Accept",
+  "valve_found": "Golden valve {k}/6! +50 ₼",
+  "valve_line": "The Master: «Sharp eyes. I'd take you on my crew.»",
+  "valves_all": "All 6 golden valves! Golden water unlocked in the Workshop.",
+  "chapter_done": "Chapter «{name}» complete! +100 ₼",
+  "boss_stamp": "BOSS"
  },
  "secret": {
   "master": {
@@ -413,5 +441,49 @@
    "thanks": "Great! You're ready for real calls.",
    "theme": "garage"
   }
- }
+ },
+ "bosses": [
+  {
+   "name": "Director of «Caspian Plaza»",
+   "place": "Yasamal, business center",
+   "complaint": "The whole center is dry and a delegation arrives in an hour.",
+   "thanks": "The delegation is happy. You saved my reputation!",
+   "theme": "marble"
+  },
+  {
+   "name": "Caravanserai owner",
+   "place": "Old City, ancient caravanserai",
+   "complaint": "These pipes are two hundred years old. Don't touch the walls.",
+   "thanks": "Like the old days — only better.",
+   "theme": "courtyard"
+  },
+  {
+   "name": "Yacht club captain",
+   "place": "Boulevard, yacht club",
+   "complaint": "The fountains are dead before the regatta. Everyone's watching.",
+   "thanks": "Fountains on — the regatta begins!",
+   "theme": "cafe"
+  },
+  {
+   "name": "Head of the district",
+   "place": "Nizami, city hall",
+   "complaint": "Inspectors arrive tomorrow and the building is dry. Hurry.",
+   "thanks": "The inspectors gave us top marks. You too.",
+   "theme": "school"
+  },
+  {
+   "name": "Keeper of the gardens",
+   "place": "Khazar, Mardakan arboretum",
+   "complaint": "Rare plants are drying, the pump can't reach the far beds.",
+   "thanks": "The garden is in bloom. Come see it in spring.",
+   "theme": "garden"
+  },
+  {
+   "name": "Flame Towers manager",
+   "place": "Flame Towers, 30th floor",
+   "complaint": "The top of the tower is dry. Fix it — you're Baku's best.",
+   "thanks": "You're the best plumber in Baku. Officially.",
+   "theme": "marble"
+  }
+ ]
 }
