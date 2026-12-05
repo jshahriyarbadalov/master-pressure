@@ -109,13 +109,18 @@ func test_undo_and_reset() -> bool:
 func test_pack_and_progress() -> bool:
 	var m := _make()
 	m.save_path = "user://test_progress.json"
-	check_eq(m.levels.size(), 30, "загружен пак прототипа")
-	var sizes := []
-	for d in m.levels:
-		sizes.append(int(d["w"]) * int(d["h"]))
-	var sorted_sizes := sizes.duplicate()
-	sorted_sizes.sort()
-	check_eq(sizes, sorted_sizes, "размеры не убывают (5×5 → 7×9)")
+	check_eq(m.levels.size(), 60, "загружен пак: 6 глав по 10 заказов")
+	# размеры не убывают; босс (каждый 10-й) может быть больше следующих заказов
+	var last := 0
+	for i in m.levels.size():
+		var d: Dictionary = m.levels[i]
+		var a := int(d["w"]) * int(d["h"])
+		if d["order"].has("boss"):
+			check(a >= last, "заказ %d (босс): поле не меньше предыдущего" % (i + 1))
+			continue
+		# новая глава может начаться с поля чуть меньше — передышка после босса
+		check(a >= last or i % 10 == 0, "заказ %d: поле не меньше предыдущего (%d < %d)" % [i + 1, a, last])
+		last = a
 	m.load_pack(m.levels, 0)
 	var lv = m.level
 	# решаем решением, которое выполняет заказ (задуманное генератором может нарушать условие клиента)
@@ -224,7 +229,8 @@ func test_rooms_change_every_level() -> bool:
 	var clients := {}
 	for k in m.levels.size():
 		m.load_pack(m.levels, k)
-		check(m.board.room != prev, "уровень %d: помещение сменилось (%s)" % [k + 1, m.board.room])
+		var near_boss: bool = m.level.order.has("boss") or (k > 0 and m.levels[k - 1]["order"].has("boss"))
+		check(near_boss or m.board.room != prev, "уровень %d: помещение сменилось (%s)" % [k + 1, m.board.room])
 		prev = m.board.room
 		clients[int(m.level.order["client_id"]) % 30] = true
 	check_eq(clients.size(), 30, "все 30 клиентов разные")
@@ -278,8 +284,10 @@ func test_menu_flow() -> bool:
 	check(texts.any(func(t): return t.contains("заказ 1")), "продолжить с первого заказа")
 	# открыт только первый заказ
 	menu.open("orders")
-	check_eq(menu._tiles.size(), m.levels.size(), "плитки на все заказы")
-	check(not menu._tiles[0].disabled and menu._tiles[1].disabled, "открыт только первый")
+	check_eq(menu._tiles.size(), 11, "первая глава — «0 · Обучение» и 10 заказов")
+	check_eq(menu._tile_idx[0], -1, "плитка 0 — обучение")
+	check_eq(menu.chapter, 0, "открыта глава с текущим заказом")
+	check(not menu._tiles[1].disabled and menu._tiles[2].disabled, "открыт только первый")
 	for t in menu._tiles:
 		check(t.size.x >= 96.0, "плитка ≥ 48 dp")
 	# сыграть первый: после победы открывается второй, прогресс сохраняется
@@ -328,7 +336,7 @@ func test_howto_first_launch() -> bool:
 	check(m.menu.visible, "«Как играть» открыт")
 	check_eq(m.menu._buttons.size(), 1, "одна кнопка «Понятно»")
 	var b: Button = m.menu._buttons[0]
-	check(b.position.y >= 1280 * 2.0 / 3.0 - 1 and b.size.y >= 96.0, "«Понятно» в нижней трети и ≥ 48 dp")
+	check(b.position.y >= 1280 * 2.0 / 3.0 - 1 and b.size.y >= 84.0, "«Понятно» в нижней трети и ≥ 48 dp")
 	b.pressed.emit()
 	check(m.settings["seen_howto"], "отмечено как показанное")
 	check(not m.menu.visible, "после первого показа сразу игра")
@@ -433,7 +441,7 @@ func test_workshop() -> bool:
 	m.look = {"pipe": "copper", "water": "blue"}
 	m.money = 100
 	m.menu.open("shop")
-	check_eq(m.menu._tiles.size(), 9, "9 товаров: 5 материалов и 4 цвета воды")
+	check_eq(m.menu._tiles.size(), 10, "10 товаров: 5 материалов и 5 цветов воды (золотая — пасхалкой)")
 	for t in m.menu._tiles:
 		check(t.size.x >= 96.0, "плитка ≥ 48 dp")
 	check_eq(m.shop_tap("chrome"), "short", "на хром (300 ₼) не хватает")
@@ -460,5 +468,72 @@ func test_workshop() -> bool:
 	check(diff > 20, "текстура трубы перекрашена (%d пикселей)" % diff)
 	m.look = {"pipe": "copper", "water": "blue"}
 	m.apply_look()
+	m.queue_free()
+	return ok()
+
+
+## Окно «Заказ выполнен!» (T-45): звёзды, оплата, «Ещё раз» / «Дальше».
+func test_win_popup() -> bool:
+	var Order = load("res://game/logic/order.gd")
+	var m := _make()
+	m.popup_delay = 0.0
+	var sols: Array = Order.from_rots(m.level, Order.decode_rots(m.levels[0]["winners"]))
+	Order.recompute_moves(m.level, sols)
+	var plan: PackedByteArray = sols[0]["plan"]
+	for i in m.level.w * m.level.h:
+		var g := 0
+		while m.level.is_rotatable(i) and m.level.rots[i] != plan[i] and g < 4:
+			m.tap_cell(i)
+			g += 1
+	check(m.won and m.popup.visible and m.popup.kind == "win", "после победы — окно «Заказ выполнен!»")
+	check_eq(m.popup.stars, 3, "ровно за минимум без подсказки — три звезды")
+	check_eq(m.done[0], 3, "звёзды сохранены")
+	check(m.popup.total > 0, "показана оплата")
+	m._on_popup("again")
+	check(not m.popup.visible and not m.won and m.moves == 0, "«Ещё раз» — тот же заказ сначала")
+	for i in m.level.w * m.level.h:
+		var g := 0
+		while m.level.is_rotatable(i) and m.level.rots[i] != plan[i] and g < 4:
+			m.tap_cell(i)
+			g += 1
+	check(m.popup.visible and m.popup.total == 0, "повтор — без оплаты")
+	m._on_popup("next")
+	check(not m.popup.visible and m.index == 1, "«Дальше» — следующий заказ")
+	m.queue_free()
+	return ok()
+
+
+## Окно «Почти!»: вода дошла, но условие нарушено — объяснение и выход.
+func test_almost_popup() -> bool:
+	var Order = load("res://game/logic/order.gd")
+	var m := _make()
+	m.popup_delay = 0.0
+	var k := -1
+	for i in m.levels.size():
+		var o: Dictionary = m.levels[i]["order"]
+		if o.has("hard") and o["hard"]["type"] == "max_pipes":
+			k = i
+			break
+	m.load_pack(m.levels, k)
+	var bad := -1
+	var sols: Array = Order.analyze(m.level)
+	for s in sols:
+		if int(s["pipes"]) > int(m.level.order["hard"]["n"]):
+			bad = sols.find(s)
+			break
+	check(bad >= 0, "есть решение с лишними трубами")
+	if bad < 0:
+		return ok()
+	var plan: PackedByteArray = sols[bad]["plan"]
+	for i in m.level.w * m.level.h:
+		var g := 0
+		while m.level.is_rotatable(i) and m.level.rots[i] != plan[i] and g < 4:
+			m.tap_cell(i)
+			g += 1
+	check(m.result["win"] and not m.won, "напор есть, заказ не засчитан")
+	check(m.popup.visible and m.popup.kind == "almost", "окно «Почти!»")
+	check(m.popup.line.contains("труб"), "объяснение с числами: " + m.popup.line)
+	m._on_popup("fix")
+	check(not m.popup.visible, "«Исправлю» закрывает окно")
 	m.queue_free()
 	return ok()

@@ -13,6 +13,7 @@ const Shop = preload("res://game/logic/shop.gd")
 const Coach = preload("res://game/ui/coach.gd")
 const Challenge = preload("res://game/logic/challenge.gd")
 const UiStyle = preload("res://game/ui/ui_style.gd")
+const ResultPopup = preload("res://game/ui/result_popup.gd")
 const Pieces = preload("res://game/logic/pieces.gd")
 const TUTORIAL := "res://levels/tutorial/lessons.json"
 const PixelArt = preload("res://game/ui/pixel_art.gd")
@@ -21,10 +22,12 @@ const OrderCard = preload("res://game/ui/order_card.gd")
 const Sfx = preload("res://game/ui/sfx.gd")
 const Menu = preload("res://game/ui/menu.gd")
 
-const BAR_H := 140.0
+## Высота нижней панели. Экран — 720 px по ширине, на телефоне это ≈ 411 dp,
+## так что 1 px ≈ 0,57 dp и кнопка 84 px ≈ 48 dp (минимум для пальца).
+const BAR_H := 108.0
 const PACK_PATH := "res://levels/packs/proto.json"
 const SAVE_PATH := "user://progress.json"
-const PAD := 16.0
+const PAD := 12.0
 
 var save_path := SAVE_PATH  ## тесты подменяют, чтобы не трогать настоящий прогресс
 var levels: Array = []      ## словари уровней (JSON)
@@ -56,6 +59,14 @@ var tut_step := -1
 var seen_coach := []
 var coach_delay := 0.9
 var _challenge_thread: Thread
+var popup                ## окна «Заказ выполнен!» / «Почти!» (T-45)
+var popup_delay := 0.9   ## пауза перед окном, чтобы увидеть воду и праздник (тесты ставят 0)
+var last_stars := 0
+var valves := []           ## найденные золотые вентили (номера боссов 0–5)
+var chapters_done := []    ## главы, за которые выдана награда
+var _boss_seen := {}       ## заставка босса показана в этой сессии
+const VALVE_PRIZE := 50
+const CHAPTER_PRIZE := 100
 var challenges_made := 0  ## счётчик для новых кодов   ## пауза после победы в уроке (тесты ставят 0)     ## уже показанные подсказки: "bonus", "no_leaks", "max_pipes", …
 var owned := ["copper", "blue"]  ## купленное в Мастерской
 var look := {"pipe": "copper", "water": "blue"}  ## выбранные материал труб и цвет воды
@@ -138,6 +149,10 @@ func _ready() -> void:
 	menu = Menu.new()
 	menu.game = self
 	add_child(menu)
+	popup = ResultPopup.new()
+	popup._main = self
+	add_child(popup)
+	popup.action.connect(_on_popup)
 	coach = Coach.new()
 	add_child(coach)
 	coach.next_pressed.connect(_coach_advance)
@@ -152,7 +167,7 @@ func _ready() -> void:
 ## Кнопка нижней панели: пиксельная иконка сверху, короткая подпись снизу.
 func _icon_button(icon_name: String, cb: Callable) -> Button:
 	var b := _button("", cb)
-	b.add_theme_font_size_override("font_size", 20)
+	b.add_theme_font_size_override("font_size", 17)
 	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.set_meta("icon_name", icon_name)
@@ -162,7 +177,7 @@ func _icon_button(icon_name: String, cb: Callable) -> Button:
 
 
 func _set_icon(b: Button, icon_name: String) -> void:
-	b.icon = PixelArt.ui_icon(icon_name, UiStyle.text_color(), 4)
+	b.icon = PixelArt.ui_icon(icon_name, UiStyle.text_color(), 3)
 	b.add_theme_color_override("icon_disabled_color", Color(1, 1, 1, 0.3))
 
 
@@ -231,6 +246,8 @@ func _load_progress(n: int) -> int:
 		gold = bool(d.get("gold", false))
 		owned = Array(d.get("owned", owned))
 		seen_coach = Array(d.get("seen_coach", []))
+		valves = Array(d.get("valves", [])).map(func(v): return int(v))
+		chapters_done = Array(d.get("chapters_done", [])).map(func(v): return int(v))
 		var lk: Dictionary = d.get("look", {})
 		for k in look:
 			if lk.has(k) and owned.has(lk[k]):
@@ -285,7 +302,7 @@ func _update_next_button() -> void:
 		btn_next.text = texts.ui("btn_next")
 		btn_next.disabled = not won
 		kind = "primary" if won else "normal"
-	btn_next.add_theme_font_size_override("font_size", 20)
+	btn_next.add_theme_font_size_override("font_size", 17)
 	if btn_next.get_meta("icon_name", "") != icon:
 		btn_next.set_meta("icon_name", icon)
 		_set_icon(btn_next, icon)
@@ -336,7 +353,7 @@ func save_progress() -> void:
 	var dd := {}
 	for k in done:
 		dd[str(k)] = done[k]
-	JsonIo.write(save_path, {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold, "owned": owned, "look": look, "seen_coach": seen_coach})
+	JsonIo.write(save_path, {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold, "owned": owned, "look": look, "seen_coach": seen_coach, "valves": valves, "chapters_done": chapters_done})
 
 
 ## --- для меню ---
@@ -386,6 +403,8 @@ func reset_progress() -> void:
 
 
 func open_menu() -> void:
+	if popup != null:
+		popup.close()
 	if tut_lesson >= 0 or coach.visible:
 		# выход в меню посреди обучения = «пропустить»
 		coach.hide_coach()
@@ -572,6 +591,8 @@ func apply_look() -> void:
 func shop_tap(id: String) -> String:
 	var res := "selected"
 	if not owned.has(id):
+		if Shop.secret(id):
+			return "short"  # открывается только пасхалкой
 		var price := Shop.price(id)
 		if money < price:
 			show_toast(texts.ui("not_enough", {"n": price - money}))
@@ -601,6 +622,135 @@ func play_secret() -> void:
 	daily_level = JsonIo.ints(d)
 	menu.close()
 	_load_current()
+
+
+## ---------- Окна итога (T-45) ----------
+
+## ★ — выполнено; ★★ — уложился в повороты (премия); ★★★ — ровно за минимум и без подсказки.
+func _stars() -> int:
+	var st := 1
+	if order_state.get("bonus_ok", false):
+		st = 2
+		if not hint_used and moves <= int(level.order.get("min_moves", -1)):
+			st = 3
+	return st
+
+
+func _after(sec: float, cb: Callable) -> void:
+	if sec > 0.0 and is_inside_tree():
+		get_tree().create_timer(sec).timeout.connect(cb)
+	else:
+		cb.call()
+
+
+func _show_win(first: bool) -> void:
+	if not won or level == null:
+		return
+	var c: Dictionary = texts.client(level.order)
+	var rows := []
+	var total := 0
+	if first:
+		var base := int(level.order.get("pay", 0))
+		rows.append([texts.ui("row_pay"), base])
+		total = int(order_state["pay"])
+		if order_state.get("bonus_ok", false):
+			rows.append([texts.ui("row_bonus"), int(round(base * 0.5))])
+		if night_shift():
+			rows.append([texts.ui("row_night"), "×2"])
+	else:
+		rows.append([texts.ui("row_repeat"), ""])
+	var wl: Label = card.wallet_l
+	var target: Vector2 = card.position + wl.position + Vector2(wl.size.x - 20, 10)
+	var buttons := []
+	if is_shareable():
+		buttons = [[texts.ui("btn_to_menu"), "menu", "normal", "menu"], [texts.ui("btn_share"), "share", "primary"]]
+	elif daily_key != "":
+		buttons = [[texts.ui("btn_to_menu"), "menu", "primary"]]
+	else:
+		buttons = [[texts.ui("btn_again"), "again", "normal", "restart"], [texts.ui("btn_next"), "next", "primary"]]
+	popup.open("win", {"title": texts.ui("win_title"), "line": "«%s»" % c["thanks"], "stars": last_stars,
+		"rows": rows, "total": total, "coin_target": target}, buttons)
+
+
+func _show_almost() -> void:
+	if won or level == null or not result.get("win", false) or level.order.is_empty():
+		return
+	var meas: Dictionary = Order.measure(level, level.order, result)
+	var buttons := [[texts.ui("btn_fix"), "fix", "primary"], [texts.ui("btn_restart"), "restart", "normal", "restart"]]
+	if money >= HINT_COST:
+		buttons.append([texts.ui("btn_hint", {"cost": HINT_COST}).replace("\n", " "), "hint", "hint"])
+	popup.open("almost", {"title": texts.ui("almost_title"), "line": texts.fail_text(meas)}, buttons)
+
+
+## Заставка босса: важный клиент, оплата ×2, «Принять вызов».
+func _show_boss() -> void:
+	if level == null or not level.order.has("boss"):
+		return
+	var c: Dictionary = texts.client(level.order)
+	popup.open("boss", {"title": texts.ui("boss_title"), "line": "%s\n«%s»\n%s" % [c["name"], c["complaint"], texts.ui("boss_pay")]},
+		[[texts.ui("btn_accept"), "fix", "primary"]])
+
+
+## Пасхалка босса: «золотой вентиль» на пустой клетке. +50 ₼; все 6 — золотая вода.
+func _found_valve() -> bool:
+	var b := int(level.order["boss"])
+	if valves.has(b):
+		return false
+	valves.append(b)
+	money += VALVE_PRIZE
+	board.valve = -1
+	play("coin")
+	vibrate(30)
+	var msg: String = texts.ui("valve_found", {"k": valves.size()}) + "\n" + texts.ui("valve_line")
+	if valves.size() >= 6 and not owned.has("goldwater"):
+		owned.append("goldwater")
+		msg = texts.ui("valves_all")
+	show_toast(msg)
+	save_progress()
+	_update_info()
+	return true
+
+
+## Глава закрыта (все 10 заказов) — награда один раз.
+func _check_chapter() -> void:
+	if daily_key != "" or levels.size() < 10:
+		return
+	var ch := index / 10
+	if chapters_done.has(ch):
+		return
+	for i in range(ch * 10, mini(ch * 10 + 10, levels.size())):
+		if not done.has(i):
+			return
+	chapters_done.append(ch)
+	money += CHAPTER_PRIZE
+	var names: Array = texts.ui_list("chapters")
+	show_toast(texts.ui("chapter_done", {"name": names[ch] if ch < names.size() else str(ch + 1)}))
+	save_progress()
+
+
+func _on_popup(act: String) -> void:
+	match act:
+		"again":
+			popup.close()
+			reset()
+		"next":
+			popup.close()
+			next_level()
+		"share":
+			_next_or_hint()
+		"menu":
+			popup.close()
+			if daily_key != "":
+				daily_key = ""
+			open_menu()
+		"fix":
+			popup.close()
+		"restart":
+			popup.close()
+			reset()
+		"hint":
+			popup.close()
+			hint()
 
 
 ## ---------- Вызов другу (T-40) ----------
@@ -723,6 +873,9 @@ func _layout() -> void:
 	if coach != null:
 		coach.position = Vector2.ZERO
 		coach.size = size
+	if popup != null:
+		popup.position = Vector2.ZERO
+		popup.size = size
 	if toast != null:
 		toast.position = Vector2(24, size.y * 0.5 - 30)
 		toast.size = Vector2(size.x - 48, 60)
@@ -762,6 +915,8 @@ func _cur_dict() -> Dictionary:
 
 
 func _load_current() -> void:
+	if popup != null:
+		popup.close()
 	level = PressureLevel.from_dict(_cur_dict())
 	start_rots = level.rots.duplicate()
 	undo_stack.clear()
@@ -781,12 +936,18 @@ func _load_current() -> void:
 		board.target_tap = int(level.order["hard"]["tap"])
 	bg.color = Themes.BG.get(th, PixelArt.C["bg"])
 	board.set_level(level)
+	board.valve = int(level.order.get("valve", -1)) if level.order.has("boss") and not valves.has(int(level.order["boss"])) else -1
 	_refresh()
 	_layout()  # высота карточки зависит от того, есть ли условие клиента
+	if level.order.has("boss") and daily_key == "" and not _boss_seen.has(index):
+		_boss_seen[index] = true
+		_after(0.3 if popup_delay > 0.0 else 0.0, _show_boss)
 
 
 ## Касание клетки: повернуть, если это поворачиваемый участок и уровень не решён.
 func tap_cell(i: int) -> bool:
+	if level != null and int(level.order.get("valve", -1)) == i and level.order.has("boss"):
+		return _found_valve()
 	if level == null or won or not level.is_rotatable(i):
 		return false
 	if coach != null and coach.visible and not (coach.action and i == _coach_cell()):
@@ -817,6 +978,7 @@ func reset() -> void:
 	undo_stack.clear()
 	moves = 0
 	won = false
+	paid = false  # повторная оплата всё равно не начислится: заказ уже в done
 	_refresh()
 
 
@@ -872,7 +1034,10 @@ func _refresh() -> void:
 				first = not done.has(index)
 				if first:
 					money += int(order_state["pay"])  # повтор заказа денег не даёт
-				done[index] = maxi(int(done.get(index, 0)), 2 if order_state["bonus_ok"] else 1)
+			last_stars = _stars()
+			if daily_key == "":
+				done[index] = maxi(int(done.get(index, 0)), last_stars)
+				_check_chapter()
 			if first and not hint_used and moves == int(level.order.get("min_moves", -1)):
 				perfect += 1
 				if perfect >= GOLD_AFTER and not gold:
@@ -884,6 +1049,8 @@ func _refresh() -> void:
 					show_toast(texts.ui("gold_unlocked"))
 			save_progress()
 			_celebrate(first)
+			if tut_lesson < 0:
+				_after(popup_delay, _show_win.bind(first))
 			if tut_lesson >= 0 and coach.visible and coach.action:
 				coach.hide_coach()
 				if coach_delay > 0.0 and is_inside_tree():
@@ -894,6 +1061,7 @@ func _refresh() -> void:
 		if hard_fail and not _prev_hard_fail:
 			play("fail")
 			vibrate(40)
+			_after(popup_delay * 0.6, _show_almost)
 		_prev_hard_fail = hard_fail
 	board.set_result(result)
 	var ok_now := _count_ok()
@@ -937,6 +1105,7 @@ func _update_info() -> void:
 			"status": _taps_line(),
 			"hint_used": hint_used,
 			"night": night_shift(),
+			"boss": level.order.has("boss"),
 			"measure": texts.measure_text(meas),
 			# зелёная плашка — только когда вода дошла до всех кранов: «0 труб из 4» на старте не успех
 			"measure_ok": meas.get("ok", true) and bool(result["connected"]),
