@@ -7,7 +7,13 @@ extends RefCounted
 const ITEMS := [
 	["copper", "pipe", 0], ["pvc", "pipe", 80], ["brass", "pipe", 150], ["chrome", "pipe", 300], ["gold", "pipe", 1500],
 	["blue", "water", 0], ["mint", "water", 100], ["hot", "water", 200], ["violet", "water", 250],
+	["goldwater", "water", -1],  ## только пасхалкой: 6 золотых вентилей у боссов
 ]
+
+
+## Не продаётся — открывается пасхалкой.
+static func secret(id: String) -> bool:
+	return price(id) < 0
 
 
 static func item(id: String) -> Array:

@@ -97,7 +97,7 @@ func _draw() -> void:
 	panel.draw(get_canvas_item(), pr)
 	var font := get_theme_default_font()
 	var ink := UiStyle.col("ink")
-	var head := Color("4cb050") if kind == "win" else Color("f2b12e")
+	var head := Color("4cb050") if kind == "win" else (Color("d9890f") if kind == "boss" else Color("f2b12e"))
 	var band := UiStyle.panel("card")
 	band.bg_color = head
 	band.corner_radius_bottom_left = 0

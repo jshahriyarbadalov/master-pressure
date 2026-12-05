@@ -229,6 +229,9 @@ func _draw() -> void:
 	var panel := UiStyle.panel("card")
 	panel.set_border_width_all(4 if cartoon else 2)
 	panel.border_color = UiStyle.col("card_border")
+	if data.get("boss", false):  # босс — золотая рамка
+		panel.set_border_width_all(6)
+		panel.border_color = Color("f2b12e")
 	panel.draw(get_canvas_item(), card)
 	var accent := UiStyle.room(String(data.get("theme", "")))
 	if cartoon:
@@ -251,6 +254,8 @@ func _draw() -> void:
 	draw_texture_rect(Themes.small("coin"), Rect2(w - 46, 24, 24, 24), false)
 	if data.get("night", false):
 		_stamp(Vector2(w * 0.55, 66), texts.ui("night_stamp"), Color("3b5bdb"), 15, -0.06)
+	elif data.get("boss", false):
+		_stamp(Vector2(w * 0.58, 62), "★ " + texts.ui("boss_stamp") + " ★", Color("d9890f"), 17, -0.06)
 	# облачко реплики
 	var b := Rect2(30, HEAD_H + 12, w - 60, BUBBLE_LINES * LINE_H + 20)
 	var bub := UiStyle.panel("bubble", 0.6)
