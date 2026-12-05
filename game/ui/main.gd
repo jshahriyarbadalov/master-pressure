@@ -13,6 +13,7 @@ const Shop = preload("res://game/logic/shop.gd")
 const Coach = preload("res://game/ui/coach.gd")
 const Challenge = preload("res://game/logic/challenge.gd")
 const UiStyle = preload("res://game/ui/ui_style.gd")
+const ResultPopup = preload("res://game/ui/result_popup.gd")
 const Pieces = preload("res://game/logic/pieces.gd")
 const TUTORIAL := "res://levels/tutorial/lessons.json"
 const PixelArt = preload("res://game/ui/pixel_art.gd")
@@ -21,10 +22,12 @@ const OrderCard = preload("res://game/ui/order_card.gd")
 const Sfx = preload("res://game/ui/sfx.gd")
 const Menu = preload("res://game/ui/menu.gd")
 
-const BAR_H := 140.0
+## Высота нижней панели. Экран — 720 px по ширине, на телефоне это ≈ 411 dp,
+## так что 1 px ≈ 0,57 dp и кнопка 84 px ≈ 48 dp (минимум для пальца).
+const BAR_H := 108.0
 const PACK_PATH := "res://levels/packs/proto.json"
 const SAVE_PATH := "user://progress.json"
-const PAD := 16.0
+const PAD := 12.0
 
 var save_path := SAVE_PATH  ## тесты подменяют, чтобы не трогать настоящий прогресс
 var levels: Array = []      ## словари уровней (JSON)
@@ -56,6 +59,9 @@ var tut_step := -1
 var seen_coach := []
 var coach_delay := 0.9
 var _challenge_thread: Thread
+var popup                ## окна «Заказ выполнен!» / «Почти!» (T-45)
+var popup_delay := 0.9   ## пауза перед окном, чтобы увидеть воду и праздник (тесты ставят 0)
+var last_stars := 0
 var challenges_made := 0  ## счётчик для новых кодов   ## пауза после победы в уроке (тесты ставят 0)     ## уже показанные подсказки: "bonus", "no_leaks", "max_pipes", …
 var owned := ["copper", "blue"]  ## купленное в Мастерской
 var look := {"pipe": "copper", "water": "blue"}  ## выбранные материал труб и цвет воды
@@ -138,6 +144,10 @@ func _ready() -> void:
 	menu = Menu.new()
 	menu.game = self
 	add_child(menu)
+	popup = ResultPopup.new()
+	popup._main = self
+	add_child(popup)
+	popup.action.connect(_on_popup)
 	coach = Coach.new()
 	add_child(coach)
 	coach.next_pressed.connect(_coach_advance)
@@ -152,7 +162,7 @@ func _ready() -> void:
 ## Кнопка нижней панели: пиксельная иконка сверху, короткая подпись снизу.
 func _icon_button(icon_name: String, cb: Callable) -> Button:
 	var b := _button("", cb)
-	b.add_theme_font_size_override("font_size", 20)
+	b.add_theme_font_size_override("font_size", 17)
 	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.set_meta("icon_name", icon_name)
@@ -162,7 +172,7 @@ func _icon_button(icon_name: String, cb: Callable) -> Button:
 
 
 func _set_icon(b: Button, icon_name: String) -> void:
-	b.icon = PixelArt.ui_icon(icon_name, UiStyle.text_color(), 4)
+	b.icon = PixelArt.ui_icon(icon_name, UiStyle.text_color(), 3)
 	b.add_theme_color_override("icon_disabled_color", Color(1, 1, 1, 0.3))
 
 
@@ -285,7 +295,7 @@ func _update_next_button() -> void:
 		btn_next.text = texts.ui("btn_next")
 		btn_next.disabled = not won
 		kind = "primary" if won else "normal"
-	btn_next.add_theme_font_size_override("font_size", 20)
+	btn_next.add_theme_font_size_override("font_size", 17)
 	if btn_next.get_meta("icon_name", "") != icon:
 		btn_next.set_meta("icon_name", icon)
 		_set_icon(btn_next, icon)
@@ -386,6 +396,8 @@ func reset_progress() -> void:
 
 
 func open_menu() -> void:
+	if popup != null:
+		popup.close()
 	if tut_lesson >= 0 or coach.visible:
 		# выход в меню посреди обучения = «пропустить»
 		coach.hide_coach()
@@ -603,6 +615,89 @@ func play_secret() -> void:
 	_load_current()
 
 
+## ---------- Окна итога (T-45) ----------
+
+## ★ — выполнено; ★★ — уложился в повороты (премия); ★★★ — ровно за минимум и без подсказки.
+func _stars() -> int:
+	var st := 1
+	if order_state.get("bonus_ok", false):
+		st = 2
+		if not hint_used and moves <= int(level.order.get("min_moves", -1)):
+			st = 3
+	return st
+
+
+func _after(sec: float, cb: Callable) -> void:
+	if sec > 0.0 and is_inside_tree():
+		get_tree().create_timer(sec).timeout.connect(cb)
+	else:
+		cb.call()
+
+
+func _show_win(first: bool) -> void:
+	if not won or level == null:
+		return
+	var c: Dictionary = texts.client(level.order)
+	var rows := []
+	var total := 0
+	if first:
+		var base := int(level.order.get("pay", 0))
+		rows.append([texts.ui("row_pay"), base])
+		total = int(order_state["pay"])
+		if order_state.get("bonus_ok", false):
+			rows.append([texts.ui("row_bonus"), int(round(base * 0.5))])
+		if night_shift():
+			rows.append([texts.ui("row_night"), "×2"])
+	else:
+		rows.append([texts.ui("row_repeat"), ""])
+	var wl: Label = card.wallet_l
+	var target: Vector2 = card.position + wl.position + Vector2(wl.size.x - 20, 10)
+	var buttons := []
+	if is_shareable():
+		buttons = [[texts.ui("btn_to_menu"), "menu", "normal", "menu"], [texts.ui("btn_share"), "share", "primary"]]
+	elif daily_key != "":
+		buttons = [[texts.ui("btn_to_menu"), "menu", "primary"]]
+	else:
+		buttons = [[texts.ui("btn_again"), "again", "normal", "restart"], [texts.ui("btn_next"), "next", "primary"]]
+	popup.open("win", {"title": texts.ui("win_title"), "line": "«%s»" % c["thanks"], "stars": last_stars,
+		"rows": rows, "total": total, "coin_target": target}, buttons)
+
+
+func _show_almost() -> void:
+	if won or level == null or not result.get("win", false) or level.order.is_empty():
+		return
+	var meas: Dictionary = Order.measure(level, level.order, result)
+	var buttons := [[texts.ui("btn_fix"), "fix", "primary"], [texts.ui("btn_restart"), "restart", "normal", "restart"]]
+	if money >= HINT_COST:
+		buttons.append([texts.ui("btn_hint", {"cost": HINT_COST}).replace("\n", " "), "hint", "hint"])
+	popup.open("almost", {"title": texts.ui("almost_title"), "line": texts.fail_text(meas)}, buttons)
+
+
+func _on_popup(act: String) -> void:
+	match act:
+		"again":
+			popup.close()
+			reset()
+		"next":
+			popup.close()
+			next_level()
+		"share":
+			_next_or_hint()
+		"menu":
+			popup.close()
+			if daily_key != "":
+				daily_key = ""
+			open_menu()
+		"fix":
+			popup.close()
+		"restart":
+			popup.close()
+			reset()
+		"hint":
+			popup.close()
+			hint()
+
+
 ## ---------- Вызов другу (T-40) ----------
 
 func is_challenge() -> bool:
@@ -723,6 +818,9 @@ func _layout() -> void:
 	if coach != null:
 		coach.position = Vector2.ZERO
 		coach.size = size
+	if popup != null:
+		popup.position = Vector2.ZERO
+		popup.size = size
 	if toast != null:
 		toast.position = Vector2(24, size.y * 0.5 - 30)
 		toast.size = Vector2(size.x - 48, 60)
@@ -762,6 +860,8 @@ func _cur_dict() -> Dictionary:
 
 
 func _load_current() -> void:
+	if popup != null:
+		popup.close()
 	level = PressureLevel.from_dict(_cur_dict())
 	start_rots = level.rots.duplicate()
 	undo_stack.clear()
@@ -817,6 +917,7 @@ func reset() -> void:
 	undo_stack.clear()
 	moves = 0
 	won = false
+	paid = false  # повторная оплата всё равно не начислится: заказ уже в done
 	_refresh()
 
 
@@ -872,7 +973,9 @@ func _refresh() -> void:
 				first = not done.has(index)
 				if first:
 					money += int(order_state["pay"])  # повтор заказа денег не даёт
-				done[index] = maxi(int(done.get(index, 0)), 2 if order_state["bonus_ok"] else 1)
+			last_stars = _stars()
+			if daily_key == "":
+				done[index] = maxi(int(done.get(index, 0)), last_stars)
 			if first and not hint_used and moves == int(level.order.get("min_moves", -1)):
 				perfect += 1
 				if perfect >= GOLD_AFTER and not gold:
@@ -884,6 +987,8 @@ func _refresh() -> void:
 					show_toast(texts.ui("gold_unlocked"))
 			save_progress()
 			_celebrate(first)
+			if tut_lesson < 0:
+				_after(popup_delay, _show_win.bind(first))
 			if tut_lesson >= 0 and coach.visible and coach.action:
 				coach.hide_coach()
 				if coach_delay > 0.0 and is_inside_tree():
@@ -894,6 +999,7 @@ func _refresh() -> void:
 		if hard_fail and not _prev_hard_fail:
 			play("fail")
 			vibrate(40)
+			_after(popup_delay * 0.6, _show_almost)
 		_prev_hard_fail = hard_fail
 	board.set_result(result)
 	var ok_now := _count_ok()

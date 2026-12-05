@@ -396,7 +396,16 @@
    "max_pipes": "At most {n} pipes",
    "tap_min": "★ tap pressure at least {n}"
   },
-  "btn_menu": "Menu"
+  "btn_menu": "Menu",
+  "win_title": "Order complete!",
+  "almost_title": "Almost!",
+  "row_pay": "Payment",
+  "row_bonus": "Bonus ×1.5",
+  "row_night": "Night shift ×2",
+  "row_repeat": "Replay — no payment",
+  "btn_again": "Again",
+  "btn_to_menu": "Menu",
+  "btn_fix": "I'll fix it"
  },
  "secret": {
   "master": {

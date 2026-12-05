@@ -396,7 +396,16 @@
    "max_pipes": "Ən çoxu {n} boru",
    "tap_min": "★ kranda təzyiq ən azı {n}"
   },
-  "btn_menu": "Menyu"
+  "btn_menu": "Menyu",
+  "win_title": "Sifariş hazırdır!",
+  "almost_title": "Az qaldı!",
+  "row_pay": "Ödəniş",
+  "row_bonus": "Mükafat ×1,5",
+  "row_night": "Gecə növbəsi ×2",
+  "row_repeat": "Təkrar — ödənişsiz",
+  "btn_again": "Yenə",
+  "btn_to_menu": "Menyu",
+  "btn_fix": "Düzəldərəm"
  },
  "secret": {
   "master": {
