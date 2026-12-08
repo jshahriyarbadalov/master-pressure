@@ -23,10 +23,13 @@ func _initialize() -> void:
 	if a.has("taps"):
 		for t in String(a["taps"]).split(","):
 			taps.append(int(t))
+	if a.has("style"):  # до создания кнопок: стили назначаются при создании
+		load("res://game/ui/ui_style.gd").current = String(a["style"])
 	main = load("res://game/ui/main.tscn").instantiate()
 	root.add_child(main)
 	if main.board == null:
 		main._ready()
+	main.settings["seen_howto"] = true  # без обучения поверх кадра
 	if a.has("lang"):
 		main.set_lang(String(a["lang"]))
 	if a.has("store"):

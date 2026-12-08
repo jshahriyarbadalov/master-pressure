@@ -272,6 +272,10 @@ static func water_color(t: float, w: String = "") -> Color:
 
 ## Стиль кнопок и панели: плоский, без скруглений, медная рамка.
 static func button_styles() -> Dictionary:
+	return load("res://game/ui/ui_style.gd").button("normal")
+
+
+static func _old_button_styles() -> Dictionary:
 	var normal := StyleBoxFlat.new()
 	normal.bg_color = C["cell_hi"]
 	normal.border_color = C["copper_ui"]
@@ -283,3 +287,47 @@ static func button_styles() -> Dictionary:
 	disabled.border_color = C["cell_hi"]
 	disabled.bg_color = C["cell_lo"]
 	return {"normal": normal, "hover": normal, "pressed": pressed, "disabled": disabled, "focus": StyleBoxEmpty.new()}
+
+
+
+## Иконки нижней панели (T-42), 12×12, «#» — пиксель. Увеличиваются в целое число раз.
+const UI_ICONS := {
+	"menu": [
+		"............", "............", ".##########.", ".##########.", "............", ".##########.",
+		".##########.", "............", ".##########.", ".##########.", "............", "............"],
+	"undo": [
+		"............", "...#........", "..##........", ".#########..", "..##......#.", "...#.......#",
+		"...........#", "...........#", "..........#.", "..#######...", "............", "............"],
+	"restart": [
+		"............", "....####.#..", "..##....##..", ".#.....###..", ".#..........", "#...........",
+		"#..........#", ".#.........#", ".#........#.", "..##....##..", "....####....", "............"],
+	"hint": [
+		"....####....", "...#....#...", "..#......#..", "..#......#..", "..#......#..", "...#....#...",
+		"....#..#....", "....####....", "....####....", ".....##.....", "............", "............"],
+	"next": [
+		"............", "......#.....", "......##....", "......###...", "##########..", "###########.",
+		"###########.", "##########..", "......###...", "......##....", "......#.....", "............"],
+	"share": [
+		"........##..", ".......####.", ".......####.", "....##..##..", "..##........", ".####.......",
+		".####.......", "..##........", "....##..##..", ".......####.", ".......####.", "........##.."],
+}
+
+
+static func ui_icon(name: String, col: Color, scale: int = 4) -> ImageTexture:
+	var key := "uiicon_%s_%s_%d" % [name, col.to_html(), scale]
+	if _cache.has(key):
+		return _cache[key]
+	var rows: Array = UI_ICONS[name]
+	var im := Image.create(12, 12, false, Image.FORMAT_RGBA8)
+	im.fill(Color(0, 0, 0, 0))
+	for y in 12:
+		for x in 12:
+			if String(rows[y])[x] == "#":
+				im.set_pixel(x, y, col)
+	im.resize(12 * scale, 12 * scale, Image.INTERPOLATE_NEAREST)
+	return _tex(key, im)
+
+
+## Стили основной кнопки (зелёная — «Дальше», «Поделиться») и кнопки подсказки (золотая рамка).
+static func button_styles_kind(kind: String, action: String = "") -> Dictionary:
+	return load("res://game/ui/ui_style.gd").button(kind, action)

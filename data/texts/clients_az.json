@@ -375,7 +375,28 @@
   "coach_hard": "Müştərinin şərti. Sağdakı sayğac yaşıl olmalıdır, yoxsa sifariş sayılmayacaq.",
   "coach_next": "Aydındır",
   "coach_skip": "Təlimi ötür",
-  "btn_tutorial": "Təlim"
+  "btn_tutorial": "Təlim",
+  "btn_challenge": "Dosta çağırış",
+  "challenge_title": "Dosta çağırış",
+  "challenge_sub": "Səndə və dostunda eyni sifariş. Kim az fırlatma edəcək?",
+  "challenge_new": "Yeni çağırış",
+  "challenge_play": "Kodla oyna",
+  "challenge_hint": "Dostun kodu, məsələn PP-7K3F2QX",
+  "challenge_bad": "Kodda səhv var — hərfləri yoxla",
+  "challenge_wait": "Sifariş hazırlanır…",
+  "challenge_share": "Pipe Pressure — çağırış {code} 🔧\n💧 nəticəm: {m} fırlatma (ən yaxşı yol — {min})\nDaha tez bacararsan? Kodu «Dosta çağırış»-da yaz.",
+  "challenge_stamp": "ÇAĞIRIŞ {code}",
+  "goal": "Su bütün kranlara",
+  "goal_cnt": "kranlar {ok}/{t}",
+  "bonus_row": "×1,5 mükafat: ən çoxu {n} fırlatma",
+  "moves_cnt": "{moves}/{limit}",
+  "cond": {
+   "no_leaks": "Sızma olmasın",
+   "max_tees": "Ən çoxu {n} üçlük",
+   "max_pipes": "Ən çoxu {n} boru",
+   "tap_min": "★ kranda təzyiq ən azı {n}"
+  },
+  "btn_menu": "Menyu"
  },
  "secret": {
   "master": {
