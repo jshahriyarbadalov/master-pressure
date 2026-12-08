@@ -63,7 +63,7 @@ func _clear() -> void:
 func _button(text: String, cb: Callable, primary := false) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.add_theme_font_size_override("font_size", 34)
+	b.add_theme_font_size_override("font_size", 28)
 	var UiStyle = load("res://game/ui/ui_style.gd")
 	var st: Dictionary = UiStyle.button("primary" if primary else "normal")
 	for k in st:
@@ -82,8 +82,8 @@ func _button(text: String, cb: Callable, primary := false) -> Button:
 
 ## Кнопки столбиком снизу вверх: последняя в списке — у самого низа.
 func _stack(buttons: Array) -> void:
-	var h := 110.0
-	var pad := 16.0
+	var h := 88.0  # ≈ 50 dp
+	var pad := 14.0
 	var y := size.y - pad - h
 	for k in range(buttons.size() - 1, -1, -1):
 		# элемент-массив — ряд кнопок поровну по ширине (чтобы всё влезло в нижнюю треть)
@@ -114,13 +114,13 @@ func _build_home() -> void:
 	var next: int = game.next_unsolved()
 	var cont := _button(_t("btn_continue", {"n": next + 1}), func(): play_requested.emit(next), true)
 	var chal := _button(_t("btn_challenge"), func(): open("challenge"))
-	cont.add_theme_font_size_override("font_size", 28)
-	chal.add_theme_font_size_override("font_size", 28)
+	cont.add_theme_font_size_override("font_size", 24)
+	chal.add_theme_font_size_override("font_size", 24)
 	var orders := _button(_t("btn_orders"), func(): open("orders"))
 	var sett := _button(_t("btn_settings"), func(): open("settings"))
 	var shop := _button(_t("btn_shop"), func(): open("shop"))
 	for b in [orders, shop, sett]:
-		b.add_theme_font_size_override("font_size", 26)
+		b.add_theme_font_size_override("font_size", 22)
 	_stack([_daily_button(), [cont, chal], [orders, shop, sett]])
 
 
@@ -413,6 +413,14 @@ func _draw_title(font: Font) -> void:
 	draw_string(font, Vector2((size.x - dw) / 2, y + cell + 60), done, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, PixelArt.C["text_dim"])
 
 
+func _mini_star(c: Vector2, r: float, col: Color) -> void:
+	var pts := PackedVector2Array()
+	for i in 10:
+		var ang := -PI / 2 + i * PI / 5
+		pts.append(c + Vector2(cos(ang), sin(ang)) * (r if i % 2 == 0 else r * 0.45))
+	draw_colored_polygon(pts, col)
+
+
 func _round(r: Rect2, c: Color, radius: int) -> void:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = c
@@ -440,8 +448,10 @@ func _draw_tiles(font: Font) -> void:
 		var num := str(i + 1)
 		draw_string(font, r.position + Vector2(10, r.size.y - 12), num, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, PixelArt.C["text"] if not locked else PixelArt.C["text_dim"])
 		var status: int = game.level_status(i)
-		if status >= 1:
-			draw_string(font, r.position + Vector2(r.size.x - 34, r.size.y - 12), "✓" if status == 1 else "★", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color("57c785") if status == 1 else Color("f2c14e"))
+		if status >= 1:  # звёзды заказа: 1–3
+			for si in 3:
+				var sc := r.position + Vector2(r.size.x - 14 - (2 - si) * 18, 16)
+				_mini_star(sc, 8.0, Color("ffcf3a") if si < status else Color(0, 0, 0, 0.3))
 		elif locked:
 			draw_rect(Rect2(r.position + Vector2(r.size.x - 34, r.size.y - 36), Vector2(20, 16)), PixelArt.C["text_dim"])
 			draw_arc(r.position + Vector2(r.size.x - 24, r.size.y - 38), 7, PI, TAU, 8, PixelArt.C["text_dim"], 3)
