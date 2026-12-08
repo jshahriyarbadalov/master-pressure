@@ -7,6 +7,7 @@ extends Control
 const PixelArt = preload("res://game/ui/pixel_art.gd")
 const Themes = preload("res://game/ui/themes.gd")
 const UiStyle = preload("res://game/ui/ui_style.gd")
+const OrderTexts = preload("res://game/logic/order_texts.gd")
 
 signal action(name: String)
 
@@ -121,12 +122,12 @@ func _draw() -> void:
 		# строки оплаты и итог, который «набегает»
 		for row in rows:
 			draw_string(font, Vector2(pr.position.x + 40, y), String(row[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UiStyle.col("ink_dim"))
-			var v := "+%d ₼" % int(row[1]) if row[1] is int or row[1] is float else String(row[1])
+			var v := OrderTexts.money(int(row[1]), "+") if row[1] is int or row[1] is float else String(row[1])
 			draw_string(font, Vector2(pr.position.x + 40, y), v, HORIZONTAL_ALIGNMENT_RIGHT, pr.size.x - 80, 24, ink)
 			y += 32
 		var cnt := int(round(total * clampf((t - 0.9) / 0.8, 0.0, 1.0)))
 		draw_texture_rect(Themes.small("coin"), Rect2(pr.get_center() + Vector2(-90, y - pr.get_center().y - 4), Vector2(32, 32)), false)
-		draw_string(font, Vector2(pr.get_center().x - 50, y + 24), "+%d ₼" % cnt, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color("2f8a3a"))
+		draw_string(font, Vector2(pr.get_center().x - 50, y + 24), "+%d" % cnt, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color("2f8a3a"))
 		# монеты летят из итога в кошелёк
 		for i in 8:
 			var ct := (t - 1.0 - i * 0.08) / 0.6

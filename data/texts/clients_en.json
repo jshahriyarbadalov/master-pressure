@@ -276,12 +276,12 @@
   "Be quick, {n} moves, and there's a bonus."
  ],
  "ui": {
-  "pay": "{pay} ₼",
+  "pay": "{pay} {coin}",
   "bonus_suffix": "×1.5",
-  "done": "Order complete! You got {pay} ₼.",
-  "done_bonus": "Fast job! You got {pay} ₼ (with bonus).",
+  "done": "Order complete! You got {pay} {coin}.",
+  "done_bonus": "Fast job! You got {pay} {coin} (with bonus).",
   "hard_failed": "The water's there, but the client's condition isn't met.",
-  "wallet": "wallet {money} ₼",
+  "wallet": "wallet {money} {coin}",
   "call": "CALL #{n}",
   "stamp_done": "DONE",
   "moves": "moves {moves}/{limit}",
@@ -331,7 +331,7 @@
   "btn_next": "Next",
   "status": "Pressure {h} − leaks {l}×{L} = {e} · taps {ok}/{t}",
   "bonus_chip": "≤ {n} moves ×1.5",
-  "btn_hint": "Hint\n{cost} ₼",
+  "btn_hint": "Hint\n{cost} {coin}",
   "bonus_lost": "hint: no bonus",
   "btn_daily": "Daily order #{n}",
   "btn_daily_done": "Daily order #{n} — done · streak {s}",
@@ -350,7 +350,7 @@
   "shop_water": "Water",
   "shop_selected": "selected",
   "shop_owned": "owned",
-  "not_enough": "{n} ₼ short — fix more orders",
+  "not_enough": "{n} {coin} short — fix more orders",
   "bought": "Bought!",
   "shop_egg": "secret",
   "items": {
@@ -420,10 +420,10 @@
   "boss_title": "BOSS ORDER",
   "boss_pay": "Payment ×2",
   "btn_accept": "Accept",
-  "valve_found": "Golden valve {k}/6! +50 ₼",
+  "valve_found": "Golden valve {k}/6! +50 {coin}",
   "valve_line": "The Master: «Sharp eyes. I'd take you on my crew.»",
   "valves_all": "All 6 golden valves! Golden water unlocked in the Workshop.",
-  "chapter_done": "Chapter «{name}» complete! +100 ₼",
+  "chapter_done": "Chapter «{name}» complete! +100 {coin}",
   "boss_stamp": "BOSS"
  },
  "secret": {

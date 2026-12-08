@@ -8,6 +8,12 @@ const JsonIo = preload("res://addons/master_core/level/json_io.gd")
 ## Языки игры в порядке переключения в настройках.
 const LANGS := ["ru", "az", "en"]
 
+## Золотая монета — валюта игры (1.0.7). Знак U+E000 из assets/fonts/coin.ttf
+## (fallback основного шрифта, tools/make_coin_font.py), в текстах — «{coin}».
+## Пробел перед монетой неразрывный: число и монета не расходятся по строкам.
+const COIN := "\uE000"
+const COIN_TOKEN := "{coin}"
+
 var data := {}
 var lang := "ru"
 
@@ -77,7 +83,17 @@ func fail_text(m: Dictionary) -> String:
 
 
 func ui(key: String, args: Dictionary = {}) -> String:
-	return String(data["ui"][key]).format(args)
+	return coins(String(data["ui"][key]).format(args))
+
+
+## «{coin}» → знак монеты, «20 {coin}» не переносится на две строки.
+static func coins(s: String) -> String:
+	return s.replace(" " + COIN_TOKEN, "\u00a0" + COIN).replace(COIN_TOKEN, COIN)
+
+
+## Число с монетой для надписей, нарисованных кодом: «20 🪙».
+static func money(n: int, sign := "") -> String:
+	return "%s%d\u00a0%s" % [sign, n, COIN]
 
 
 func ui_list(key: String) -> Array:
