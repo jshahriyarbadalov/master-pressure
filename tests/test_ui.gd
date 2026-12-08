@@ -544,11 +544,17 @@ func test_gold_coins_in_ui() -> bool:
 	var OrderTexts = load("res://game/logic/order_texts.gd")
 	var coin: String = OrderTexts.COIN
 	var m := _make()
-	var font: Font = m.get_theme_default_font()
-	var has := font.has_char(coin.unicode_at(0))
-	for f in font.fallbacks:
-		has = has or f.has_char(coin.unicode_at(0))
-	check(has, "у шрифта есть знак монеты (assets/fonts/coin.ttf)")
+	# CI запускает тесты без импорта ресурсов, шрифт проекта там не загружен, —
+	# поэтому проверяем сам файл шрифта и строку fallback в настройках импорта.
+	var cf := FontFile.new()
+	check_eq(cf.load_dynamic_font("res://assets/fonts/coin.ttf"), OK, "шрифт монеты читается")
+	check(cf.has_char(coin.unicode_at(0)), "в coin.ttf есть знак монеты U+E000")
+	var imp := FileAccess.get_file_as_string("res://assets/fonts/NotoSans-SemiBold.ttf.import")
+	var line := ""
+	for l in imp.split("\n"):
+		if l.begins_with("fallbacks="):
+			line = l
+	check(line.contains("res://assets/fonts/coin.ttf"), "coin.ttf — fallback основного шрифта: " + line)
 	m.money = 120
 	m._update_info()
 	check(m.card.pay_l.text.ends_with(coin), "оплата на карточке: число и монета — " + m.card.pay_l.text)
