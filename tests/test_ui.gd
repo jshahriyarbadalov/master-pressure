@@ -281,7 +281,7 @@ func test_menu_flow() -> bool:
 		check(b.position.y >= 1280 * 2.0 / 3.0 - 1, "кнопка «%s» в нижней трети" % b.text)
 	var texts: Array = menu._buttons.map(func(b): return b.text)
 	check(texts.any(func(t): return t.begins_with("Заказ дня №")), "есть кнопка заказа дня")
-	check(texts.any(func(t): return t.contains("заказ 1")), "продолжить с первого заказа")
+	check(texts.has("Продолжить"), "есть «Продолжить» (T-51: без номера заказа)")
 	# открыт только первый заказ
 	menu.open("orders")
 	check_eq(menu._tiles.size(), 11, "первая глава — «0 · Обучение» и 10 заказов")
@@ -610,5 +610,37 @@ func test_workshop_assortment() -> bool:
 		for o in rects:
 			check(not r.intersects(o), "плитки не налезают")
 		rects.append(r)
+	m.queue_free()
+	return ok()
+
+
+## T-51 (1.0.9): кнопки в цветах игры, текст не доходит до краёв, «Продолжить» без номера.
+func _text_fits(b: Button, UiStyle) -> bool:
+	var fs := b.get_theme_font_size("font_size")
+	var w := b.get_theme_font("font").get_multiline_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	return fs >= UiStyle.MIN_FONT and w <= b.size.x - 2 * UiStyle.PAD_X
+
+
+func test_buttons_game_style() -> bool:
+	var UiStyle = load("res://game/ui/ui_style.gd")
+	var Daily = load("res://game/logic/daily.gd")
+	var m := _make()
+	for lang in ["ru", "az", "en"]:
+		m.set_lang(lang)
+		m.daily[Daily.today_key()] = {"moves": 5, "min": 5, "bonus": true, "hint": false}  # длинная надпись «Заказ дня №… — готово · серия …»
+		m.menu.open("home")
+		var cont: Button = null
+		for b in m.menu._buttons:
+			check(_text_fits(b, UiStyle), "%s: «%s» не доходит до краёв (шрифт %d, ширина %d)" % [lang, b.text, b.get_theme_font_size("font_size"), int(b.size.x)])
+			if b.text == m.texts.ui("btn_continue"):
+				cont = b
+		check(cont != null, "%s: на главной есть «Продолжить»" % lang)
+		if cont != null:
+			check(not cont.text.contains("·") and not cont.text.to_lower().contains("30"), "%s: без номера заказа — %s" % [lang, cont.text])
+			var bg: Color = cont.get_theme_stylebox("normal").bg_color
+			check(bg.is_equal_approx(Color(UiStyle.KIT["primary"][0])), "%s: «Продолжить» — медь из палитры игры, не зелёная" % lang)
+		for b in [m.btn_menu, m.btn_undo, m.btn_reset, m.btn_next]:
+			check(_text_fits(b, UiStyle), "%s: нижняя кнопка «%s» влезает" % [lang, b.text])
+	m.set_lang("ru")
 	m.queue_free()
 	return ok()
