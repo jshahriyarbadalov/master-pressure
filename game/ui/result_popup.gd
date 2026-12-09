@@ -1,0 +1,148 @@
+## Окна по итогам заказа (T-45):
+##   «Заказ выполнен!» — звёзды по очереди, монеты летят в кошелёк, сумма считается вверх;
+##     кнопки «Ещё раз» и «Дальше» (в заказе дня и вызове — «Поделиться» и «В меню»);
+##   «Почти!» — вода дошла, но условие клиента нарушено: что не так и что делать.
+extends Control
+
+const PixelArt = preload("res://game/ui/pixel_art.gd")
+const Themes = preload("res://game/ui/themes.gd")
+const UiStyle = preload("res://game/ui/ui_style.gd")
+
+signal action(name: String)
+
+var kind := ""          ## "win" / "almost"
+var title := ""
+var line := ""          ## реплика клиента или что не так
+var stars := 0          ## 1–3
+var rows := []          ## [[подпись, сумма]] — оплата, премия, ночная смена
+var total := 0
+var coin_target := Vector2.ZERO  ## куда летят монеты (кошелёк на карточке)
+var _t0 := 0.0
+var _buttons: Array[Button] = []
+var _main  ## для фабрики кнопок
+
+
+func _init() -> void:
+	visible = false
+	mouse_filter = Control.MOUSE_FILTER_STOP
+
+
+func _now() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+
+func panel_rect() -> Rect2:
+	var h := 520.0 if kind == "win" else 400.0
+	return Rect2(28, size.y - h - 40, size.x - 56, h)
+
+
+## buttons: [[текст, действие, "primary"|"normal"|"hint"|иконка-цвет]]
+func open(k: String, data: Dictionary, buttons: Array) -> void:
+	kind = k
+	title = data.get("title", "")
+	line = data.get("line", "")
+	stars = int(data.get("stars", 0))
+	rows = data.get("rows", [])
+	total = int(data.get("total", 0))
+	coin_target = data.get("coin_target", Vector2(size.x - 60, 40))
+	for b in _buttons:
+		b.queue_free()
+	_buttons.clear()
+	var pr := panel_rect()
+	var n := buttons.size()
+	var gap := 14.0
+	var bw := (pr.size.x - 40 - gap * (n - 1)) / n
+	for i in n:
+		var spec: Array = buttons[i]
+		var b: Button = _main._button(String(spec[0]), func(): action.emit(String(spec[1])))
+		b.reparent(self)
+		b.add_theme_font_size_override("font_size", 26 if n < 3 else 21)
+		var st := UiStyle.button(String(spec[2]), String(spec[3]) if spec.size() > 3 else "")
+		for key in st:
+			b.add_theme_stylebox_override(key, st[key])
+		b.position = Vector2(pr.position.x + 20 + i * (bw + gap), pr.end.y - 20 - 84)
+		b.size = Vector2(bw, 84)
+		_buttons.append(b)
+	visible = true
+	_t0 = _now()
+	queue_redraw()
+
+
+func close() -> void:
+	visible = false
+
+
+func _process(_d: float) -> void:
+	if visible:
+		queue_redraw()
+
+
+func _draw() -> void:
+	if not visible:
+		return
+	var t := _now() - _t0
+	var a := clampf(t / 0.2, 0.0, 1.0)
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.55 * a))
+	# панель «выпрыгивает» снизу
+	var pr := panel_rect()
+	var k := clampf(t / 0.35, 0.0, 1.0)
+	var off := 60.0 * pow(1.0 - k, 3)
+	pr.position.y += off
+	var shadow := UiStyle.panel("card")
+	shadow.bg_color = UiStyle.col("card_shadow")
+	shadow.draw(get_canvas_item(), Rect2(pr.position + Vector2(0, 8), pr.size))
+	var panel := UiStyle.panel("card")
+	panel.set_border_width_all(4)
+	panel.border_color = UiStyle.col("card_border")
+	panel.draw(get_canvas_item(), pr)
+	var font := get_theme_default_font()
+	var ink := UiStyle.col("ink")
+	var head := Color("4cb050") if kind == "win" else Color("f2b12e")
+	var band := UiStyle.panel("card")
+	band.bg_color = head
+	band.corner_radius_bottom_left = 0
+	band.corner_radius_bottom_right = 0
+	band.draw(get_canvas_item(), Rect2(pr.position + Vector2(4, 4), Vector2(pr.size.x - 8, 76)))
+	var tw := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
+	draw_string(font, Vector2(pr.get_center().x - tw / 2, pr.position.y + 56), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Color.WHITE)
+	var y := pr.position.y + 110
+	if kind == "win":
+		# три звезды: заработанные выпрыгивают по очереди
+		for i in 3:
+			var c := Vector2(pr.get_center().x + (i - 1) * 96, y + 30)
+			var st := clampf((t - 0.3 - i * 0.25) / 0.3, 0.0, 1.0)
+			var got := i < stars
+			var r := 34.0 * (1.0 + 0.4 * sin(st * PI)) if got and st > 0.0 else 34.0
+			_star(c, r, Color("1b2a3a"))
+			_star(c, r - 6, Color("ffcf3a") if got and st > 0.0 else Color("d9d2c0"))
+		y += 90
+		draw_multiline_string(font, Vector2(pr.position.x + 30, y), line, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x - 60, 24, 2, ink)
+		y += 64
+		# строки оплаты и итог, который «набегает»
+		for row in rows:
+			draw_string(font, Vector2(pr.position.x + 40, y), String(row[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UiStyle.col("ink_dim"))
+			var v := "+%d ₼" % int(row[1]) if row[1] is int or row[1] is float else String(row[1])
+			draw_string(font, Vector2(pr.position.x + 40, y), v, HORIZONTAL_ALIGNMENT_RIGHT, pr.size.x - 80, 24, ink)
+			y += 32
+		var cnt := int(round(total * clampf((t - 0.9) / 0.8, 0.0, 1.0)))
+		draw_texture_rect(Themes.small("coin"), Rect2(pr.get_center() + Vector2(-90, y - pr.get_center().y - 4), Vector2(32, 32)), false)
+		draw_string(font, Vector2(pr.get_center().x - 50, y + 24), "+%d ₼" % cnt, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color("2f8a3a"))
+		# монеты летят из итога в кошелёк
+		for i in 8:
+			var ct := (t - 1.0 - i * 0.08) / 0.6
+			if ct > 0.0 and ct < 1.0:
+				var from := Vector2(pr.get_center().x, y)
+				var mid := (from + coin_target) / 2 + Vector2(80 - i * 20, -120)
+				var p := from.lerp(mid, ct).lerp(mid.lerp(coin_target, ct), ct)
+				draw_texture_rect(Themes.small("coin"), Rect2(p - Vector2(14, 14), Vector2(28, 28)), false)
+	else:
+		draw_multiline_string(font, Vector2(pr.position.x + 30, y + 10), line, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x - 60, 28, 5, ink)
+
+
+func _star(c: Vector2, r: float, col: Color) -> void:
+	var pts := PackedVector2Array()
+	for i in 10:
+		var ang := -PI / 2 + i * PI / 5
+		var rr := r if i % 2 == 0 else r * 0.45
+		pts.append(c + Vector2(cos(ang), sin(ang)) * rr)
+	draw_colored_polygon(pts, col)
