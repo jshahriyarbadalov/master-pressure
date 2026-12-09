@@ -62,6 +62,11 @@ var _challenge_thread: Thread
 var popup                ## окна «Заказ выполнен!» / «Почти!» (T-45)
 var popup_delay := 0.9   ## пауза перед окном, чтобы увидеть воду и праздник (тесты ставят 0)
 var last_stars := 0
+var valves := []           ## найденные золотые вентили (номера боссов 0–5)
+var chapters_done := []    ## главы, за которые выдана награда
+var _boss_seen := {}       ## заставка босса показана в этой сессии
+const VALVE_PRIZE := 50
+const CHAPTER_PRIZE := 100
 var challenges_made := 0  ## счётчик для новых кодов   ## пауза после победы в уроке (тесты ставят 0)     ## уже показанные подсказки: "bonus", "no_leaks", "max_pipes", …
 var owned := ["copper", "blue"]  ## купленное в Мастерской
 var look := {"pipe": "copper", "water": "blue"}  ## выбранные материал труб и цвет воды
@@ -241,6 +246,8 @@ func _load_progress(n: int) -> int:
 		gold = bool(d.get("gold", false))
 		owned = Array(d.get("owned", owned))
 		seen_coach = Array(d.get("seen_coach", []))
+		valves = Array(d.get("valves", [])).map(func(v): return int(v))
+		chapters_done = Array(d.get("chapters_done", [])).map(func(v): return int(v))
 		var lk: Dictionary = d.get("look", {})
 		for k in look:
 			if lk.has(k) and owned.has(lk[k]):
@@ -346,7 +353,7 @@ func save_progress() -> void:
 	var dd := {}
 	for k in done:
 		dd[str(k)] = done[k]
-	JsonIo.write(save_path, {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold, "owned": owned, "look": look, "seen_coach": seen_coach})
+	JsonIo.write(save_path, {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold, "owned": owned, "look": look, "seen_coach": seen_coach, "valves": valves, "chapters_done": chapters_done})
 
 
 ## --- для меню ---
@@ -584,6 +591,8 @@ func apply_look() -> void:
 func shop_tap(id: String) -> String:
 	var res := "selected"
 	if not owned.has(id):
+		if Shop.secret(id):
+			return "short"  # открывается только пасхалкой
 		var price := Shop.price(id)
 		if money < price:
 			show_toast(texts.ui("not_enough", {"n": price - money}))
@@ -671,6 +680,52 @@ func _show_almost() -> void:
 	if money >= HINT_COST:
 		buttons.append([texts.ui("btn_hint", {"cost": HINT_COST}).replace("\n", " "), "hint", "hint"])
 	popup.open("almost", {"title": texts.ui("almost_title"), "line": texts.fail_text(meas)}, buttons)
+
+
+## Заставка босса: важный клиент, оплата ×2, «Принять вызов».
+func _show_boss() -> void:
+	if level == null or not level.order.has("boss"):
+		return
+	var c: Dictionary = texts.client(level.order)
+	popup.open("boss", {"title": texts.ui("boss_title"), "line": "%s\n«%s»\n%s" % [c["name"], c["complaint"], texts.ui("boss_pay")]},
+		[[texts.ui("btn_accept"), "fix", "primary"]])
+
+
+## Пасхалка босса: «золотой вентиль» на пустой клетке. +50 ₼; все 6 — золотая вода.
+func _found_valve() -> bool:
+	var b := int(level.order["boss"])
+	if valves.has(b):
+		return false
+	valves.append(b)
+	money += VALVE_PRIZE
+	board.valve = -1
+	play("coin")
+	vibrate(30)
+	var msg: String = texts.ui("valve_found", {"k": valves.size()}) + "\n" + texts.ui("valve_line")
+	if valves.size() >= 6 and not owned.has("goldwater"):
+		owned.append("goldwater")
+		msg = texts.ui("valves_all")
+	show_toast(msg)
+	save_progress()
+	_update_info()
+	return true
+
+
+## Глава закрыта (все 10 заказов) — награда один раз.
+func _check_chapter() -> void:
+	if daily_key != "" or levels.size() < 10:
+		return
+	var ch := index / 10
+	if chapters_done.has(ch):
+		return
+	for i in range(ch * 10, mini(ch * 10 + 10, levels.size())):
+		if not done.has(i):
+			return
+	chapters_done.append(ch)
+	money += CHAPTER_PRIZE
+	var names: Array = texts.ui_list("chapters")
+	show_toast(texts.ui("chapter_done", {"name": names[ch] if ch < names.size() else str(ch + 1)}))
+	save_progress()
 
 
 func _on_popup(act: String) -> void:
@@ -881,12 +936,18 @@ func _load_current() -> void:
 		board.target_tap = int(level.order["hard"]["tap"])
 	bg.color = Themes.BG.get(th, PixelArt.C["bg"])
 	board.set_level(level)
+	board.valve = int(level.order.get("valve", -1)) if level.order.has("boss") and not valves.has(int(level.order["boss"])) else -1
 	_refresh()
 	_layout()  # высота карточки зависит от того, есть ли условие клиента
+	if level.order.has("boss") and daily_key == "" and not _boss_seen.has(index):
+		_boss_seen[index] = true
+		_after(0.3 if popup_delay > 0.0 else 0.0, _show_boss)
 
 
 ## Касание клетки: повернуть, если это поворачиваемый участок и уровень не решён.
 func tap_cell(i: int) -> bool:
+	if level != null and int(level.order.get("valve", -1)) == i and level.order.has("boss"):
+		return _found_valve()
 	if level == null or won or not level.is_rotatable(i):
 		return false
 	if coach != null and coach.visible and not (coach.action and i == _coach_cell()):
@@ -976,6 +1037,7 @@ func _refresh() -> void:
 			last_stars = _stars()
 			if daily_key == "":
 				done[index] = maxi(int(done.get(index, 0)), last_stars)
+				_check_chapter()
 			if first and not hint_used and moves == int(level.order.get("min_moves", -1)):
 				perfect += 1
 				if perfect >= GOLD_AFTER and not gold:
@@ -1043,6 +1105,7 @@ func _update_info() -> void:
 			"status": _taps_line(),
 			"hint_used": hint_used,
 			"night": night_shift(),
+			"boss": level.order.has("boss"),
 			"measure": texts.measure_text(meas),
 			# зелёная плашка — только когда вода дошла до всех кранов: «0 труб из 4» на старте не успех
 			"measure_ok": meas.get("ok", true) and bool(result["connected"]),

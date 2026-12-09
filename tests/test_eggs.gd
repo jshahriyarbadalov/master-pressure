@@ -113,3 +113,45 @@ func test_golden_pipes() -> bool:
 	m.apply_look()
 	m.queue_free()
 	return ok()
+
+
+
+## Босс: заставка, «золотой вентиль» (+50 ₼, один раз), награда за главу.
+func test_boss_valve_and_chapter() -> bool:
+	var m := _make()
+	m.popup_delay = 0.0
+	m.valves = []
+	m.chapters_done = []
+	m._boss_seen = {}
+	m.load_pack(m.levels, 9)
+	check(m.level.order.has("boss"), "10-й заказ — босс")
+	check(m.popup.visible and m.popup.kind == "boss", "заставка «БОСС-ЗАКАЗ»")
+	m._on_popup("fix")
+	check(m.card.data["boss"], "карточка босса (золотая рамка)")
+	var v := int(m.level.order["valve"])
+	check_eq(m.board.valve, v, "вентиль нарисован на поле")
+	var money0: int = m.money
+	check(m.tap_cell(v), "касание вентиля засчитано")
+	check(m.money == money0 + 50 and m.valves.has(0) and m.board.valve == -1, "+50 ₼, вентиль найден")
+	check(not m.tap_cell(v), "второй раз — ничего")
+	# глава: отметить 9 заказов и выиграть босса
+	for i in 9:
+		m.done[i] = 1
+	var sols: Array = Order.from_rots(m.level, Order.decode_rots(m.levels[9]["winners"]))
+	var ok_sol = null
+	for s in sols:
+		if Order.check(m.level, m.level.order, PressureEval.evaluate(m.level, s["mask"]), 0)["hard_ok"]:
+			ok_sol = s
+			break
+	var plan: PackedByteArray = ok_sol["plan"]
+	var before: int = m.money
+	for i in m.level.w * m.level.h:
+		var g := 0
+		while m.level.is_rotatable(i) and m.level.rots[i] != plan[i] and g < 4:
+			m.tap_cell(i)
+			g += 1
+	check(m.won, "босс побеждён")
+	check(m.chapters_done.has(0), "глава 1 закрыта")
+	check(m.money >= before + int(m.level.order["pay"]) + 100, "оплата босса и +100 ₼ за главу")
+	m.queue_free()
+	return ok()
