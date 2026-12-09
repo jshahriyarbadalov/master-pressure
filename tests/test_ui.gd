@@ -441,7 +441,7 @@ func test_workshop() -> bool:
 	m.look = {"pipe": "copper", "water": "blue"}
 	m.money = 100
 	m.menu.open("shop")
-	check_eq(m.menu._tiles.size(), 10, "10 товаров: 5 материалов и 5 цветов воды (золотая — пасхалкой)")
+	check_eq(m.menu._tiles.size(), 16, "16 товаров: 8 материалов и 8 цветов воды (золотая — пасхалкой)")
 	for t in m.menu._tiles:
 		check(t.size.x >= 96.0, "плитка ≥ 48 dp")
 	check_eq(m.shop_tap("chrome"), "short", "на хром (300 монет) не хватает")
@@ -575,5 +575,40 @@ func test_gold_coins_in_ui() -> bool:
 		if txt.contains("₼") or txt.contains("{coin}"):
 			bad.append(txt)
 	check(bad.is_empty(), "нигде нет «₼» и «{coin}»: %s" % [bad])
+	m.queue_free()
+	return ok()
+
+
+## 1.0.8: шире ассортимент Мастерской — у каждого товара есть название на 3 языках
+## и палитра, а все плитки влезают на экран над кнопкой «Назад» и не налезают друг на друга.
+func test_workshop_assortment() -> bool:
+	var Shop = load("res://game/logic/shop.gd")
+	var PixelArt = load("res://game/ui/pixel_art.gd")
+	var OrderTexts = load("res://game/logic/order_texts.gd")
+	var pipes := 0
+	var waters := 0
+	for it in Shop.ITEMS:
+		var id: String = it[0]
+		if it[1] == "pipe":
+			pipes += 1
+			check(PixelArt.MATERIALS.has(id), "палитра материала " + id)
+		else:
+			waters += 1
+			check(PixelArt.WATERS.has(id), "палитра воды " + id)
+		for l in OrderTexts.LANGS:
+			check(OrderTexts.new(l).data["ui"]["items"].has(id), "%s: название %s" % [l, id])
+	check(pipes >= 8 and waters >= 8, "по 8 труб и цветов воды: %d и %d" % [pipes, waters])
+	var m := _make()
+	m.menu.open("shop")
+	var back: Button = m.menu._buttons[m.menu._buttons.size() - 1]
+	var view := Rect2(Vector2.ZERO, m.menu.size)
+	var rects := []
+	for t in m.menu._tiles:
+		var r := Rect2(t.position, t.size)
+		check(view.encloses(r), "плитка на экране: %s" % r)
+		check(r.end.y < back.position.y, "плитка выше кнопки «Назад»")
+		for o in rects:
+			check(not r.intersects(o), "плитки не налезают")
+		rects.append(r)
 	m.queue_free()
 	return ok()
