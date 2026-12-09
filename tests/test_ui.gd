@@ -13,6 +13,7 @@ func _make() -> Control:
 	if scene.board == null:
 		scene._ready()
 	scene.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	load("res://game/logic/winter.gd").force = -1  # T-52: тесты не зависят от даты события
 	scene.size = Vector2(720, 1280)
 	# тесты начинают с чистого прогресса и не пишут в настоящий файл
 	scene.save_path = "user://test_progress_ui.json"
@@ -441,7 +442,7 @@ func test_workshop() -> bool:
 	m.look = {"pipe": "copper", "water": "blue"}
 	m.money = 100
 	m.menu.open("shop")
-	check_eq(m.menu._tiles.size(), 16, "16 товаров: 8 материалов и 8 цветов воды (золотая — пасхалкой)")
+	check_eq(m.menu._tiles.size(), 17, "17 товаров: 8 материалов и 9 цветов воды (золотая и морозная — не продаются)")
 	for t in m.menu._tiles:
 		check(t.size.x >= 96.0, "плитка ≥ 48 dp")
 	check_eq(m.shop_tap("chrome"), "short", "на хром (300 монет) не хватает")
@@ -642,5 +643,71 @@ func test_buttons_game_style() -> bool:
 		for b in [m.btn_menu, m.btn_undo, m.btn_reset, m.btn_next]:
 			check(_text_fits(b, UiStyle), "%s: нижняя кнопка «%s» влезает" % [lang, b.text])
 	m.set_lang("ru")
+	m.queue_free()
+	return ok()
+
+
+## T-52: лёд — первое касание скалывает (ход, без поворота); «Отменить» замораживает, «Заново» тоже.
+func _solve_by_taps(m, plan: PackedByteArray) -> void:
+	for i in m.level.w * m.level.h:
+		var g := 0
+		while m.level.is_rotatable(i) and (m.level.rots[i] != plan[i]) and g < 6:
+			m.tap_cell(i)
+			g += 1
+
+
+func test_ice_tap_undo_reset() -> bool:
+	var m := _make()
+	m.play_winter(0)
+	var ice: Array = m.level.ice().duplicate()
+	check(ice.size() >= 2, "в заказе есть лёд")
+	var i: int = ice[0]
+	var r0: int = m.level.rots[i]
+	check(m.tap_cell(i), "касание по льду засчитано")
+	check(not m.level.is_iced(i) and m.level.rots[i] == r0, "лёд сколот, труба не повернулась")
+	check_eq(m.moves, 1, "это ход")
+	m.tap_cell(i)
+	check_eq(m.level.rots[i], (r0 + 1) & 3, "теперь труба крутится")
+	m.undo()
+	m.undo()
+	check(m.level.is_iced(i) and m.level.rots[i] == r0 and m.moves == 0, "две отмены — снова лёд и ноль ходов")
+	m.tap_cell(i)
+	m.reset()
+	check_eq(m.level.ice(), ice, "«Заново» возвращает лёд")
+	m.queue_free()
+	return ok()
+
+
+## T-52: событие на главном, 7 заказов, оплата, «Дальше» и награда за все семь.
+func test_winter_event_flow() -> bool:
+	var Winter = load("res://game/logic/winter.gd")
+	var Order = load("res://game/logic/order.gd")
+	var m := _make()
+	m.popup_delay = 0.0
+	Winter.force = 1
+	m.menu.open("home")
+	check_eq(m.menu._buttons.size(), 7, "на главном +1 кнопка события")
+	check(m.menu._buttons.any(func(b): return b.text.begins_with("Новый год")), "кнопка «Новый год · 0/7»")
+	m.menu.open("winter_orders")
+	check_eq(m.menu._tiles.size(), 7, "экран события: 7 заказов")
+	for k in 7:
+		m.play_winter(k)
+		var sols: Array = Order.from_rots(m.level, Order.decode_rots(m.daily_level["winners"]))
+		var plan := PackedByteArray()
+		for s in sols:
+			if Order._hard_ok_solution(m.level.order, s):
+				plan = s["plan"]
+				break
+		var money0: int = m.money
+		_solve_by_taps(m, plan)
+		check(m.won, "заказ %d выполнен" % (k + 1))
+		check(m.money > money0, "заказ %d оплачен" % (k + 1))
+		check(m.daily.has(Winter.key(k)), "результат сохранён")
+		if k < 6:
+			check(m.popup.visible and m.popup._buttons.size() == 2, "в окне есть «Дальше»")
+	check(m.owned.has("frost") and m.look["water"] == "frost", "все 7 — «Морозная» вода")
+	m.menu.open("home")
+	check(m.menu._buttons.any(func(b): return b.text == "Новый год · 7/7"), "счётчик 7/7")
+	Winter.force = -1
 	m.queue_free()
 	return ok()

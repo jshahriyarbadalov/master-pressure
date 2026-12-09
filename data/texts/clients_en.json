@@ -369,7 +369,8 @@
    "lemon": "Lemon",
    "pink": "Pink",
    "lime": "Lime",
-   "goldwater": "Golden"
+   "goldwater": "Golden",
+   "frost": "Frosty"
   },
   "tut_tank": "This is the tank. Water comes from here.",
   "tut_tap": "This is the client's tap. Get the water here.",
@@ -430,7 +431,13 @@
   "valve_line": "The Master: «Sharp eyes. I'd take you on my crew.»",
   "valves_all": "All 6 golden valves! Golden water unlocked in the Workshop.",
   "chapter_done": "Chapter «{name}» complete! +100 {coin}",
-  "boss_stamp": "BOSS"
+  "boss_stamp": "BOSS",
+  "btn_winter": "New Year · {n}/7",
+  "winter_title": "New Year orders",
+  "winter_sub": "Finish all 7 — «Frosty» water in the Workshop",
+  "winter_done": "All New Year orders done! «Frosty» water is in the Workshop",
+  "ice_tip": "Frozen pipe!\nThe first tap breaks the ice",
+  "winter_tile": "Order {n}"
  },
  "secret": {
   "master": {
@@ -490,6 +497,64 @@
    "complaint": "The top of the tower is dry. Fix it — you're Baku's best.",
    "thanks": "You're the best plumber in Baku. Officially.",
    "theme": "marble"
+  }
+ ],
+ "winter": [
+  {
+   "id": "w1",
+   "name": "Grandfather Frost",
+   "place": "Gift workshop",
+   "complaint": "I'm wrapping presents and the workshop pipes are frozen — not a drop!",
+   "thanks": "Now that's a master! You get a present first.",
+   "theme": "garage"
+  },
+  {
+   "id": "w2",
+   "name": "Snow Maiden",
+   "place": "Yard by the tree",
+   "complaint": "The yard tree needs water, but the tap is solid ice.",
+   "thanks": "Thank you! Our tree will be the greenest in Baku.",
+   "theme": "courtyard"
+  },
+  {
+   "id": "w3",
+   "name": "Granny Gultekin",
+   "place": "Old City, 2nd floor",
+   "complaint": "Plov for twenty for New Year, and the kitchen is bone dry!",
+   "thanks": "Golden hands! Come for plov, I'll save you a seat.",
+   "theme": "kitchen"
+  },
+  {
+   "id": "w4",
+   "name": "Boulevard ice rink",
+   "place": "Seaside Boulevard",
+   "complaint": "Nothing to flood the rink with — our own pipes are iced up!",
+   "thanks": "The rink is open! Come skate for free.",
+   "theme": "garden"
+  },
+  {
+   "id": "w5",
+   "name": "School No. 6",
+   "place": "Assembly hall, party",
+   "complaint": "The party starts at ten, kids are in costumes, and the hall is freezing.",
+   "thanks": "The kids sang you a song. Thank you!",
+   "theme": "school"
+  },
+  {
+   "id": "w6",
+   "name": "Café on Torgovaya",
+   "place": "Nizami St, «Winter Evening»",
+   "complaint": "Guests at eight and the dishwasher has no water. It's New Year!",
+   "thanks": "You saved our party. Tea and pakhlava are on the house.",
+   "theme": "cafe"
+  },
+  {
+   "id": "w7",
+   "name": "Shahdag lodge",
+   "place": "Mountains, knee-deep snow",
+   "complaint": "Skiers want a shower and everything that could freeze has frozen. Help!",
+   "thanks": "Hot water in every room now. Happy New Year, master!",
+   "theme": "bathroom"
   }
  ]
 }

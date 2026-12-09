@@ -369,7 +369,8 @@
    "lemon": "Limon",
    "pink": "Çəhrayı",
    "lime": "Laym",
-   "goldwater": "Qızılı"
+   "goldwater": "Qızılı",
+   "frost": "Şaxtalı"
   },
   "tut_tank": "Bu çəndir. Su buradan gəlir.",
   "tut_tap": "Bu müştərinin kranıdır. Suyu bura çatdırmaq lazımdır.",
@@ -430,7 +431,13 @@
   "valve_line": "Usta: «Gözün itidir. Belələrini briqadaya götürürəm.»",
   "valves_all": "6 qızıl ventilin hamısı! Emalatxanada qızıl su açıldı.",
   "chapter_done": "«{name}» fəsli bitdi! +100 {coin}",
-  "boss_stamp": "BOSS"
+  "boss_stamp": "BOSS",
+  "btn_winter": "Yeni il · {n}/7",
+  "winter_title": "Yeni il sifarişləri",
+  "winter_sub": "7-sini də yerinə yetir — «Şaxtalı» su Emalatxanada",
+  "winter_done": "Bütün yeni il sifarişləri! «Şaxtalı» su — Emalatxanada",
+  "ice_tip": "Boru buz bağlayıb!\nİlk toxunuş buzu sındırır",
+  "winter_tile": "Sifariş {n}"
  },
  "secret": {
   "master": {
@@ -490,6 +497,64 @@
    "complaint": "Qüllənin zirvəsi susuzdur. Bacarsan — Bakının ən yaxşısısan.",
    "thanks": "Sən Bakının ən yaxşı ustasısan. Rəsmən.",
    "theme": "marble"
+  }
+ ],
+ "winter": [
+  {
+   "id": "w1",
+   "name": "Şaxta Baba",
+   "place": "Hədiyyə emalatxanası",
+   "complaint": "Hədiyyələri yapışdırıram, emalatxanada borular donub — bir damcı da yoxdur!",
+   "thanks": "Budur usta! Sənə növbəsiz hədiyyə.",
+   "theme": "garage"
+  },
+  {
+   "id": "w2",
+   "name": "Qar Qız",
+   "place": "Yolka olan həyət",
+   "complaint": "Həyətdəki yolkanı sulamaq lazımdır, kran isə buz bağlayıb.",
+   "thanks": "Sağ ol! Yolka Bakının ən yaşılı olacaq.",
+   "theme": "courtyard"
+  },
+  {
+   "id": "w3",
+   "name": "Gültəkin nənə",
+   "place": "İçərişəhər, 2-ci mərtəbə",
+   "complaint": "Yeni il üçün iyirmi nəfərlik plov, mətbəxdə isə su yoxdur!",
+   "thanks": "Qızıl əllər! Plova gəl, sənə yer saxlayaram.",
+   "theme": "kitchen"
+  },
+  {
+   "id": "w4",
+   "name": "Bulvarda buz meydançası",
+   "place": "Dənizkənarı bulvar",
+   "complaint": "Buzu doldurmağa su yoxdur — bizim öz borularımız buz bağlayıb!",
+   "thanks": "Meydança açıqdır! Gəl pulsuz sürüş.",
+   "theme": "garden"
+  },
+  {
+   "id": "w5",
+   "name": "6 nömrəli məktəb",
+   "place": "Akt zalı, şənlik",
+   "complaint": "Şənlik saat onda, uşaqlar kostyumda, zal isə soyuqdur.",
+   "thanks": "Uşaqlar sənə mahnı oxudular. Sağ ol!",
+   "theme": "school"
+  },
+  {
+   "id": "w6",
+   "name": "Torqovıda kafe",
+   "place": "Nizami küç., «Qış axşamı»",
+   "complaint": "Qonaqlar saat səkkizdə, qabyuyan isə susuzdur. Yeni ildir axı!",
+   "thanks": "Bayramımızı xilas etdin. Paxlavalı çay — bizdən.",
+   "theme": "cafe"
+  },
+  {
+   "id": "w7",
+   "name": "«Şahdağ» pansionatı",
+   "place": "Dağlar, dizə qədər qar",
+   "complaint": "Xizəkçilər duşa girmək istəyir, bizdə isə donmalı nə varsa donub. Kömək et!",
+   "thanks": "İndi bütün otaqlarda isti su var. Yeni iliniz mübarək, usta!",
+   "theme": "bathroom"
   }
  ]
 }
