@@ -264,7 +264,7 @@ var _shop_ids := []
 func _build_shop() -> void:
 	_shop_ids = []
 	var gap := 12.0
-	var cols := 4  # 1.0.8: по 8 труб и 8 цветов воды — два ряда на раздел, без прокрутки
+	var cols := 4  # 1.0.7: по 8 труб и 8 цветов воды — два ряда на раздел, без прокрутки
 	var tile := minf(150.0, (size.x - gap * (cols + 1)) / cols)
 	var left := (size.x - (cols * tile + (cols - 1) * gap)) / 2.0
 	var y := size.y * 0.2

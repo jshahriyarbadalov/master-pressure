@@ -580,7 +580,7 @@ func test_gold_coins_in_ui() -> bool:
 	return ok()
 
 
-## 1.0.8: шире ассортимент Мастерской — у каждого товара есть название на 3 языках
+## 1.0.7: шире ассортимент Мастерской — у каждого товара есть название на 3 языках
 ## и палитра, а все плитки влезают на экран над кнопкой «Назад» и не налезают друг на друга.
 func test_workshop_assortment() -> bool:
 	var Shop = load("res://game/logic/shop.gd")
@@ -615,7 +615,7 @@ func test_workshop_assortment() -> bool:
 	return ok()
 
 
-## T-51 (1.0.9): кнопки в цветах игры, текст не доходит до краёв, «Продолжить» без номера.
+## T-51 (1.0.8): кнопки в цветах игры, текст не доходит до краёв, «Продолжить» без номера.
 func _text_fits(b: Button, UiStyle) -> bool:
 	var fs := b.get_theme_font_size("font_size")
 	var w := b.get_theme_font("font").get_multiline_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
