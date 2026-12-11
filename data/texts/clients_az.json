@@ -362,7 +362,8 @@
    "blue": "Mavi",
    "mint": "Nanə",
    "hot": "İsti",
-   "violet": "Bənövşəyi"
+   "violet": "Bənövşəyi",
+   "goldwater": "Qızılı"
   },
   "tut_tank": "Bu çəndir. Su buradan gəlir.",
   "tut_tap": "Bu müştərinin kranıdır. Suyu bura çatdırmaq lazımdır.",
@@ -405,7 +406,25 @@
   "row_repeat": "Təkrar — ödənişsiz",
   "btn_again": "Yenə",
   "btn_to_menu": "Menyu",
-  "btn_fix": "Düzəldərəm"
+  "btn_fix": "Düzəldərəm",
+  "chapters": [
+   "Yasamal",
+   "İçərişəhər",
+   "Bulvar",
+   "Nizami",
+   "Xəzər",
+   "Alov Qüllələri"
+  ],
+  "chapter_title": "Fəsil {n} · {name}",
+  "chapter_sub": "10-dan {d} hazırdır",
+  "boss_title": "BOSS SİFARİŞİ",
+  "boss_pay": "Ödəniş ×2",
+  "btn_accept": "Qəbul et",
+  "valve_found": "Qızıl ventil {k}/6! +50 ₼",
+  "valve_line": "Usta: «Gözün itidir. Belələrini briqadaya götürürəm.»",
+  "valves_all": "6 qızıl ventilin hamısı! Emalatxanada qızıl su açıldı.",
+  "chapter_done": "«{name}» fəsli bitdi! +100 ₼",
+  "boss_stamp": "BOSS"
  },
  "secret": {
   "master": {
@@ -422,5 +441,49 @@
    "thanks": "Əla! Əsl çağırışlara hazırsan.",
    "theme": "garage"
   }
- }
+ },
+ "bosses": [
+  {
+   "name": "«Caspian Plaza» direktoru",
+   "place": "Yasamal, biznes mərkəzi",
+   "complaint": "Bütün mərkəz susuzdur, bir saata nümayəndə heyəti gəlir.",
+   "thanks": "Qonaqlar razıdır. Nüfuzumu xilas etdin!",
+   "theme": "marble"
+  },
+  {
+   "name": "Karvansaray sahibi",
+   "place": "İçərişəhər, qədim karvansaray",
+   "complaint": "Boruların iki yüz yaşı var. Divarlara toxunmadan düzəlt.",
+   "thanks": "Köhnə zamanlardakı kimi — amma daha yaxşı.",
+   "theme": "courtyard"
+  },
+  {
+   "name": "Yaxt klubunun kapitanı",
+   "place": "Bulvar, yaxt klubu",
+   "complaint": "Regatdan əvvəl fəvvarələr vurmur. Bütün bulvar baxır.",
+   "thanks": "Fəvvarələr vurur — regat başlayır!",
+   "theme": "cafe"
+  },
+  {
+   "name": "Rayon icra başçısı",
+   "place": "Nizami, icra hakimiyyəti",
+   "complaint": "Sabah komissiya gəlir, binada su yoxdur. Təcili.",
+   "thanks": "Komissiya «əla» verdi. Sənə də.",
+   "theme": "school"
+  },
+  {
+   "name": "Bağların gözətçisi",
+   "place": "Xəzər, Mərdəkan dendrarisi",
+   "complaint": "Nadir bitkilər quruyur, nasos uzaq ləklərə çatmır.",
+   "thanks": "Bağ çiçək açıb. Yazda gəl, gör.",
+   "theme": "garden"
+  },
+  {
+   "name": "Alov Qüllələrinin müdiri",
+   "place": "Alov Qüllələri, 30-cu mərtəbə",
+   "complaint": "Qüllənin zirvəsi susuzdur. Bacarsan — Bakının ən yaxşısısan.",
+   "thanks": "Sən Bakının ən yaxşı ustasısan. Rəsmən.",
+   "theme": "marble"
+  }
+ ]
 }

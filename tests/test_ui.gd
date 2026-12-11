@@ -109,13 +109,18 @@ func test_undo_and_reset() -> bool:
 func test_pack_and_progress() -> bool:
 	var m := _make()
 	m.save_path = "user://test_progress.json"
-	check_eq(m.levels.size(), 30, "загружен пак прототипа")
-	var sizes := []
-	for d in m.levels:
-		sizes.append(int(d["w"]) * int(d["h"]))
-	var sorted_sizes := sizes.duplicate()
-	sorted_sizes.sort()
-	check_eq(sizes, sorted_sizes, "размеры не убывают (5×5 → 7×9)")
+	check_eq(m.levels.size(), 60, "загружен пак: 6 глав по 10 заказов")
+	# размеры не убывают; босс (каждый 10-й) может быть больше следующих заказов
+	var last := 0
+	for i in m.levels.size():
+		var d: Dictionary = m.levels[i]
+		var a := int(d["w"]) * int(d["h"])
+		if d["order"].has("boss"):
+			check(a >= last, "заказ %d (босс): поле не меньше предыдущего" % (i + 1))
+			continue
+		# новая глава может начаться с поля чуть меньше — передышка после босса
+		check(a >= last or i % 10 == 0, "заказ %d: поле не меньше предыдущего (%d < %d)" % [i + 1, a, last])
+		last = a
 	m.load_pack(m.levels, 0)
 	var lv = m.level
 	# решаем решением, которое выполняет заказ (задуманное генератором может нарушать условие клиента)
@@ -224,7 +229,8 @@ func test_rooms_change_every_level() -> bool:
 	var clients := {}
 	for k in m.levels.size():
 		m.load_pack(m.levels, k)
-		check(m.board.room != prev, "уровень %d: помещение сменилось (%s)" % [k + 1, m.board.room])
+		var near_boss: bool = m.level.order.has("boss") or (k > 0 and m.levels[k - 1]["order"].has("boss"))
+		check(near_boss or m.board.room != prev, "уровень %d: помещение сменилось (%s)" % [k + 1, m.board.room])
 		prev = m.board.room
 		clients[int(m.level.order["client_id"]) % 30] = true
 	check_eq(clients.size(), 30, "все 30 клиентов разные")
@@ -278,8 +284,10 @@ func test_menu_flow() -> bool:
 	check(texts.any(func(t): return t.contains("заказ 1")), "продолжить с первого заказа")
 	# открыт только первый заказ
 	menu.open("orders")
-	check_eq(menu._tiles.size(), m.levels.size(), "плитки на все заказы")
-	check(not menu._tiles[0].disabled and menu._tiles[1].disabled, "открыт только первый")
+	check_eq(menu._tiles.size(), 11, "первая глава — «0 · Обучение» и 10 заказов")
+	check_eq(menu._tile_idx[0], -1, "плитка 0 — обучение")
+	check_eq(menu.chapter, 0, "открыта глава с текущим заказом")
+	check(not menu._tiles[1].disabled and menu._tiles[2].disabled, "открыт только первый")
 	for t in menu._tiles:
 		check(t.size.x >= 96.0, "плитка ≥ 48 dp")
 	# сыграть первый: после победы открывается второй, прогресс сохраняется
@@ -433,7 +441,7 @@ func test_workshop() -> bool:
 	m.look = {"pipe": "copper", "water": "blue"}
 	m.money = 100
 	m.menu.open("shop")
-	check_eq(m.menu._tiles.size(), 9, "9 товаров: 5 материалов и 4 цвета воды")
+	check_eq(m.menu._tiles.size(), 10, "10 товаров: 5 материалов и 5 цветов воды (золотая — пасхалкой)")
 	for t in m.menu._tiles:
 		check(t.size.x >= 96.0, "плитка ≥ 48 dp")
 	check_eq(m.shop_tap("chrome"), "short", "на хром (300 ₼) не хватает")

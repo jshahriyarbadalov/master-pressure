@@ -56,8 +56,15 @@ func test_difficulty_ramps() -> bool:
 	var sc := []
 	for d in levels:
 		sc.append(float(d["meta"]["difficulty"]["score"]))
+	# босс (каждый 10-й) сложнее соседей; после него сравниваем с заказом до босса
 	for i in range(5, sc.size()):
-		check(sc[i] >= sc[i - 1] * 0.88, "заказ %d: оценка %.2f после %.2f" % [i + 1, sc[i], sc[i - 1]])
+		var prev := i - 1
+		if levels[prev]["order"].has("boss"):
+			prev -= 1
+		if levels[i]["order"].has("boss"):
+			check(sc[i] >= sc[i - 1], "заказ %d (босс): оценка %.2f не ниже %.2f" % [i + 1, sc[i], sc[i - 1]])
+			continue
+		check(sc[i] >= sc[prev] * 0.88, "заказ %d: оценка %.2f после %.2f" % [i + 1, sc[i], sc[prev]])
 	var head := 0.0
 	var tail := 0.0
 	for i in 10:
@@ -81,4 +88,23 @@ func test_pack_stores_winners() -> bool:
 		for s in sols:
 			check(PressureEval.evaluate(lv, s["mask"])["win"], "заказ %d: сохранённое решение выигрывает" % (i + 1))
 		check(not Order.hint(lv, lv.order, sols).is_empty(), "заказ %d: со старта есть подсказка" % (i + 1))
+	return ok()
+
+
+
+## Главы и боссы (T-46): 60 заказов, каждый 10-й — босс с двойной оплатой и вентилем на пустой клетке.
+func test_bosses() -> bool:
+	var levels := _levels()
+	check_eq(levels.size(), 60, "60 заказов — 6 глав")
+	for i in levels.size():
+		var o: Dictionary = levels[i]["order"]
+		var is_boss := (i + 1) % 10 == 0
+		check_eq(o.has("boss"), is_boss, "заказ %d: босс только каждый 10-й" % (i + 1))
+		if is_boss:
+			check_eq(int(o["boss"]), (i + 1) / 10 - 1, "номер босса")
+			var lv = PressureLevel.from_dict(levels[i])
+			var v := int(o.get("valve", -1))
+			check(v >= 0 and lv.kinds[v] == 0, "заказ %d: вентиль на пустой клетке" % (i + 1))
+			var prev: Dictionary = levels[i - 1]["order"]
+			check(int(o["pay"]) >= int(prev["pay"]) * 2 - 1, "заказ %d: оплата босса двойная" % (i + 1))
 	return ok()

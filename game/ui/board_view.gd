@@ -38,6 +38,7 @@ var _rot_start := {}        ## клетка -> время начала пово�
 var _win_start := -100.0
 const HINT_TIME := 1.6      ## золотая рамка вокруг клетки из подсказки
 var _hint_cell := -1
+var valve := -1  ## пасхалка босса: клетка «золотого вентиля» (-1 — нет или найден)
 
 var _hint_start := -100.0
 
@@ -137,6 +138,21 @@ func _draw() -> void:
 	_draw_leaks()
 	_draw_win_rings()
 	_draw_hint()
+	_draw_valve()
+
+
+## Маленький золотой вентиль — заметен, только если присмотреться.
+func _draw_valve() -> void:
+	if valve < 0 or level == null:
+		return
+	var r := cell_rect(valve)
+	var c := r.get_center()
+	var rad := cell * 0.16
+	var col := Color(1.0, 0.82, 0.3, 0.55)
+	draw_arc(c, rad, 0, TAU, 16, col, maxf(2.0, cell * 0.04))
+	draw_line(c - Vector2(rad, 0), c + Vector2(rad, 0), col, maxf(2.0, cell * 0.035))
+	draw_line(c - Vector2(0, rad), c + Vector2(0, rad), col, maxf(2.0, cell * 0.035))
+	draw_circle(c, rad * 0.3, col)
 
 
 ## Подсказка: мигающая золотая рамка вокруг клетки, гаснет за HINT_TIME.

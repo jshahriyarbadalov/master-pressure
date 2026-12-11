@@ -25,6 +25,8 @@ func _init() -> void:
 			lv.order = Order.make(lv, SeededRng.new(int(lv.meta.get("seed", 1)) ^ 0x4F52))
 		else:
 			lv.order["pay"] = Order.pay_for(lv)  # заказ из генератора; оплата — по сложности
+			if lv.order.has("boss"):
+				lv.order["pay"] = int(lv.order["pay"]) * 2  # босс главы (T-46): двойная оплата
 		# клиент: каждый по разу, соседние уровни — в разных помещениях
 		var cid: int = int(lv.order["client_id"])
 		lv.order["client_id"] = cid - cid % clients.size() + int(order_of[k % order_of.size()])

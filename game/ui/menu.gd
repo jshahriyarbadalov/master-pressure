@@ -134,30 +134,60 @@ func _daily_button() -> Button:
 	return _button(_t("btn_daily", {"n": n}), func(): game.play_daily(key))
 
 
+## Заказы по главам (T-46): 10 заказов главы — 5×2 плиток, листаются стрелками.
+## Каждый 10-й — босс (золотая плитка с короной).
+var chapter := -1
+var _tile_idx: Array[int] = []
+
+
+func chapters_count() -> int:
+	return ceili(float(game.levels.size()) / 10.0)
+
+
 func _build_orders() -> void:
 	var n: int = game.levels.size()
 	var unlocked: int = game.unlocked_count()
-	var gap := 10.0
-	var tile := minf(TILE, (size.x - gap * (COLS + 1)) / COLS)
-	var rows := ceili(float(n) / COLS)
-	var grid_w := COLS * tile + (COLS - 1) * gap
-	var left := (size.x - grid_w) / 2.0
-	var top := size.y / 3.0  # сетка — в нижних двух третях, над кнопкой «Назад»
-	for i in n:
+	if chapter < 0 or chapter >= chapters_count():
+		chapter = clampi(mini(game.next_unsolved(), n - 1) / 10, 0, chapters_count() - 1)
+	_tile_idx.clear()
+	var gap := 12.0
+	var cols := 5
+	var tile := (size.x - gap * (cols + 1)) / cols
+	var top := size.y * 0.30
+	# в первой главе перед заказом 1 — «0 · Обучение» (повторить уроки)
+	var first := -1 if chapter == 0 else 0
+	if chapter == 0:
+		top -= (tile + gap + 8) * 0.5
+	for k in range(first, 10):
+		var i := chapter * 10 + k
+		var slot := k - first
+		if i >= n:
+			break
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
-		b.position = Vector2(left + (i % COLS) * (tile + gap), top + (i / COLS) * (tile + gap))
+		b.position = Vector2(gap + (slot % cols) * (tile + gap), top + (slot / cols) * (tile + gap + 8))
 		b.size = Vector2(tile, tile)
 		# кнопка только ловит касание; плитку рисует _draw_tiles
-		for k in ["normal", "hover", "pressed", "disabled", "focus"]:
-			b.add_theme_stylebox_override(k, StyleBoxEmpty.new())
+		for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+			b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
 		b.disabled = i >= unlocked
-		var idx := i
-		b.pressed.connect(func(): play_requested.emit(idx))
+		if i < 0:
+			b.pressed.connect(func(): game.start_tutorial())
+		else:
+			b.pressed.connect(func(): play_requested.emit(i))
 		add_child(b)
 		_tiles.append(b)
+		_tile_idx.append(i)
+	var prev := _button("◀", func():
+		chapter = maxi(0, chapter - 1)
+		_rebuild())
 	var back := _button(_t("btn_back"), func(): open("home"))
-	_stack([back])
+	var nxt := _button("▶", func():
+		chapter = mini(chapters_count() - 1, chapter + 1)
+		_rebuild())
+	prev.disabled = chapter == 0
+	nxt.disabled = chapter >= chapters_count() - 1
+	_stack([[prev, back, nxt]])
 
 
 ## Мастерская (T-32): плитки товаров — трубы (ряд материалов) и вода (ряд цветов).
@@ -217,7 +247,7 @@ func _draw_shop(font: Font) -> void:
 		draw_texture_rect(PixelArt.channel(0b0110), pr, false, PixelArt.water_color(0.7, wat))
 		var name: String = names[id]
 		draw_string(font, r.position + Vector2(8, r.size.y - 36), name, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16, 22, PixelArt.C["text"])
-		var label := _t("shop_selected") if sel else (_t("shop_owned") if have else "%d ₼" % Shop.price(id))
+		var label := _t("shop_selected") if sel else (_t("shop_owned") if have else (_t("shop_egg") if Shop.secret(id) else "%d ₼" % Shop.price(id)))
 		var col := Color("f2c14e") if sel else (Color("57c785") if have else (PixelArt.C["text"] if game.money >= Shop.price(id) else Color("e4573d")))
 		draw_string(font, r.position + Vector2(8, r.size.y - 10), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16, 22, col)
 
@@ -322,7 +352,12 @@ func _draw() -> void:
 		"home":
 			_draw_title(font)
 		"orders":
-			_draw_header(font, _t("btn_orders"), _t("orders_sub", {"d": game.solved_count(), "n": game.levels.size()}))
+			var names: Array = game.texts.ui_list("chapters")
+			var cd := 0
+			for i in _tile_idx:
+				if game.done.has(i):
+					cd += 1
+			_draw_header(font, _t("chapter_title", {"n": chapter + 1, "name": names[chapter] if chapter < names.size() else ""}), _t("chapter_sub", {"d": cd}))
 			_draw_tiles(font)
 		"settings":
 			_draw_header(font, _t("btn_settings"), "")
@@ -432,19 +467,32 @@ func _round(r: Rect2, c: Color, radius: int) -> void:
 
 ## Плитки заказов: номер, иконка помещения, отметка ✓ / ★ / замок.
 func _draw_tiles(font: Font) -> void:
-	for i in _tiles.size():
-		var b := _tiles[i]
+	for ti in _tiles.size():
+		var b := _tiles[ti]
+		var i: int = _tile_idx[ti] if ti < _tile_idx.size() else ti
 		var r := Rect2(b.position, b.size)
+		if i < 0:  # «0 · Обучение»
+			_round(r, Color("57c785") if game.settings.get("seen_howto", false) else Color("f2c14e"), 18)
+			_round(r.grow(-4), Color("2f6b45"), 15)
+			draw_string(font, r.position + Vector2(10, r.size.y - 12), "0", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color.WHITE)
+			var cap := r.get_center() + Vector2(0, -10)  # шапочка выпускника
+			draw_colored_polygon(PackedVector2Array([cap + Vector2(-26, 0), cap + Vector2(0, -12), cap + Vector2(26, 0), cap + Vector2(0, 12)]), Color.WHITE)
+			draw_rect(Rect2(cap + Vector2(-14, 4), Vector2(28, 14)), Color.WHITE)
+			continue
+		var boss: bool = game.levels[i].get("order", {}).has("boss")
 		var room: String = game.room_of(i)
 		var locked := b.disabled
 		var status0: int = game.level_status(i)
-		var border := Color("f2c14e") if status0 == 2 else (Color("57c785") if status0 == 1 else Color("3a4256"))
+		var border := Color("f2b12e") if boss else (Color("57c785") if status0 >= 1 else Color("3a4256"))
 		# скруглённая плитка: цветная рамка, внутри — цвет помещения (в мультяшном стиле)
 		_round(r, border, 18)
 		var UiStyle = load("res://game/ui/ui_style.gd")
 		_round(r.grow(-4), Color(UiStyle.room(room), 0.35 if locked else 0.9), 15)
 		var icon_col := Color(1, 1, 1, 0.35) if locked else Color.WHITE
 		draw_texture_rect(Themes.icon(room), Rect2(r.position + Vector2(r.size.x * 0.25, r.size.y * 0.12), r.size * 0.5), false, icon_col)
+		if boss:  # корона босса
+			var cx := r.position + Vector2(r.size.x / 2, -2)
+			draw_colored_polygon(PackedVector2Array([cx + Vector2(-18, 8), cx + Vector2(-18, -6), cx + Vector2(-9, 2), cx + Vector2(0, -10), cx + Vector2(9, 2), cx + Vector2(18, -6), cx + Vector2(18, 8)]), Color("f2b12e"))
 		var num := str(i + 1)
 		draw_string(font, r.position + Vector2(10, r.size.y - 12), num, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, PixelArt.C["text"] if not locked else PixelArt.C["text_dim"])
 		var status: int = game.level_status(i)
