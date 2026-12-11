@@ -50,6 +50,29 @@ func rotate_cell(i: int) -> void:
 	rots[i] = (rots[i] + 1) & 3
 
 
+## Лёд (T-52): замёрзшие трубы — индексы клеток в meta["ice"].
+## Первое касание скалывает лёд (это ход), потом труба крутится как обычно.
+## Вода через лёд течёт: лёд мешает только повороту.
+func is_iced(i: int) -> bool:
+	return meta.has("ice") and (meta["ice"] as Array).has(i)
+
+
+func ice() -> Array:
+	return meta.get("ice", [])
+
+
+func set_ice(cells: Array) -> void:
+	if cells.is_empty():
+		meta.erase("ice")
+	else:
+		meta["ice"] = cells.duplicate()
+
+
+func thaw(i: int) -> void:
+	if is_iced(i):
+		(meta["ice"] as Array).erase(i)
+
+
 func clone():
 	var c = get_script().new()
 	c.w = w

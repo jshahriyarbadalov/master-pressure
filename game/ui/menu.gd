@@ -40,8 +40,8 @@ func close() -> void:
 
 
 func _process(_d: float) -> void:
-	if visible and screen == "home":
-		queue_redraw()  # вода в трубе заголовка течёт
+	if visible and (screen == "home" or (screen == "winter_orders" and _winter_on())):
+		queue_redraw()  # вода в трубе заголовка течёт, идёт снег
 
 
 func _notification(what: int) -> void:
@@ -61,18 +61,12 @@ func _clear() -> void:
 	_tiles.clear()
 
 
-func _button(text: String, cb: Callable, primary := false) -> Button:
+## kind — вид кнопки из UiStyle (primary / water / hint…); по умолчанию normal или primary.
+func _button(text: String, cb: Callable, primary := false, kind := "") -> Button:
 	var b := Button.new()
 	b.text = text
-	b.add_theme_font_size_override("font_size", 28)
 	var UiStyle = load("res://game/ui/ui_style.gd")
-	var st: Dictionary = UiStyle.button("primary" if primary else "normal")
-	for k in st:
-		b.add_theme_stylebox_override(k, st[k])
-	b.add_theme_color_override("font_color", UiStyle.text_color())
-	b.add_theme_color_override("font_hover_color", UiStyle.text_color())
-	b.add_theme_color_override("font_pressed_color", UiStyle.text_color())
-	b.add_theme_color_override("font_disabled_color", Color(UiStyle.text_color(), 0.45))
+	UiStyle.apply(b, kind if kind != "" else ("primary" if primary else "normal"), "", 28)
 	load("res://game/ui/main.gd").press_anim(b)
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(cb)
@@ -108,21 +102,92 @@ func _rebuild() -> void:
 		"howto": _build_howto()
 		"shop": _build_shop()
 		"challenge": _build_challenge()
+		"winter_orders": _build_winter()
 	queue_redraw()
 
 
 func _build_home() -> void:
 	var next: int = game.next_unsolved()
-	var cont := _button(_t("btn_continue", {"n": next + 1}), func(): play_requested.emit(next), true)
+	var cont := _button(_t("btn_continue"), func(): play_requested.emit(next), true)  # T-51: без номера заказа
 	var chal := _button(_t("btn_challenge"), func(): open("challenge"))
-	cont.add_theme_font_size_override("font_size", 24)
 	chal.add_theme_font_size_override("font_size", 24)
 	var orders := _button(_t("btn_orders"), func(): open("orders"))
 	var sett := _button(_t("btn_settings"), func(): open("settings"))
 	var shop := _button(_t("btn_shop"), func(): open("shop"))
 	for b in [orders, shop, sett]:
 		b.add_theme_font_size_override("font_size", 22)
-	_stack([_daily_button(), [cont, chal], [orders, shop, sett]])
+	if _winter_on():  # T-52: новогоднее событие — своя кнопка над заказом дня
+		var Winter = load("res://game/logic/winter.gd")
+		var win := _button(_t("btn_winter", {"n": Winter.done_count(game.daily)}), func(): open("winter_orders"), false, "festive")
+		_stack([win, _daily_button(), [cont, chal], [orders, shop, sett]])
+	else:
+		_stack([_daily_button(), [cont, chal], [orders, shop, sett]])
+
+
+## ---------- Новогоднее событие (T-52) ----------
+
+func _winter_on() -> bool:
+	var Winter = load("res://game/logic/winter.gd")
+	var Daily = load("res://game/logic/daily.gd")
+	return Winter.active(Daily.today_key())
+
+
+## 7 заказов: 4 + 3 плитки, выполненные — с зелёной рамкой и звёздами.
+func _build_winter() -> void:
+	var Winter = load("res://game/logic/winter.gd")
+	var gap := 14.0
+	var cols := 4
+	var tile := minf(160.0, (size.x - gap * (cols + 1)) / cols)
+	var top := size.y * 0.30
+	for k in Winter.COUNT:
+		var row: int = k / cols
+		var in_row: int = cols if row == 0 else int(Winter.COUNT) - cols
+		var left: float = (size.x - (in_row * tile + (in_row - 1) * gap)) / 2.0
+		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.position = Vector2(left + (k % cols) * (tile + gap), top + row * (tile + gap + 8))
+		b.size = Vector2(tile, tile)
+		for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+			b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+		b.pressed.connect(func(): game.play_winter(k))
+		add_child(b)
+		_tiles.append(b)
+	_stack([_button(_t("btn_back"), func(): open("home"))])
+
+
+func _draw_winter(font: Font) -> void:
+	var Winter = load("res://game/logic/winter.gd")
+	_draw_header(font, _t("winter_title"), "")
+	draw_multiline_string(font, Vector2(32, 150), _t("winter_sub"), HORIZONTAL_ALIGNMENT_LEFT, size.x - 64, 28, 2, PixelArt.C["text_dim"])
+	var names: Array = game.texts.data["winter"]
+	for k in _tiles.size():
+		var r := Rect2(_tiles[k].position, _tiles[k].size)
+		var rec: Dictionary = game.daily.get(Winter.key(k), {})
+		var done := not rec.is_empty()
+		_round(r, Color("57c785") if done else Color("8cc2ff"), 18)
+		_round(r.grow(-4), Color("1f3b66"), 15)
+		draw_texture_rect(PixelArt.pipe(0b0110), Rect2(r.position + Vector2(r.size.x * 0.27, 10), r.size * 0.46), false)
+		if not done:
+			draw_texture_rect(PixelArt.ice(), Rect2(r.position + Vector2(r.size.x * 0.27, 10), r.size * 0.46), false)
+		var nm := String(names[k]["name"])
+		var fs := 18
+		while fs > 12 and font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x - 12:
+			fs -= 1
+		draw_string(font, r.position + Vector2(6, r.size.y - 36), nm, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 12, fs, PixelArt.C["text"])
+		draw_string(font, r.position + Vector2(8, r.size.y - 12), _t("winter_tile", {"n": k + 1}), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16, 20, Color("57c785") if done else PixelArt.C["text_dim"])
+	_draw_snow()
+
+
+## Снег: 40 пиксельных снежинок; положение — функция времени, без состояния.
+func _draw_snow() -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	for k in 40:
+		var speed := 30.0 + float((k * 37) % 50)
+		var x0 := float((k * 173) % 1000) / 1000.0 * size.x
+		var y := fmod(float((k * 311) % 1000) / 1000.0 * size.y + t * speed, size.y)
+		var x := fposmod(x0 + sin(t * 0.7 + k) * 18.0, size.x)
+		var s := 4.0 if k % 3 else 6.0
+		draw_rect(Rect2(x, y, s, s), Color(1, 1, 1, 0.55))
 
 
 ## Заказ дня: не сыгран — играть; сыгран — «готово · серия N», касание = поделиться.
@@ -131,8 +196,8 @@ func _daily_button() -> Button:
 	var key: String = Daily.today_key()
 	var n: int = Daily.number(key)
 	if game.daily.has(key):
-		return _button(_t("btn_daily_done", {"n": n, "s": game.daily_streak()}), func(): game.share_daily(key))
-	return _button(_t("btn_daily", {"n": n}), func(): game.play_daily(key))
+		return _button(_t("btn_daily_done", {"n": n, "s": game.daily_streak()}), func(): game.share_daily(key), false, "water")
+	return _button(_t("btn_daily", {"n": n}), func(): game.play_daily(key), false, "water")
 
 
 ## Заказы по главам (T-46): 10 заказов главы — 5×2 плиток, листаются стрелками.
@@ -199,7 +264,7 @@ var _shop_ids := []
 func _build_shop() -> void:
 	_shop_ids = []
 	var gap := 12.0
-	var cols := 4  # 1.0.8: по 8 труб и 8 цветов воды — два ряда на раздел, без прокрутки
+	var cols := 4  # 1.0.7: по 8 труб и 8 цветов воды — два ряда на раздел, без прокрутки
 	var tile := minf(150.0, (size.x - gap * (cols + 1)) / cols)
 	var left := (size.x - (cols * tile + (cols - 1) * gap)) / 2.0
 	var y := size.y * 0.2
@@ -352,6 +417,10 @@ func _draw() -> void:
 	match screen:
 		"home":
 			_draw_title(font)
+			if _winter_on():
+				_draw_snow()
+		"winter_orders":
+			_draw_winter(font)
 		"orders":
 			var names: Array = game.texts.ui_list("chapters")
 			var cd := 0
