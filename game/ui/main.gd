@@ -182,9 +182,7 @@ func _set_icon(b: Button, icon_name: String) -> void:
 
 
 func _style(b: Button, kind: String) -> void:
-	var st := UiStyle.button(kind, String(b.get_meta("icon_name", "")))
-	for k in st:
-		b.add_theme_stylebox_override(k, st[k])
+	UiStyle.apply(b, kind, String(b.get_meta("icon_name", "")))
 
 
 func _button(text: String, cb: Callable) -> Button:

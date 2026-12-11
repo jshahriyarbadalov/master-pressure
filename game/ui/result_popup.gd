@@ -57,10 +57,7 @@ func open(k: String, data: Dictionary, buttons: Array) -> void:
 		var spec: Array = buttons[i]
 		var b: Button = _main._button(String(spec[0]), func(): action.emit(String(spec[1])))
 		b.reparent(self)
-		b.add_theme_font_size_override("font_size", 26 if n < 3 else 21)
-		var st := UiStyle.button(String(spec[2]), String(spec[3]) if spec.size() > 3 else "")
-		for key in st:
-			b.add_theme_stylebox_override(key, st[key])
+		UiStyle.apply(b, String(spec[2]), String(spec[3]) if spec.size() > 3 else "", 26 if n < 3 else 21)
 		b.position = Vector2(pr.position.x + 20 + i * (bw + gap), pr.end.y - 20 - 84)
 		b.size = Vector2(bw, 84)
 		_buttons.append(b)
@@ -98,7 +95,8 @@ func _draw() -> void:
 	panel.draw(get_canvas_item(), pr)
 	var font := get_theme_default_font()
 	var ink := UiStyle.col("ink")
-	var head := Color("4cb050") if kind == "win" else (Color("d9890f") if kind == "boss" else Color("f2b12e"))
+	# T-51: шапка окна в цветах кнопок игры — медь (выполнен), кирпич (босс), латунь (почти)
+	var head := Color(UiStyle.KIT["primary"][0]) if kind == "win" else (Color(UiStyle.KIT["restart"][0]) if kind == "boss" else Color(UiStyle.KIT["hint"][0]))
 	var band := UiStyle.panel("card")
 	band.bg_color = head
 	band.corner_radius_bottom_left = 0

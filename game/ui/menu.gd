@@ -61,18 +61,12 @@ func _clear() -> void:
 	_tiles.clear()
 
 
-func _button(text: String, cb: Callable, primary := false) -> Button:
+## kind — вид кнопки из UiStyle (primary / water / hint…); по умолчанию normal или primary.
+func _button(text: String, cb: Callable, primary := false, kind := "") -> Button:
 	var b := Button.new()
 	b.text = text
-	b.add_theme_font_size_override("font_size", 28)
 	var UiStyle = load("res://game/ui/ui_style.gd")
-	var st: Dictionary = UiStyle.button("primary" if primary else "normal")
-	for k in st:
-		b.add_theme_stylebox_override(k, st[k])
-	b.add_theme_color_override("font_color", UiStyle.text_color())
-	b.add_theme_color_override("font_hover_color", UiStyle.text_color())
-	b.add_theme_color_override("font_pressed_color", UiStyle.text_color())
-	b.add_theme_color_override("font_disabled_color", Color(UiStyle.text_color(), 0.45))
+	UiStyle.apply(b, kind if kind != "" else ("primary" if primary else "normal"), "", 28)
 	load("res://game/ui/main.gd").press_anim(b)
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(cb)
@@ -113,9 +107,8 @@ func _rebuild() -> void:
 
 func _build_home() -> void:
 	var next: int = game.next_unsolved()
-	var cont := _button(_t("btn_continue", {"n": next + 1}), func(): play_requested.emit(next), true)
+	var cont := _button(_t("btn_continue"), func(): play_requested.emit(next), true)  # T-51: без номера заказа
 	var chal := _button(_t("btn_challenge"), func(): open("challenge"))
-	cont.add_theme_font_size_override("font_size", 24)
 	chal.add_theme_font_size_override("font_size", 24)
 	var orders := _button(_t("btn_orders"), func(): open("orders"))
 	var sett := _button(_t("btn_settings"), func(): open("settings"))
@@ -131,8 +124,8 @@ func _daily_button() -> Button:
 	var key: String = Daily.today_key()
 	var n: int = Daily.number(key)
 	if game.daily.has(key):
-		return _button(_t("btn_daily_done", {"n": n, "s": game.daily_streak()}), func(): game.share_daily(key))
-	return _button(_t("btn_daily", {"n": n}), func(): game.play_daily(key))
+		return _button(_t("btn_daily_done", {"n": n, "s": game.daily_streak()}), func(): game.share_daily(key), false, "water")
+	return _button(_t("btn_daily", {"n": n}), func(): game.play_daily(key), false, "water")
 
 
 ## Заказы по главам (T-46): 10 заказов главы — 5×2 плиток, листаются стрелками.
