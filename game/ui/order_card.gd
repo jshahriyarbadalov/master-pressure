@@ -197,8 +197,8 @@ func _layout() -> void:
 		return
 	_place(name_l, Vector2(96, 18), w - 96 - 200, 36)
 	_place(place_l, Vector2(96, 54), w - 96 - 200, 24)
-	_place(pay_l, Vector2(w - 220, 16), 172, 36)
-	_place(wallet_l, Vector2(w - 260, 56), 212, 22)
+	_place(pay_l, Vector2(w - 220, 16), 196, 36)  # «50 🪙»: монета — знак шрифта
+	_place(wallet_l, Vector2(w - 260, 56), 236, 22)
 	_place(said_l, Vector2(44, HEAD_H + 22), w - 88)
 	var y := _rows_top()
 	for r in _rows:
@@ -251,7 +251,6 @@ func _draw() -> void:
 	draw_circle(ac, 30 * breathe, Color.WHITE if cartoon else UiStyle.col("bubble"))
 	draw_arc(ac, 30 * breathe, 0, TAU, 32, UiStyle.col("card_border") if not cartoon else Color(0, 0, 0, 0.35), 3.0, true)
 	draw_texture_rect(Themes.icon(data.get("theme", "")), Rect2(ac - Vector2(20, 20), Vector2(40, 40)), false)
-	draw_texture_rect(Themes.small("coin"), Rect2(w - 46, 24, 24, 24), false)
 	if data.get("night", false):
 		_stamp(Vector2(w * 0.55, 66), texts.ui("night_stamp"), Color("3b5bdb"), 15, -0.06)
 	elif data.get("boss", false):

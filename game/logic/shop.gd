@@ -2,11 +2,13 @@
 ## на сложность и решения не влияет.
 extends RefCounted
 
-## id, вид ("pipe" — материал труб, "water" — цвет воды), цена в ₼ (0 — сразу есть).
+## id, вид ("pipe" — материал труб, "water" — цвет воды), цена в монетах (0 — сразу есть).
 ## Золото можно купить, а можно получить пасхалкой «золотые трубы».
 const ITEMS := [
-	["copper", "pipe", 0], ["pvc", "pipe", 80], ["brass", "pipe", 150], ["chrome", "pipe", 300], ["gold", "pipe", 1500],
+	["copper", "pipe", 0], ["pvc", "pipe", 80], ["brass", "pipe", 150], ["chrome", "pipe", 300],
+	["enamel", "pipe", 350], ["iron", "pipe", 500], ["patina", "pipe", 800], ["gold", "pipe", 1500],
 	["blue", "water", 0], ["mint", "water", 100], ["hot", "water", 200], ["violet", "water", 250],
+	["lemon", "water", 300], ["pink", "water", 350], ["lime", "water", 450],
 	["goldwater", "water", -1],  ## только пасхалкой: 6 золотых вентилей у боссов
 ]
 

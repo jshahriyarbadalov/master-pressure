@@ -48,6 +48,9 @@ const MATERIALS := {
 	"pvc": ["7d8590", "d9dde2", "ffffff", "a7aeb8"],
 	"brass": ["6b5418", "c9a227", "f3dc7a", "8f7420"],
 	"chrome": ["4a525e", "aeb7c4", "eef2f6", "6f7885"],
+	"enamel": ["5c1a1a", "c2402f", "f08a7e", "8a2a22"],
+	"iron": ["202229", "4d5262", "8d93a6", "33363f"],
+	"patina": ["1f4a3e", "4f9a80", "a6e6cc", "2f6a58"],
 	"gold": ["7a5a10", "e0b12e", "fff1a0", "a9821c"],
 }
 ## [глубина, свет]
@@ -56,6 +59,9 @@ const WATERS := {
 	"mint": ["136b55", "8ff5d0"],
 	"hot": ["8a2a12", "ffb36b"],
 	"violet": ["4a2580", "d9a8ff"],
+	"lemon": ["7a6608", "fff07a"],
+	"pink": ["8a1f5a", "ffb3dc"],
+	"lime": ["2f6b0e", "c4ff6a"],
 	"goldwater": ["8a5a08", "ffe58a"],
 }
 static var pipe_mat := "copper"
