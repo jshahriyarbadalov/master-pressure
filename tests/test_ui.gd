@@ -402,7 +402,7 @@ func _solve(m) -> void:
 			return
 
 
-## Подсказка мастера (T-30): за 20 ₼ одна труба встаёт правильно; подсказками
+## Подсказка мастера (T-30): за 20 монет одна труба встаёт правильно; подсказками
 ## заказ всегда доводится до выполнения условия клиента, премии нет.
 func test_hint_solves_order_without_bonus() -> bool:
 	var m := _make()
@@ -426,7 +426,7 @@ func test_hint_solves_order_without_bonus() -> bool:
 	check(m.won, "подсказки довели заказ до выполнения (%d шт.)" % used)
 	check(m.order_state["hard_ok"], "условие клиента выполнено")
 	check(not m.order_state["bonus_ok"], "с подсказкой премии нет")
-	check_eq(m.money, 1000 - 20 * used + int(m.level.order["pay"]), "списано 20 ₼ за подсказку, оплата без премии")
+	check_eq(m.money, 1000 - 20 * used + int(m.level.order["pay"]), "списано 20 монет за подсказку, оплата без премии")
 	check_eq(m.btn_next.text, "Дальше", "после выполнения — снова «Дальше»")
 	check(m.card.bonus_l.text.contains("премии нет"), "на карточке видно, что премии не будет")
 	m.queue_free()
@@ -444,10 +444,10 @@ func test_workshop() -> bool:
 	check_eq(m.menu._tiles.size(), 10, "10 товаров: 5 материалов и 5 цветов воды (золотая — пасхалкой)")
 	for t in m.menu._tiles:
 		check(t.size.x >= 96.0, "плитка ≥ 48 dp")
-	check_eq(m.shop_tap("chrome"), "short", "на хром (300 ₼) не хватает")
+	check_eq(m.shop_tap("chrome"), "short", "на хром (300 монет) не хватает")
 	check_eq(m.money, 100, "деньги не списаны")
-	check_eq(m.shop_tap("pvc"), "bought", "пластик за 80 ₼ куплен")
-	check_eq(m.money, 20, "списано 80 ₼")
+	check_eq(m.shop_tap("pvc"), "bought", "пластик за 80 монет куплен")
+	check_eq(m.money, 20, "списано 80 монет")
 	check(PixelArt.pipe_mat == "pvc", "трубы стали пластиковыми")
 	check_eq(m.shop_tap("copper"), "selected", "медь выбирается бесплатно")
 	check_eq(m.shop_tap("pvc"), "selected", "купленное выбирается снова без оплаты")
@@ -535,5 +535,45 @@ func test_almost_popup() -> bool:
 	check(m.popup.line.contains("труб"), "объяснение с числами: " + m.popup.line)
 	m._on_popup("fix")
 	check(not m.popup.visible, "«Исправлю» закрывает окно")
+	m.queue_free()
+	return ok()
+
+
+## 1.0.7: золотые монеты вместо «₼» — знак монеты в шрифте и во всех денежных надписях.
+func test_gold_coins_in_ui() -> bool:
+	var OrderTexts = load("res://game/logic/order_texts.gd")
+	var coin: String = OrderTexts.COIN
+	var m := _make()
+	# CI запускает тесты без импорта ресурсов, шрифт проекта там не загружен, —
+	# поэтому проверяем сам файл шрифта и строку fallback в настройках импорта.
+	var cf := FontFile.new()
+	check_eq(cf.load_dynamic_font("res://assets/fonts/coin.ttf"), OK, "шрифт монеты читается")
+	check(cf.has_char(coin.unicode_at(0)), "в coin.ttf есть знак монеты U+E000")
+	var imp := FileAccess.get_file_as_string("res://assets/fonts/NotoSans-SemiBold.ttf.import")
+	var line := ""
+	for l in imp.split("\n"):
+		if l.begins_with("fallbacks="):
+			line = l
+	check(line.contains("res://assets/fonts/coin.ttf"), "coin.ttf — fallback основного шрифта: " + line)
+	m.money = 120
+	m._update_info()
+	check(m.card.pay_l.text.ends_with(coin), "оплата на карточке: число и монета — " + m.card.pay_l.text)
+	check(m.card.wallet_l.text.contains("120 " + coin), "кошелёк с монетой — " + m.card.wallet_l.text)
+	check(m.btn_next.text.contains("20 " + coin), "подсказка: 20 и монета — " + m.btn_next.text)
+	m.shop_tap("chrome")  # 300 — не хватает, всплывает подсказка
+	check(m.toast.visible and m.toast.text.contains(coin), "«не хватает» с монетой — " + m.toast.text)
+	var bad := []
+	var stack: Array = [m]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		stack.append_array(n.get_children())
+		var txt := ""
+		if n is Label:
+			txt = n.text
+		elif n is Button:
+			txt = n.text
+		if txt.contains("₼") or txt.contains("{coin}"):
+			bad.append(txt)
+	check(bad.is_empty(), "нигде нет «₼» и «{coin}»: %s" % [bad])
 	m.queue_free()
 	return ok()
