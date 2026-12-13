@@ -1,6 +1,6 @@
 ## Скриншот экрана игры (нужен дисплей, например xvfb-run):
 ##   xvfb-run -s "-screen 0 720x1280x24" godot --rendering-driver opengl3 --resolution 720x1280 -s tools/screenshot.gd -- --out shot.png [--level N] [--solve K]
-##   [--money N] [--toast ключ_строки] [--lang ru|az|en] [--win 1] [--almost 1] [--menu экран]
+##   [--winter 0|K] [--money N] [--toast ключ_строки] [--lang ru|az|en] [--win 1] [--almost 1] [--menu экран]
 ## --solve K — докрутить первые K поворачиваемых клеток до решения (показать воду).
 extends SceneTree
 
@@ -44,6 +44,10 @@ func _initialize() -> void:
 	if a.has("level"):
 		main.index = int(a["level"])
 		main._load_current()
+	if a.has("winter"):  # T-52: событие идёт; --winter K (1…7) — открыть новогодний заказ K
+		load("res://game/logic/winter.gd").force = 1
+		if int(a["winter"]) > 0:
+			main.play_winter(int(a["winter"]) - 1)
 	if a.has("money"):  # кошелёк для кадра (подсказка активна при ≥ 20)
 		main.money = int(a["money"])
 		main._update_info()

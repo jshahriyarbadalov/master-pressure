@@ -9,6 +9,7 @@ const JsonIo = preload("res://addons/master_core/level/json_io.gd")
 const Order = preload("res://game/logic/order.gd")
 const OrderTexts = preload("res://game/logic/order_texts.gd")
 const Daily = preload("res://game/logic/daily.gd")
+const Winter = preload("res://game/logic/winter.gd")
 const Shop = preload("res://game/logic/shop.gd")
 const Coach = preload("res://game/ui/coach.gd")
 const Challenge = preload("res://game/logic/challenge.gd")
@@ -34,6 +35,7 @@ var levels: Array = []      ## словари уровней (JSON)
 var index := 0
 var level = null
 var start_rots := PackedByteArray()
+var start_ice := []  ## T-52: замёрзшие трубы в начале заказа (для «Заново»)
 var undo_stack := PackedInt32Array()
 var result := {}
 var won := false
@@ -330,6 +332,10 @@ func hint() -> bool:
 	if h.is_empty():
 		return false
 	var i: int = h["cell"]
+	if level.is_iced(i):  # подсказка сама скалывает лёд
+		level.thaw(i)
+		undo_stack.append(-(i + 1))
+		moves += 1
 	var guard := 0
 	while level.rots[i] != int(h["rot"]) and guard < 4:
 		level.rotate_cell(i)
@@ -436,6 +442,27 @@ func play_daily(key: String = "") -> void:
 	daily_level = d
 	menu.close()
 	_load_current()
+
+
+## Новогодний заказ k (T-52): играется вне кампании, как заказ дня.
+func play_winter(k: int) -> void:
+	var d := Winter.level(k)
+	if d.is_empty():
+		return
+	_drop_coach()
+	daily_key = Winter.key(k)
+	daily_level = d
+	menu.close()
+	_load_current()
+
+
+## Все новогодние заказы выполнены — «Морозная» вода (один раз).
+func _check_winter() -> void:
+	if Winter.done_count(daily) >= Winter.COUNT and not owned.has(Winter.PRIZE):
+		owned.append(Winter.PRIZE)
+		look["water"] = Winter.PRIZE
+		apply_look()
+		show_toast(texts.ui("winter_done"))
 
 
 ## ---------- Обучение (T-39) ----------
@@ -660,7 +687,10 @@ func _show_win(first: bool) -> void:
 	var wl: Label = card.wallet_l
 	var target: Vector2 = card.position + wl.position + Vector2(wl.size.x - 20, 10)
 	var buttons := []
-	if is_shareable():
+	var wk := Winter.index_of(daily_key)
+	if wk >= 0 and wk + 1 < Winter.COUNT:
+		buttons = [[texts.ui("btn_to_menu"), "menu", "normal", "menu"], [texts.ui("btn_next"), "winter_next", "primary"]]
+	elif is_shareable():
 		buttons = [[texts.ui("btn_to_menu"), "menu", "normal", "menu"], [texts.ui("btn_share"), "share", "primary"]]
 	elif daily_key != "":
 		buttons = [[texts.ui("btn_to_menu"), "menu", "primary"]]
@@ -738,9 +768,15 @@ func _on_popup(act: String) -> void:
 			_next_or_hint()
 		"menu":
 			popup.close()
+			var to_winter := Winter.index_of(daily_key) >= 0
 			if daily_key != "":
 				daily_key = ""
 			open_menu()
+			if to_winter:
+				menu.open("winter_orders")
+		"winter_next":
+			popup.close()
+			play_winter(Winter.index_of(daily_key) + 1)
 		"fix":
 			popup.close()
 		"restart":
@@ -917,6 +953,7 @@ func _load_current() -> void:
 		popup.close()
 	level = PressureLevel.from_dict(_cur_dict())
 	start_rots = level.rots.duplicate()
+	start_ice = level.ice().duplicate()
 	undo_stack.clear()
 	moves = 0
 	won = false
@@ -937,6 +974,9 @@ func _load_current() -> void:
 	board.valve = int(level.order.get("valve", -1)) if level.order.has("boss") and not valves.has(int(level.order["boss"])) else -1
 	_refresh()
 	_layout()  # высота карточки зависит от того, есть ли условие клиента
+	if not start_ice.is_empty() and not settings.get("seen_ice", false):
+		settings["seen_ice"] = true  # T-52: один раз объяснить лёд
+		show_toast(texts.ui("ice_tip"))
 	if level.order.has("boss") and daily_key == "" and not _boss_seen.has(index):
 		_boss_seen[index] = true
 		_after(0.3 if popup_delay > 0.0 else 0.0, _show_boss)
@@ -950,6 +990,16 @@ func tap_cell(i: int) -> bool:
 		return false
 	if coach != null and coach.visible and not (coach.action and i == _coach_cell()):
 		return false  # во время подсказки — только клетка в «окне»
+	if level.is_iced(i):
+		# T-52: первое касание скалывает лёд, труба остаётся как была
+		level.thaw(i)
+		undo_stack.append(-(i + 1))  # отрицательное — «сколол лёд», отмена замораживает обратно
+		moves += 1
+		board.animate_thaw(i)
+		play("undo")
+		vibrate(25)
+		_refresh()
+		return true
 	level.rotate_cell(i)
 	undo_stack.append(i)
 	moves += 1
@@ -965,6 +1015,14 @@ func undo() -> void:
 		return
 	var i: int = undo_stack[undo_stack.size() - 1]
 	undo_stack.remove_at(undo_stack.size() - 1)
+	if i < 0:  # T-52: отмена «сколол лёд» — труба снова замёрзла
+		var ice: Array = level.ice()
+		ice.append(-i - 1)
+		level.set_ice(ice)
+		moves -= 1
+		play("undo")
+		_refresh()
+		return
 	level.rots[i] = (level.rots[i] + 3) & 3
 	moves -= 1  # отмена возвращает поворот
 	play("undo")
@@ -973,6 +1031,7 @@ func undo() -> void:
 
 func reset() -> void:
 	level.rots = start_rots.duplicate()
+	level.set_ice(start_ice)
 	undo_stack.clear()
 	moves = 0
 	won = false
@@ -1028,6 +1087,8 @@ func _refresh() -> void:
 					money += int(order_state["pay"])
 					daily[daily_key] = {"moves": moves, "min": int(level.order.get("min_moves", 0)),
 						"bonus": bool(order_state["bonus_ok"]), "hint": hint_used}
+					if Winter.index_of(daily_key) >= 0:
+						_check_winter()
 			else:
 				first = not done.has(index)
 				if first:

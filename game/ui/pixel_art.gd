@@ -62,6 +62,7 @@ const WATERS := {
 	"lemon": ["7a6608", "fff07a"],
 	"pink": ["8a1f5a", "ffb3dc"],
 	"lime": ["2f6b0e", "c4ff6a"],
+	"frost": ["4f86b8", "f2fbff"],
 	"goldwater": ["8a5a08", "ffe58a"],
 }
 static var pipe_mat := "copper"
@@ -215,6 +216,27 @@ static func _hub(im: Image, pass_i: int) -> void:
 			_rect(im, 5, 5, 10, 5, C["pipe_hi"])
 			_rect(im, 5, 5, 5, 10, C["pipe_hi"])
 		3: _rect(im, 7, 7, 8, 8, C["channel"])
+
+
+## Лёд на трубе (T-52): полупрозрачная голубая корка с бликами и трещиной.
+static func ice() -> ImageTexture:
+	if _cache.has("ice"):
+		return _cache["ice"]
+	var im := _img()
+	var body := Color(0.72, 0.9, 1.0, 0.42)
+	var edge := Color(0.55, 0.78, 0.95, 0.8)
+	var shine := Color(1, 1, 1, 0.9)
+	var crack := Color(0.38, 0.62, 0.86, 0.85)
+	_rect(im, 2, 2, T - 3, T - 3, body)
+	_rect(im, 2, 2, T - 3, 2, edge)
+	_rect(im, 2, T - 3, T - 3, T - 3, edge)
+	_rect(im, 2, 2, 2, T - 3, edge)
+	_rect(im, T - 3, 2, T - 3, T - 3, edge)
+	for p in [Vector2i(4, 4), Vector2i(5, 4), Vector2i(4, 5), Vector2i(10, 11), Vector2i(11, 10)]:
+		im.set_pixel(p.x, p.y, shine)
+	for p in [Vector2i(9, 3), Vector2i(9, 4), Vector2i(8, 5), Vector2i(8, 6), Vector2i(9, 7), Vector2i(10, 7), Vector2i(6, 9), Vector2i(5, 10)]:
+		im.set_pixel(p.x, p.y, crack)
+	return _tex("ice", im)
 
 
 ## Бак-источник (выходы рисуются трубами поверх).

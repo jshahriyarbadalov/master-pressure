@@ -35,7 +35,9 @@ var origin := Vector2.ZERO
 const ROT_TIME := 0.18      ## поворот с пружинкой, секунды
 const WIN_TIME := 0.9       ## кольца от кранов при победе
 var _rot_start := {}        ## клетка -> время начала поворота
+var _thaw_start := {}       ## T-52: клетка -> время, когда скололи лёд
 var _win_start := -100.0
+const THAW_TIME := 0.35     ## T-52: осколки льда разлетаются, секунды
 const HINT_TIME := 1.6      ## золотая рамка вокруг клетки из подсказки
 var _hint_cell := -1
 var valve := -1  ## пасхалка босса: клетка «золотого вентиля» (-1 — нет или найден)
@@ -56,6 +58,11 @@ func animate_rotate(i: int) -> void:
 	_rot_start[i] = now()
 
 
+## Лёд сколот: корка разлетается осколками.
+func animate_thaw(i: int) -> void:
+	_thaw_start[i] = now()
+
+
 func highlight(i: int) -> void:
 	_hint_cell = i
 	_hint_start = now()
@@ -74,7 +81,7 @@ static func back_out(t: float) -> float:
 
 func _process(_delta: float) -> void:
 	# вода течёт и капли летят всегда, когда есть мокрая сеть
-	if level != null and (not result.is_empty() or not _rot_start.is_empty() or now() - _hint_start < HINT_TIME):
+	if level != null and (not result.is_empty() or not _rot_start.is_empty() or not _thaw_start.is_empty() or now() - _hint_start < HINT_TIME):
 		queue_redraw()
 
 
@@ -204,6 +211,10 @@ func _draw_cell(i: int) -> void:
 		if not result.is_empty() and result["wet"][i] == 1:
 			draw_texture_rect(PixelArt.channel(m), local, false, flow_color(i))
 		draw_set_transform(Vector2.ZERO, 0.0)
+		if level.is_iced(i):
+			draw_texture_rect(PixelArt.ice(), r, false)
+		elif _thaw_start.has(i):
+			_draw_thaw(i, r)
 	elif k == Pieces.SOURCE:
 		draw_texture_rect(PixelArt.pipe(level.outlets), r, false)
 		draw_texture_rect(PixelArt.channel(level.outlets), r, false, PixelArt.water_color(1.0))
@@ -219,6 +230,20 @@ func _draw_cell(i: int) -> void:
 			draw_texture_rect(star, Rect2(r.position + Vector2(cell * 0.70, cell * 0.02), Vector2.ONE * cell * 0.28), false)
 		draw_texture_rect(PixelArt.gauge(state), r, false)
 		_draw_tap_label(i, r.get_center())
+
+
+## Осколки льда: четыре кусочка разлетаются из центра и тают.
+func _draw_thaw(i: int, r: Rect2) -> void:
+	var t := (now() - float(_thaw_start[i])) / THAW_TIME
+	if t >= 1.0:
+		_thaw_start.erase(i)
+		return
+	var c := r.get_center()
+	var s := cell * 0.16
+	for k in 4:
+		var dir := Vector2.from_angle(PI / 4.0 + k * PI / 2.0)
+		var p := c + dir * cell * 0.45 * t - Vector2(s, s) / 2.0
+		draw_rect(Rect2(p, Vector2(s, s)), Color(0.8, 0.93, 1.0, 0.85 * (1.0 - t)))
 
 
 ## Цвет трубы: сухая — серая; мокрая — синяя, тем ярче, чем выше напор.
