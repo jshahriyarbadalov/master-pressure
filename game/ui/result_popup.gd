@@ -38,6 +38,11 @@ func panel_rect() -> Rect2:
 	return Rect2(28, size.y - h - 40, size.x - 56, h)
 
 
+## Иконка кнопки окна по действию.
+const ICONS := {"menu": "menu", "again": "restart", "restart": "restart", "next": "next", "winter_next": "next",
+	"share": "share", "hint": "hint", "fix": "wrench"}
+
+
 ## buttons: [[текст, действие, "primary"|"normal"|"hint"|иконка-цвет]]
 func open(k: String, data: Dictionary, buttons: Array) -> void:
 	kind = k
@@ -58,9 +63,14 @@ func open(k: String, data: Dictionary, buttons: Array) -> void:
 		var spec: Array = buttons[i]
 		var b: Button = _main._button(String(spec[0]), func(): action.emit(String(spec[1])))
 		b.reparent(self)
-		UiStyle.apply(b, String(spec[2]), String(spec[3]) if spec.size() > 3 else "", 26 if n < 3 else 21)
-		b.position = Vector2(pr.position.x + 20 + i * (bw + gap), pr.end.y - 20 - 84)
-		b.size = Vector2(bw, 84)
+		# T-60: как нижняя полоса — иконка с контуром над подписью, у подсказки ценник
+		var act := String(spec[1])
+		if act == "hint":
+			_main.hint_label(b)
+		_main.dress_icon_button(b, String(ICONS.get(act, "next")), String(spec[2]), 24 if n < 3 else 21)
+		# цвет «Меню» / «Ещё раз» берётся по иконке (menu, restart) — как у spec[3]
+		b.position = Vector2(pr.position.x + 20 + i * (bw + gap), pr.end.y - 20 - 92)
+		b.size = Vector2(bw, 92)
 		_buttons.append(b)
 	visible = true
 	_t0 = _now()

@@ -30,6 +30,7 @@ const BAR_H := 108.0
 const PACK_PATH := "res://levels/packs/proto.json"
 const SAVE_PATH := "user://progress.json"
 const PAD := 12.0
+const BAR_FONT := 21  ## подписи нижних кнопок
 
 var save_path := SAVE_PATH  ## тесты подменяют, чтобы не трогать настоящий прогресс
 var levels: Array = []      ## словари уровней (JSON)
@@ -170,22 +171,81 @@ func _ready() -> void:
 ## Кнопка нижней панели: пиксельная иконка сверху, короткая подпись снизу.
 func _icon_button(icon_name: String, cb: Callable) -> Button:
 	var b := _button("", cb)
-	b.add_theme_font_size_override("font_size", 17)
-	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	b.set_meta("icon_name", icon_name)
-	_set_icon(b, icon_name)
-	_style(b, "normal")
+	dress_icon_button(b, icon_name, "normal", BAR_FONT)
 	return b
 
 
+## Кнопка «иконка с контуром над подписью» — один вид у нижней полосы и у кнопок окон.
+## Если у кнопки meta "badge" (цена подсказки), в углу рисуется ценник.
+func dress_icon_button(b: Button, icon_name: String, kind: String, font: int) -> void:
+	b.add_theme_font_size_override("font_size", font)
+	b.add_theme_constant_override("h_separation", 2)
+	# иконка рисуется вручную сверху; встроенная «верхняя» иконка (даже пустая) удваивает
+	# минимальную высоту, и кнопка вылезала за низ экрана
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.set_meta("bar", true)
+	b.set_meta("bar_font", font)
+	b.set_meta("icon_name", icon_name)
+	_set_icon(b, icon_name)
+	_style(b, kind)
+	if not b.has_meta("badge_hooked"):
+		b.set_meta("badge_hooked", true)
+		b.draw.connect(func(): _draw_bar_extras(b))
+
+
+## Текст подсказки: «Подсказка» на кнопке, «20 🪙» — в ценник.
+func hint_label(b: Button) -> void:
+	var ht: String = texts.ui("btn_hint", {"cost": HINT_COST})
+	b.text = ht.get_slice("\n", 0)
+	b.set_meta("badge", ht.get_slice("\n", 1))
+
+
 func _set_icon(b: Button, icon_name: String) -> void:
-	b.icon = PixelArt.ui_icon(icon_name, UiStyle.text_color(), 3)
+	var tex := PixelArt.ui_icon_outlined(icon_name, UiStyle.text_color(), GameTheme.g("outline"), 3, 2)
+	if b.get_meta("bar", false):
+		# иконку рисуем сами (_draw_bar_extras): встроенная иконка Button раздувает
+		# минимальную высоту, и кнопка вылезала за низ экрана
+		b.icon = null
+		b.set_meta("top_icon", tex)
+	else:
+		b.icon = tex
 	b.add_theme_color_override("icon_disabled_color", GameTheme.c("light", 0.3))
 
 
 func _style(b: Button, kind: String) -> void:
-	UiStyle.apply(b, kind, String(b.get_meta("icon_name", "")))
+	var bar: bool = b.get_meta("bar", false)
+	UiStyle.apply(b, kind, String(b.get_meta("icon_name", "")), int(b.get_meta("bar_font", BAR_FONT)) if bar else 0)
+	if bar:  # T-60: иконка ниже блика стекла, подпись у нижнего края
+		for k in ["normal", "hover", "pressed", "disabled", "focus"]:
+			var sb = b.get_theme_stylebox(k)
+			if sb is StyleBoxFlat:
+				sb.content_margin_top = 50  # место под иконку (10..50)
+				sb.content_margin_bottom = 4
+
+
+## Ценник подсказки «20 🪙» — значок в углу кнопки, чтобы слово «Подсказка» было крупным.
+func _draw_bar_extras(b: Button) -> void:
+	var tex: Texture2D = b.get_meta("top_icon", null)
+	if tex != null:
+		var a := 0.3 if b.disabled else 1.0
+		b.draw_texture(tex, Vector2(roundf((b.size.x - tex.get_width()) / 2.0), 10), GameTheme.c("light", a))
+	var price := String(b.get_meta("badge", ""))
+	if price == "":
+		return
+	var font := b.get_theme_font("font")
+	var fs := 20
+	var tw := font.get_string_size(price, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var r := Rect2(b.size.x - tw - 30, -14, tw + 22, 32)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = GameTheme.g("outline")
+	sb.border_color = GameTheme.c("gold")
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(16)
+	sb.anti_aliasing = true
+	b.draw_style_box(sb, r)
+	var col := GameTheme.c("text") if money >= HINT_COST else GameTheme.c("danger")
+	b.draw_string(font, Vector2(r.position.x + 11, r.position.y + 23), price, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 
 
 func _button(text: String, cb: Callable) -> Button:
@@ -276,6 +336,8 @@ func _apply_lang_texts() -> void:
 	btn_undo.text = texts.ui("btn_undo")
 	btn_reset.text = texts.ui("btn_restart")
 	btn_menu.text = texts.ui("btn_menu")
+	for b in [btn_undo, btn_reset, btn_menu]:
+		UiStyle.fit(b)  # подписи крупные — подогнать сразу, не ждать перерисовки
 	_update_next_button()
 
 
@@ -290,7 +352,7 @@ func _update_next_button() -> void:
 		btn_next.text = texts.ui("btn_next")
 		btn_next.disabled = true
 	elif hint_mode:
-		btn_next.text = texts.ui("btn_hint", {"cost": HINT_COST}).replace("\n", " · ")
+		hint_label(btn_next)  # «20 🪙» — в ценнике
 		btn_next.disabled = money < HINT_COST
 		icon = "hint"
 		kind = "hint"
@@ -303,7 +365,9 @@ func _update_next_button() -> void:
 		btn_next.text = texts.ui("btn_next")
 		btn_next.disabled = not won
 		kind = "primary" if won else "normal"
-	btn_next.add_theme_font_size_override("font_size", 17)
+	if not hint_mode or tut_lesson >= 0:
+		btn_next.set_meta("badge", "")
+	btn_next.add_theme_font_size_override("font_size", BAR_FONT)
 	if btn_next.get_meta("icon_name", "") != icon:
 		btn_next.set_meta("icon_name", icon)
 		_set_icon(btn_next, icon)

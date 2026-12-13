@@ -119,7 +119,7 @@ var home_icons: Array[Button] = []  ## нижний ряд: подпись — �
 
 
 func _ui_icon(name: String, col: Color, scale := 3) -> Texture2D:
-	return PixelArt.ui_icon(name, col, scale)
+	return PixelArt.ui_icon_outlined(name, col, GameTheme.g("outline"), scale, 3)  # T-60: контур как у текста
 
 
 ## Плитка: иконка слева, две строки текста слева.

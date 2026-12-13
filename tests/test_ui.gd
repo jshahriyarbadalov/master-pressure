@@ -567,7 +567,8 @@ func test_gold_coins_in_ui() -> bool:
 	m._update_info()
 	check(m.card.pay_l.text.ends_with(coin), "оплата на карточке: число и монета — " + m.card.pay_l.text)
 	check(m.card.wallet_l.text.contains("120 " + coin), "кошелёк с монетой — " + m.card.wallet_l.text)
-	check(m.btn_next.text.contains("20 " + coin), "подсказка: 20 и монета — " + m.btn_next.text)
+	check(String(m.btn_next.get_meta("badge", "")).contains("20 " + coin), "подсказка: ценник «20 монета» — " + String(m.btn_next.get_meta("badge", "")))
+	check_eq(m.btn_next.text, "Подсказка", "на кнопке крупно одно слово, цена — в ценнике")
 	m.shop_tap("chrome")  # 300 — не хватает, всплывает подсказка
 	check(m.toast.visible and m.toast.text.contains(coin), "«не хватает» с монетой — " + m.toast.text)
 	var bad := []
@@ -827,5 +828,20 @@ func test_fill_wave() -> bool:
 	check(bv.wet_amount(top) < 1.0, "сразу после хода вода ещё течёт")
 	bv._wet_since[top] = bv.now() - 1.0
 	check_eq(bv.wet_amount(top), 1.0, "через секунду клетка залита полностью")
+	m.queue_free()
+	return ok()
+
+
+## Нижние кнопки поля: иконка с контуром ниже блика, подпись крупная, ценник только у подсказки.
+func test_bar_buttons() -> bool:
+	var m := _make()
+	for b in [m.btn_menu, m.btn_undo, m.btn_reset, m.btn_next]:
+		var ic: Texture2D = b.get_meta("top_icon", null)
+		check(ic != null and ic.get_width() > 36, "«%s»: иконка с контуром" % b.text)
+		check(b.get_combined_minimum_size().y <= m.BAR_H - m.PAD * 2 + 0.5, "«%s»: кнопка не выше полосы (не вылезает за экран): %s" % [b.text, b.get_combined_minimum_size()])
+		check(int(b.get_meta("fit_base", 0)) == m.BAR_FONT, "«%s»: подпись крупнее прежних 17" % b.text)
+	m.money = 0
+	m._update_next_button()
+	check(m.btn_next.disabled and String(m.btn_next.get_meta("badge", "")) != "", "денег нет — ценник виден, кнопка неактивна")
 	m.queue_free()
 	return ok()

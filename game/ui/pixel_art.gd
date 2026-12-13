@@ -379,6 +379,29 @@ static func ui_icon(name: String, col: Color, scale: int = 4) -> ImageTexture:
 	return _tex(key, im)
 
 
+## Иконка с тёмным контуром толщиной `ow` px — как контур у текста кнопок (T-60).
+static func ui_icon_outlined(name: String, col: Color, outline: Color, scale: int = 3, ow: int = 3) -> ImageTexture:
+	var key := "uiicon_o_%s_%s_%s_%d_%d" % [name, col.to_html(), outline.to_html(), scale, ow]
+	if _cache.has(key):
+		return _cache[key]
+	var src: Image = ui_icon(name, col, scale).get_image()
+	var n := 12 * scale
+	var im := Image.create(n + 2 * ow, n + 2 * ow, false, Image.FORMAT_RGBA8)
+	im.fill(Color(0, 0, 0, 0))
+	for y in n:
+		for x in n:
+			if src.get_pixel(x, y).a > 0.5:
+				for dy in range(-ow, ow + 1):
+					for dx in range(-ow, ow + 1):
+						if dx * dx + dy * dy <= ow * ow + 1:
+							im.set_pixel(x + ow + dx, y + ow + dy, outline)
+	for y in n:
+		for x in n:
+			if src.get_pixel(x, y).a > 0.5:
+				im.set_pixel(x + ow, y + ow, col)
+	return _tex(key, im)
+
+
 ## Стили основной кнопки (зелёная — «Дальше», «Поделиться») и кнопки подсказки (золотая рамка).
 static func button_styles_kind(kind: String, action: String = "") -> Dictionary:
 	return load("res://game/ui/ui_style.gd").button(kind, action)
