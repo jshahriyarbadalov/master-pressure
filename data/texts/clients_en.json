@@ -301,7 +301,7 @@
   "lang_name": "English",
   "app_title": "PIPE PRESSURE",
   "app_subtitle": "plumber on call",
-  "btn_continue": "Continue · order {n}",
+  "btn_continue": "Continue",
   "btn_orders": "Orders",
   "btn_settings": "Settings",
   "btn_back": "Back",
