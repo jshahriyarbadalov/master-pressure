@@ -5,6 +5,8 @@
 ##              С T-51 (1.0.8) цвета кнопок взяты из палитры самой игры — см. KIT.
 extends RefCounted
 
+const GameTheme = preload("res://game/ui/game_theme.gd")
+
 static var current := "cartoon"
 
 const S := {
@@ -50,15 +52,7 @@ const ACTION := {"menu": "menu", "undo": "normal", "restart": "restart"}
 
 ## T-51: кнопки cartoon в цветах игры — [фон, блик сверху, тёмный край/контур].
 ## Блик и тёмный край — как скос у плиток поля (cell_hi / cell_lo) и контур у труб.
-const KIT := {
-	"normal": ["2e4f7c", "5b84b8", "101a2a"],   # сталь в тени: обычные кнопки
-	"primary": ["b8652e", "e6a96a", "4a2a16"],  # медь труб и заголовка: главное действие
-	"water": ["2f7fc0", "8cc2ff", "12305a"],    # вода бака: заказ дня
-	"hint": ["c9962a", "f3dc7a", "5a4210"],     # латунь: подсказка
-	"menu": ["5a4596", "a48fe0", "221846"],     # лиловая вода: меню
-	"restart": ["a8472f", "e08a6a", "3e170e"],  # кирпич стены: заново
-	"festive": ["a3283a", "ec8592", "3a0c14"],  # T-52: новогодний красный — кнопка события
-}
+const KIT := GameTheme.KIT  ## T-62: палитра кнопок живёт в game_theme.gd
 const PAD_X := 22  ## поле слева и справа: текст не доходит до краёв кнопки
 const MIN_FONT := 16
 

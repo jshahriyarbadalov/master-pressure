@@ -4,6 +4,7 @@
 extends Control
 
 const PixelArt = preload("res://game/ui/pixel_art.gd")
+const GameTheme = preload("res://game/ui/game_theme.gd")
 
 signal next_pressed
 signal skip_pressed
@@ -28,15 +29,8 @@ func _init() -> void:
 func _mk_button(primary: bool) -> Button:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size", 32 if primary else 22)
-	var st := PixelArt.button_styles()
-	if primary:
-		st["normal"] = st["normal"].duplicate()
-		st["normal"].bg_color = Color("3a5f3f")
-		st["hover"] = st["normal"]
-	for k in st:
-		b.add_theme_stylebox_override(k, st[k])
-	b.add_theme_color_override("font_color", PixelArt.C["text"])
+	# T-62: кнопки обучения в общем стиле игры (раньше — старые зелёные)
+	load("res://game/ui/ui_style.gd").apply(b, "primary" if primary else "normal", "", 32 if primary else 22)
 	add_child(b)
 	return b
 
@@ -89,7 +83,7 @@ func bubble_rect() -> Rect2:
 
 
 func _draw() -> void:
-	var dim := Color(0, 0, 0, 0.62)
+	var dim := GameTheme.c("shade", 0.62)
 	var r := target.grow(6)
 	# затемнение вокруг окна — четыре прямоугольника
 	draw_rect(Rect2(0, 0, size.x, r.position.y), dim)
@@ -98,14 +92,14 @@ func _draw() -> void:
 	draw_rect(Rect2(r.end.x, r.position.y, size.x - r.end.x, r.size.y), dim)
 	var t := Time.get_ticks_msec() / 1000.0 - _t0
 	var a := 0.6 + 0.4 * sin(t * 5.0)
-	draw_rect(r, Color(Color("f2c14e"), a), false, 6.0)
+	draw_rect(r, GameTheme.c("gold", a), false, 6.0)
 	var b := bubble_rect()
-	draw_rect(b, Color("efe3c4"))
-	draw_rect(b, Color("8a6a3a"), false, 4.0)
+	draw_rect(b, GameTheme.c("paper"))
+	draw_rect(b, GameTheme.c("paper_edge").darkened(0.35), false, 4.0)
 	# хвостик к окну
 	var tip_y := r.position.y if b.position.y < r.position.y else r.end.y
 	var base_y := b.end.y if b.position.y < r.position.y else b.position.y
 	var cx := clampf(r.get_center().x, b.position.x + 30, b.end.x - 30)
-	draw_colored_polygon(PackedVector2Array([Vector2(cx - 16, base_y), Vector2(cx + 16, base_y), Vector2(r.get_center().x, tip_y)]), Color("efe3c4"))
+	draw_colored_polygon(PackedVector2Array([Vector2(cx - 16, base_y), Vector2(cx + 16, base_y), Vector2(r.get_center().x, tip_y)]), GameTheme.c("paper"))
 	var font := get_theme_default_font()
-	draw_multiline_string(font, b.position + Vector2(20, 44), text, HORIZONTAL_ALIGNMENT_LEFT, b.size.x - 40, 28, 4, Color("2a1f1d"))
+	draw_multiline_string(font, b.position + Vector2(20, 44), text, HORIZONTAL_ALIGNMENT_LEFT, b.size.x - 40, 28, 4, GameTheme.c("ink"))

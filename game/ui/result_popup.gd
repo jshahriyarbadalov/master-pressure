@@ -5,6 +5,7 @@
 extends Control
 
 const PixelArt = preload("res://game/ui/pixel_art.gd")
+const GameTheme = preload("res://game/ui/game_theme.gd")
 const Themes = preload("res://game/ui/themes.gd")
 const UiStyle = preload("res://game/ui/ui_style.gd")
 const OrderTexts = preload("res://game/logic/order_texts.gd")
@@ -80,7 +81,7 @@ func _draw() -> void:
 		return
 	var t := _now() - _t0
 	var a := clampf(t / 0.2, 0.0, 1.0)
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.55 * a))
+	draw_rect(Rect2(Vector2.ZERO, size), GameTheme.c("shade", 0.55 * a))
 	# панель «выпрыгивает» снизу
 	var pr := panel_rect()
 	var k := clampf(t / 0.35, 0.0, 1.0)
@@ -96,14 +97,14 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	var ink := UiStyle.col("ink")
 	# T-51: шапка окна в цветах кнопок игры — медь (выполнен), кирпич (босс), латунь (почти)
-	var head := Color(UiStyle.KIT["primary"][0]) if kind == "win" else (Color(UiStyle.KIT["restart"][0]) if kind == "boss" else Color(UiStyle.KIT["hint"][0]))
+	var head := GameTheme.kit("primary", 0) if kind == "win" else (GameTheme.kit("restart", 0) if kind == "boss" else GameTheme.kit("hint", 0))
 	var band := UiStyle.panel("card")
 	band.bg_color = head
 	band.corner_radius_bottom_left = 0
 	band.corner_radius_bottom_right = 0
 	band.draw(get_canvas_item(), Rect2(pr.position + Vector2(4, 4), Vector2(pr.size.x - 8, 76)))
 	var tw := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
-	draw_string(font, Vector2(pr.get_center().x - tw / 2, pr.position.y + 56), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Color.WHITE)
+	draw_string(font, Vector2(pr.get_center().x - tw / 2, pr.position.y + 56), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, GameTheme.c("light"))
 	var y := pr.position.y + 110
 	if kind == "win":
 		# три звезды: заработанные выпрыгивают по очереди
@@ -112,8 +113,8 @@ func _draw() -> void:
 			var st := clampf((t - 0.3 - i * 0.25) / 0.3, 0.0, 1.0)
 			var got := i < stars
 			var r := 34.0 * (1.0 + 0.4 * sin(st * PI)) if got and st > 0.0 else 34.0
-			_star(c, r, Color("1b2a3a"))
-			_star(c, r - 6, Color("ffcf3a") if got and st > 0.0 else Color("d9d2c0"))
+			_star(c, r, GameTheme.c("edge"))
+			_star(c, r - 6, GameTheme.c("star") if got and st > 0.0 else GameTheme.c("star_off"))
 		y += 90
 		draw_multiline_string(font, Vector2(pr.position.x + 30, y), line, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x - 60, 24, 2, ink)
 		y += 64
@@ -125,7 +126,7 @@ func _draw() -> void:
 			y += 32
 		var cnt := int(round(total * clampf((t - 0.9) / 0.8, 0.0, 1.0)))
 		draw_texture_rect(Themes.small("coin"), Rect2(pr.get_center() + Vector2(-90, y - pr.get_center().y - 4), Vector2(32, 32)), false)
-		draw_string(font, Vector2(pr.get_center().x - 50, y + 24), "+%d" % cnt, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color("2f8a3a"))
+		draw_string(font, Vector2(pr.get_center().x - 50, y + 24), "+%d" % cnt, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, GameTheme.c("success_dark"))
 		# монеты летят из итога в кошелёк
 		for i in 8:
 			var ct := (t - 1.0 - i * 0.08) / 0.6

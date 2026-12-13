@@ -5,23 +5,24 @@ extends Control
 signal cell_tapped(index: int)
 
 const Pieces = preload("res://game/logic/pieces.gd")
+const GameTheme = preload("res://game/ui/game_theme.gd")
 const Dir = preload("res://addons/master_core/grid/dir.gd")
 const PixelArt = preload("res://game/ui/pixel_art.gd")
 const Themes = preload("res://game/ui/themes.gd")
 
 ## Минимальный размер клетки в пикселях дизайна (ширина 720): ≈48 dp на телефоне 360 dp.
 const MIN_CELL := 96.0
-const COL_BG := Color("1d2330")
-const COL_CELL := Color("2a3142")
-const COL_PIPE := Color("8a93a6")
-const COL_WALL := Color("12151c")
-const COL_SOURCE := Color("3a86ff")
-const COL_TAP := Color("e9c46a")
-const COL_TAP_OK := Color("52b788")
-const COL_TAP_LOW := Color("f4845f")
-const COL_WATER_LO := Color("1b4b8a")
-const COL_WATER_HI := Color("6fd3ff")
-const COL_LEAK := Color("ff4d6d")
+const COL_BG := Color(GameTheme.C["bg_field"])
+const COL_CELL := Color(GameTheme.C["cell"])
+const COL_PIPE := Color(GameTheme.C["pipe_plain"])
+const COL_WALL := Color(GameTheme.C["wall"])
+const COL_SOURCE := Color(GameTheme.C["source"])
+const COL_TAP := Color(GameTheme.C["tap"])
+const COL_TAP_OK := Color(GameTheme.C["success"])
+const COL_TAP_LOW := Color(GameTheme.C["tap_low"])
+const COL_WATER_LO := Color(GameTheme.C["water_lo"])
+const COL_WATER_HI := Color(GameTheme.C["water_hi"])
+const COL_LEAK := Color(GameTheme.C["leak"])
 const UNREACHED := -1000000
 
 var level = null
@@ -155,7 +156,7 @@ func _draw_valve() -> void:
 	var r := cell_rect(valve)
 	var c := r.get_center()
 	var rad := cell * 0.16
-	var col := Color(1.0, 0.82, 0.3, 0.55)
+	var col := GameTheme.c("gold", 0.55)
 	draw_arc(c, rad, 0, TAU, 16, col, maxf(2.0, cell * 0.04))
 	draw_line(c - Vector2(rad, 0), c + Vector2(rad, 0), col, maxf(2.0, cell * 0.035))
 	draw_line(c - Vector2(0, rad), c + Vector2(0, rad), col, maxf(2.0, cell * 0.035))
@@ -168,7 +169,7 @@ func _draw_hint() -> void:
 	if _hint_cell < 0 or t < 0.0 or t > 1.0:
 		return
 	var a := (1.0 - t) * (0.6 + 0.4 * sin(t * TAU * 3.0))
-	draw_rect(cell_rect(_hint_cell).grow(-cell * 0.04), Color(Color("f2c14e"), a), false, maxf(3.0, cell * 0.08))
+	draw_rect(cell_rect(_hint_cell).grow(-cell * 0.04), GameTheme.c("gold", a), false, maxf(3.0, cell * 0.08))
 
 
 ## Победа: от каждого крана расходятся кольца воды.
@@ -192,7 +193,7 @@ func _draw_cell(i: int) -> void:
 		draw_texture_rect(PixelArt.cell_tile("wall"), r, false)
 		return
 	if k == Pieces.EMPTY:
-		draw_texture_rect(Themes.floor_tile(room, false), r, false, Color(0.78, 0.78, 0.78))
+		draw_texture_rect(Themes.floor_tile(room, false), r, false, GameTheme.c("light").darkened(0.22))
 		return
 	draw_texture_rect(Themes.floor_tile(room, true), r, false)
 	if Pieces.is_pipe(k):
@@ -225,7 +226,7 @@ func _draw_cell(i: int) -> void:
 		if p != null:
 			state = "ok" if int(p) >= int(level.req[i]) else "low"
 		if i == target_tap:
-			draw_arc(r.get_center(), cell * 0.47, 0.0, TAU, 32, Color("f2c14e"), cell * 0.07)
+			draw_arc(r.get_center(), cell * 0.47, 0.0, TAU, 32, GameTheme.c("gold"), cell * 0.07)
 			var star: Texture2D = Themes.small("star")
 			draw_texture_rect(star, Rect2(r.position + Vector2(cell * 0.70, cell * 0.02), Vector2.ONE * cell * 0.28), false)
 		draw_texture_rect(PixelArt.gauge(state), r, false)
@@ -243,7 +244,7 @@ func _draw_thaw(i: int, r: Rect2) -> void:
 	for k in 4:
 		var dir := Vector2.from_angle(PI / 4.0 + k * PI / 2.0)
 		var p := c + dir * cell * 0.45 * t - Vector2(s, s) / 2.0
-		draw_rect(Rect2(p, Vector2(s, s)), Color(0.8, 0.93, 1.0, 0.85 * (1.0 - t)))
+		draw_rect(Rect2(p, Vector2(s, s)), GameTheme.c("ice", 0.85 * (1.0 - t)))
 
 
 ## Цвет трубы: сухая — серая; мокрая — синяя, тем ярче, чем выше напор.
@@ -263,7 +264,7 @@ func flow_color(i: int) -> Color:
 	var p := float(result["cell_p"][i])
 	var speed := 3.0 + 5.0 * clampf(p / maxf(1.0, float(level.H)), 0.0, 1.0)
 	var k := 0.82 + 0.18 * sin(now() * speed + p * 0.9)
-	return Color(base.r * k, base.g * k, base.b * k, 1.0).lerp(Color.WHITE, 0.08 * (1.0 + sin(now() * speed + p * 0.9)))
+	return Color(base.r * k, base.g * k, base.b * k, 1.0).lerp(GameTheme.c("light"), 0.08 * (1.0 + sin(now() * speed + p * 0.9)))
 
 
 func tap_pressure(i: int) -> Variant:
@@ -290,7 +291,7 @@ func _draw_leaks() -> void:
 			var ph := fposmod(now() * 1.6 + float(code) * 0.37 + j * 0.5, 1.0)
 			var pos := tip + dir * cell * 0.28 * ph + Vector2(0, cell * 0.35 * ph * ph)
 			var dsz := sz * (0.7 - 0.4 * ph)
-			draw_texture_rect(PixelArt.drop(), Rect2(pos - dsz / 2.0, dsz), false, Color(1, 1, 1, 1.0 - ph))
+			draw_texture_rect(PixelArt.drop(), Rect2(pos - dsz / 2.0, dsz), false, GameTheme.c("light", 1.0 - ph))
 
 
 ## Подпись крана: «есть/нужно» («–» — вода не дошла).
@@ -300,4 +301,4 @@ func _draw_tap_label(i: int, c: Vector2) -> void:
 	var txt := "%s/%d" % ["–" if p == null else str(maxi(int(p), 0)), int(level.req[i])]
 	var fs := int(cell * 0.21)
 	var w := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
-	draw_string(font, c + Vector2(-w / 2.0, fs * 0.35), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("2a1f1d"))
+	draw_string(font, c + Vector2(-w / 2.0, fs * 0.35), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, GameTheme.c("ink"))

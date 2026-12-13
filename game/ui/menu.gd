@@ -7,6 +7,7 @@ signal play_requested(index: int)
 signal settings_changed
 
 const PixelArt = preload("res://game/ui/pixel_art.gd")
+const GameTheme = preload("res://game/ui/game_theme.gd")
 const Themes = preload("res://game/ui/themes.gd")
 const OrderTexts = preload("res://game/logic/order_texts.gd")
 
@@ -164,8 +165,8 @@ func _draw_winter(font: Font) -> void:
 		var r := Rect2(_tiles[k].position, _tiles[k].size)
 		var rec: Dictionary = game.daily.get(Winter.key(k), {})
 		var done := not rec.is_empty()
-		_round(r, Color("57c785") if done else Color("8cc2ff"), 18)
-		_round(r.grow(-4), Color("1f3b66"), 15)
+		_round(r, GameTheme.c("success") if done else GameTheme.c("tile_water"), 18)
+		_round(r.grow(-4), GameTheme.c("tile_water_in"), 15)
 		draw_texture_rect(PixelArt.pipe(0b0110), Rect2(r.position + Vector2(r.size.x * 0.27, 10), r.size * 0.46), false)
 		if not done:
 			draw_texture_rect(PixelArt.ice(), Rect2(r.position + Vector2(r.size.x * 0.27, 10), r.size * 0.46), false)
@@ -174,7 +175,7 @@ func _draw_winter(font: Font) -> void:
 		while fs > 12 and font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x - 12:
 			fs -= 1
 		draw_string(font, r.position + Vector2(6, r.size.y - 36), nm, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 12, fs, PixelArt.C["text"])
-		draw_string(font, r.position + Vector2(8, r.size.y - 12), _t("winter_tile", {"n": k + 1}), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16, 20, Color("57c785") if done else PixelArt.C["text_dim"])
+		draw_string(font, r.position + Vector2(8, r.size.y - 12), _t("winter_tile", {"n": k + 1}), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16, 20, GameTheme.c("success") if done else PixelArt.C["text_dim"])
 	_draw_snow()
 
 
@@ -187,7 +188,7 @@ func _draw_snow() -> void:
 		var y := fmod(float((k * 311) % 1000) / 1000.0 * size.y + t * speed, size.y)
 		var x := fposmod(x0 + sin(t * 0.7 + k) * 18.0, size.x)
 		var s := 4.0 if k % 3 else 6.0
-		draw_rect(Rect2(x, y, s, s), Color(1, 1, 1, 0.55))
+		draw_rect(Rect2(x, y, s, s), GameTheme.c("light", 0.55))
 
 
 ## Заказ дня: не сыгран — играть; сыгран — «готово · серия N», касание = поделиться.
@@ -303,7 +304,7 @@ func _draw_shop(font: Font) -> void:
 		var r := Rect2(b.position, b.size)
 		var sel: bool = game.look[kind] == id
 		var have: bool = game.owned.has(id)
-		_round(r, Color("f2c14e") if sel else (Color("57c785") if have else Color("3a4256")), 18)
+		_round(r, GameTheme.c("gold") if sel else (GameTheme.c("success") if have else GameTheme.c("locked")), 18)
 		_round(r.grow(-4), PixelArt.C["cell"], 15)
 		# образец: угол трубы с водой в этом материале / этого цвета
 		var pr := Rect2(r.position + Vector2(r.size.x * 0.27, 6), Vector2(r.size.x * 0.46, r.size.x * 0.46))
@@ -314,7 +315,7 @@ func _draw_shop(font: Font) -> void:
 		var name: String = names[id]
 		draw_string(font, r.position + Vector2(8, r.size.y - 36), name, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16, 22, PixelArt.C["text"])
 		var label := _t("shop_selected") if sel else (_t("shop_owned") if have else (_t("shop_egg") if Shop.secret(id) else OrderTexts.money(Shop.price(id))))
-		var col := Color("f2c14e") if sel else (Color("57c785") if have else (PixelArt.C["text"] if game.money >= Shop.price(id) else Color("e4573d")))
+		var col := GameTheme.c("gold") if sel else (GameTheme.c("success") if have else (PixelArt.C["text"] if game.money >= Shop.price(id) else GameTheme.c("danger")))
 		draw_string(font, r.position + Vector2(8, r.size.y - 10), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16, 22, col)
 
 
@@ -329,16 +330,16 @@ func _build_challenge() -> void:
 	code_edit.add_theme_font_size_override("font_size", 32)
 	code_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var es := StyleBoxFlat.new()
-	es.bg_color = Color("fffdf6")
+	es.bg_color = GameTheme.c("paper_light")
 	es.set_corner_radius_all(26)
 	es.set_border_width_all(4)
-	es.border_color = Color("1b2a3a")
+	es.border_color = GameTheme.c("edge")
 	es.content_margin_left = 16
 	es.content_margin_right = 16
 	for k in ["normal", "focus", "read_only"]:
 		code_edit.add_theme_stylebox_override(k, es)
-	code_edit.add_theme_color_override("font_color", Color("1b2a3a"))
-	code_edit.add_theme_color_override("font_placeholder_color", Color("8a95a5"))
+	code_edit.add_theme_color_override("font_color", GameTheme.c("edge"))
+	code_edit.add_theme_color_override("font_placeholder_color", GameTheme.c("field_hint"))
 	code_edit.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_DEFAULT
 	code_edit.text_submitted.connect(func(t): game.play_challenge(t))
 	add_child(code_edit)
@@ -542,34 +543,34 @@ func _draw_tiles(font: Font) -> void:
 		var i: int = _tile_idx[ti] if ti < _tile_idx.size() else ti
 		var r := Rect2(b.position, b.size)
 		if i < 0:  # «0 · Обучение»
-			_round(r, Color("57c785") if game.settings.get("seen_howto", false) else Color("f2c14e"), 18)
-			_round(r.grow(-4), Color("2f6b45"), 15)
-			draw_string(font, r.position + Vector2(10, r.size.y - 12), "0", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color.WHITE)
+			_round(r, GameTheme.c("success") if game.settings.get("seen_howto", false) else GameTheme.c("gold"), 18)
+			_round(r.grow(-4), GameTheme.c("success_dark"), 15)
+			draw_string(font, r.position + Vector2(10, r.size.y - 12), "0", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, GameTheme.c("light"))
 			var cap := r.get_center() + Vector2(0, -10)  # шапочка выпускника
-			draw_colored_polygon(PackedVector2Array([cap + Vector2(-26, 0), cap + Vector2(0, -12), cap + Vector2(26, 0), cap + Vector2(0, 12)]), Color.WHITE)
-			draw_rect(Rect2(cap + Vector2(-14, 4), Vector2(28, 14)), Color.WHITE)
+			draw_colored_polygon(PackedVector2Array([cap + Vector2(-26, 0), cap + Vector2(0, -12), cap + Vector2(26, 0), cap + Vector2(0, 12)]), GameTheme.c("light"))
+			draw_rect(Rect2(cap + Vector2(-14, 4), Vector2(28, 14)), GameTheme.c("light"))
 			continue
 		var boss: bool = game.levels[i].get("order", {}).has("boss")
 		var room: String = game.room_of(i)
 		var locked := b.disabled
 		var status0: int = game.level_status(i)
-		var border := Color("f2b12e") if boss else (Color("57c785") if status0 >= 1 else Color("3a4256"))
+		var border := GameTheme.c("gold") if boss else (GameTheme.c("success") if status0 >= 1 else GameTheme.c("locked"))
 		# скруглённая плитка: цветная рамка, внутри — цвет помещения (в мультяшном стиле)
 		_round(r, border, 18)
 		var UiStyle = load("res://game/ui/ui_style.gd")
 		_round(r.grow(-4), Color(UiStyle.room(room), 0.35 if locked else 0.9), 15)
-		var icon_col := Color(1, 1, 1, 0.35) if locked else Color.WHITE
+		var icon_col := GameTheme.c("light", 0.35) if locked else GameTheme.c("light")
 		draw_texture_rect(Themes.icon(room), Rect2(r.position + Vector2(r.size.x * 0.25, r.size.y * 0.12), r.size * 0.5), false, icon_col)
 		if boss:  # корона босса
 			var cx := r.position + Vector2(r.size.x / 2, -2)
-			draw_colored_polygon(PackedVector2Array([cx + Vector2(-18, 8), cx + Vector2(-18, -6), cx + Vector2(-9, 2), cx + Vector2(0, -10), cx + Vector2(9, 2), cx + Vector2(18, -6), cx + Vector2(18, 8)]), Color("f2b12e"))
+			draw_colored_polygon(PackedVector2Array([cx + Vector2(-18, 8), cx + Vector2(-18, -6), cx + Vector2(-9, 2), cx + Vector2(0, -10), cx + Vector2(9, 2), cx + Vector2(18, -6), cx + Vector2(18, 8)]), GameTheme.c("gold"))
 		var num := str(i + 1)
 		draw_string(font, r.position + Vector2(10, r.size.y - 12), num, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, PixelArt.C["text"] if not locked else PixelArt.C["text_dim"])
 		var status: int = game.level_status(i)
 		if status >= 1:  # звёзды заказа: 1–3
 			for si in 3:
 				var sc := r.position + Vector2(r.size.x - 14 - (2 - si) * 18, 16)
-				_mini_star(sc, 8.0, Color("ffcf3a") if si < status else Color(0, 0, 0, 0.3))
+				_mini_star(sc, 8.0, GameTheme.c("star") if si < status else GameTheme.c("shade", 0.3))
 		elif locked:
 			draw_rect(Rect2(r.position + Vector2(r.size.x - 34, r.size.y - 36), Vector2(20, 16)), PixelArt.C["text_dim"])
 			draw_arc(r.position + Vector2(r.size.x - 24, r.size.y - 38), 7, PI, TAU, 8, PixelArt.C["text_dim"], 3)
@@ -606,7 +607,7 @@ func _draw_howto(font: Font) -> void:
 				draw_texture_rect(PixelArt.gauge("ok"), r, false)
 				var t := "3/2"
 				var tw := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-				draw_string(font, r.get_center() + Vector2(-tw / 2, 8), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("2a1f1d"))
+				draw_string(font, r.get_center() + Vector2(-tw / 2, 8), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, GameTheme.c("ink"))
 			"drop":
 				draw_texture_rect(PixelArt.pipe(0b0101), r, false)
 				draw_texture_rect(PixelArt.drop(), Rect2(r.get_center() + Vector2(-12, -64), Vector2(24, 30)), false)
