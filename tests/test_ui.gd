@@ -645,8 +645,11 @@ func test_buttons_game_style() -> bool:
 		check(cont != null, "%s: на главной есть «Продолжить»" % lang)
 		if cont != null:
 			check(not cont.text.contains("·") and not cont.text.to_lower().contains("30"), "%s: без номера заказа — %s" % [lang, cont.text])
-			var bg: Color = cont.get_theme_stylebox("normal").bg_color
-			check(bg.is_equal_approx(Color(UiStyle.KIT["primary"][0])), "%s: «Продолжить» — медь из палитры игры, не зелёная" % lang)
+			# T-60: цвет кнопки — жидкость в стеклянной трубке (слой Liquid), фон стиля прозрачный
+			var liq: Color = cont.get_meta("liquid", Color.BLACK)
+			check(liq.is_equal_approx(Color(UiStyle.KIT["primary"][0])), "%s: «Продолжить» налита водой из палитры игры" % lang)
+			check(cont.has_node("Liquid") and cont.get_node("Liquid").show_behind_parent, "%s: жидкость под текстом" % lang)
+			check(cont.get_meta("live", false), "%s: вода в «Продолжить» живая" % lang)
 		for b in [m.btn_menu, m.btn_undo, m.btn_reset, m.btn_next]:
 			check(_text_fits(b, UiStyle), "%s: нижняя кнопка «%s» влезает" % [lang, b.text])
 	m.set_lang("ru")
@@ -771,3 +774,58 @@ func menu_flow_home_nav(m) -> void:
 	m.menu.open("home")
 	m.menu.home_gear.pressed.emit()
 	check_eq(m.menu.screen, "settings", "шестерёнка открывает настройки")
+
+
+## T-60 «Стекло и медь»: кнопки — стеклянные трубки, цвет в жидкости под текстом.
+func test_glass_buttons() -> bool:
+	var m := _make()
+	m.menu.open("home")
+	for b in m.menu._buttons:
+		if not b.has_meta("hl"):
+			continue
+		check(b.has_node("Liquid"), "«%s»: есть слой жидкости" % b.text)
+		if b.has_node("Liquid"):
+			var layer: Control = b.get_node("Liquid")
+			check(layer.show_behind_parent, "«%s»: жидкость под текстом" % b.text)
+			check(layer.mouse_filter == Control.MOUSE_FILTER_IGNORE, "«%s»: слой не ловит касания" % b.text)
+		check(b.get_theme_stylebox("normal").bg_color.a < 0.01, "«%s»: фон стиля прозрачный — видно стекло" % b.text)
+	check(m.menu.home_card.get_meta("empty_glass", false), "карточка тура — пустое стекло, прогресс в трубке")
+	m.queue_free()
+	return ok()
+
+
+## T-60: вода заливает трубы волной — от высокого напора к низкому, сухие клетки — 0.
+func test_fill_wave() -> bool:
+	var GlassPipe = load("res://game/ui/glass_pipe.gd")
+	var w: Dictionary = GlassPipe.widths(100.0)
+	check(w["out"] > w["glass"] and w["glass"] > w["water"] and w["water"] > w["streak"], "толщины: контур > стекло > вода > блик")
+	var m := _make()
+	var lv = m.level
+	for i in lv.w * lv.h:  # собрать решение — вода по всей сети
+		if lv.is_rotatable(i):
+			lv.rots[i] = lv.solution[i]
+	m._refresh()
+	var bv = m.board
+	bv.set_result({})
+	bv.set_result(m.result)
+	var r: Dictionary = m.result
+	var wet := []
+	for i in m.level.w * m.level.h:
+		if r["wet"][i] == 1:
+			wet.append(i)
+		else:
+			check_eq(bv.wet_amount(i), 0.0, "сухая клетка %d не залита" % i)
+	check(wet.size() >= 2, "в первом заказе есть мокрые клетки")
+	for a in wet:
+		for b in wet:
+			if int(r["cell_p"][a]) > int(r["cell_p"][b]) and int(r["cell_p"][b]) >= 0:
+				check(float(bv._wet_since[a]) <= float(bv._wet_since[b]), "клетка %d (напор выше) заливается не позже %d" % [a, b])
+	var top: int = wet[0]
+	for i in wet:
+		if int(r["cell_p"][i]) > int(r["cell_p"][top]):
+			top = i
+	check(bv.wet_amount(top) < 1.0, "сразу после хода вода ещё течёт")
+	bv._wet_since[top] = bv.now() - 1.0
+	check_eq(bv.wet_amount(top), 1.0, "через секунду клетка залита полностью")
+	m.queue_free()
+	return ok()

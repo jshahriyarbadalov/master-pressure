@@ -242,6 +242,12 @@ func _draw() -> void:
 		band.corner_radius_bottom_left = 0
 		band.corner_radius_bottom_right = 0
 		band.draw(get_canvas_item(), Rect2(card.position + Vector2(4, 4), Vector2(card.size.x - 8, HEAD_H - 4)))
+		# T-60: медные хомуты по краям шапки — карточка «прикручена» к трубе
+		for cx in [card.position.x + 4.0, card.end.x - 14.0]:
+			var cr := Rect2(cx, card.position.y + 2, 10, HEAD_H)
+			draw_rect(cr.grow(2), GameTheme.g("outline"))
+			draw_rect(cr, GameTheme.g("copper"))
+			draw_rect(Rect2(cr.position, Vector2(3, cr.size.y)), GameTheme.g("copper_hi"))
 	elif UiStyle.flag("paper_edge"):
 		draw_rect(Rect2(card.position + Vector2(10, HEAD_H + 2), Vector2(card.size.x - 20, 2)), Color(UiStyle.col("card_border"), 0.5))
 	else:
@@ -273,7 +279,7 @@ func _draw() -> void:
 		_badge(rr.position + Vector2(26, ROW_H / 2), st)
 		var cnt: Label = r["cnt"]
 		var pill := Rect2(cnt.position + Vector2(-4, 0), Vector2(cnt.size.x + 8, 36))
-		var pc := GREEN if st == "ok" else (RED if st == "fail" else UiStyle.col("ink_dim"))
+		var pc := GREEN if st == "ok" else (RED if st == "fail" else GameTheme.g("glass"))
 		var ps := UiStyle.panel("row")
 		ps.bg_color = pc
 		ps.set_corner_radius_all(18)

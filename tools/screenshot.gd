@@ -50,6 +50,10 @@ func _initialize() -> void:
 			main.menu.open(main.menu.screen)
 		if String(a["winter"]) != "off" and int(a["winter"]) > 0:
 			main.play_winter(int(a["winter"]) - 1)
+	if a.has("tutorial"):  # обучение с подсказкой-коучем
+		main.start_tutorial()
+	if a.has("daily"):  # заказ дня
+		main.play_daily(load("res://game/logic/daily.gd").today_key())
 	if a.has("money"):  # кошелёк для кадра (подсказка активна при ≥ 20)
 		main.money = int(a["money"])
 		main._update_info()
