@@ -584,6 +584,7 @@ func _draw() -> void:
 			_draw_tiles(font)
 		"settings":
 			_draw_header(font, _t("btn_settings"), "")
+			_draw_settings_card(font)
 		"reset":
 			_draw_wallet(font)
 			draw_multiline_string(font, Vector2(32, 150), _t("reset_title"), HORIZONTAL_ALIGNMENT_LEFT, size.x - 64, 48, 2, PixelArt.C["text"])
@@ -620,6 +621,28 @@ var _gauge_taps := 0
 
 
 ## Базовая линия заголовка.
+## Настройки: пустой верх занимает карточка мастера — название игры и итог работы.
+func _draw_settings_card(font: Font) -> void:
+	var top := 130.0
+	var bottom := size.y - 7 * (88.0 + 14.0) - 14.0 - 24.0
+	if bottom - top < 200.0:
+		return
+	var c := Vector2(size.x / 2.0, (top + bottom) / 2.0)
+	var title := _t("app_title")
+	var tw := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x
+	draw_string(font, Vector2(c.x - tw / 2 + 4, c.y - 36 + 4), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 64, PixelArt.C["pipe_dark"])
+	draw_string(font, Vector2(c.x - tw / 2, c.y - 36), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 64, PixelArt.C["copper_ui"])
+	var sub := _t("app_subtitle")
+	var sw := font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
+	draw_string(font, Vector2(c.x - sw / 2, c.y + 4), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, PixelArt.C["text_dim"])
+	var stars := 0
+	for k in game.done:
+		stars += int(game.done[k])
+	var st := _t("settings_stats", {"d": game.done.size(), "n": game.levels.size(), "s": stars})
+	var stw := font.get_string_size(st, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
+	draw_string(font, Vector2(c.x - stw / 2, c.y + 56), st, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, PixelArt.C["text"])
+
+
 func _title_y() -> float:
 	return 150.0 + size.y * 0.02
 

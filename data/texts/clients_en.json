@@ -294,6 +294,7 @@
   },
   "fail_what": {
    "no_leaks": "it leaks in {v} places — the client asked for no leaks",
+   "no_leaks_one": "it leaks in {v} place — the client asked for no leaks",
    "max_tees": "there are {v} junctions, and only {n} are allowed",
    "max_pipes": "there are {v} pipes, and only {n} are allowed",
    "tap_min": "the marked tap has {v}, and it needs {n}"
@@ -301,6 +302,7 @@
   "lang_name": "English",
   "app_title": "PIPE PRESSURE",
   "app_subtitle": "plumber on call",
+  "settings_stats": "Orders done: {d} of {n} · stars: {s}",
   "btn_continue": "Continue",
   "btn_orders": "Orders",
   "btn_settings": "Settings",
