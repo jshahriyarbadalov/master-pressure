@@ -169,7 +169,7 @@ static func icon(theme: String) -> ImageTexture:
 	return t
 
 
-## Монета ₼ 8×8 и звезда бонуса 8×8, значок «внимание» 8×8.
+## Золотая монета 8×8 (тот же рисунок — знак в assets/fonts/coin.ttf) и звезда бонуса 8×8, значок «внимание» 8×8.
 static func small(name: String) -> ImageTexture:
 	var key := "small_" + name
 	if _cache.has(key):

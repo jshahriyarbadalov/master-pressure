@@ -116,7 +116,7 @@ func test_golden_pipes() -> bool:
 
 
 
-## Босс: заставка, «золотой вентиль» (+50 ₼, один раз), награда за главу.
+## Босс: заставка, «золотой вентиль» (+50 монет, один раз), награда за главу.
 func test_boss_valve_and_chapter() -> bool:
 	var m := _make()
 	m.popup_delay = 0.0
@@ -132,7 +132,7 @@ func test_boss_valve_and_chapter() -> bool:
 	check_eq(m.board.valve, v, "вентиль нарисован на поле")
 	var money0: int = m.money
 	check(m.tap_cell(v), "касание вентиля засчитано")
-	check(m.money == money0 + 50 and m.valves.has(0) and m.board.valve == -1, "+50 ₼, вентиль найден")
+	check(m.money == money0 + 50 and m.valves.has(0) and m.board.valve == -1, "+50 монет, вентиль найден")
 	check(not m.tap_cell(v), "второй раз — ничего")
 	# глава: отметить 9 заказов и выиграть босса
 	for i in 9:
@@ -152,6 +152,6 @@ func test_boss_valve_and_chapter() -> bool:
 			g += 1
 	check(m.won, "босс побеждён")
 	check(m.chapters_done.has(0), "глава 1 закрыта")
-	check(m.money >= before + int(m.level.order["pay"]) + 100, "оплата босса и +100 ₼ за главу")
+	check(m.money >= before + int(m.level.order["pay"]) + 100, "оплата босса и +100 монет за главу")
 	m.queue_free()
 	return ok()

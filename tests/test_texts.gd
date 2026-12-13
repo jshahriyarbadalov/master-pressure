@@ -82,3 +82,21 @@ func test_texts_for_order() -> bool:
 	check_eq(t.hard_text({"client_id": 1}), "", "без условия — пусто")
 	check(t.ui("pay", {"pay": 50}).contains("50"), "строка интерфейса")
 	return ok()
+
+
+## 1.0.7: валюта — золотые монеты. Знака «₼» нет ни в одном языке, деньги в
+## текстах — «{coin}», а ui() превращает его в знак монеты из шрифта.
+func test_gold_coins_no_currency_sign() -> bool:
+	var keys := ["pay", "done", "done_bonus", "wallet", "btn_hint", "not_enough", "valve_found", "chapter_done"]
+	for l in OrderTexts.LANGS:
+		var raw := FileAccess.get_file_as_string("res://data/texts/clients_%s.json" % l)
+		check(not raw.contains("₼"), "%s: нет знака ₼" % l)
+		var t = OrderTexts.new(l)
+		for k in keys:
+			check(String(t.data["ui"][k]).contains(OrderTexts.COIN_TOKEN), "%s.%s: монета {coin}" % [l, k])
+			var s: String = t.ui(k, {"pay": 50, "money": 7, "cost": 20, "n": 5, "k": 1, "name": "X"})
+			check(s.contains(OrderTexts.COIN) and not s.contains("{coin}"), "%s.%s: знак монеты подставлен" % [l, k])
+		check(t.ui("btn_hint", {"cost": 20}).contains("20 " + OrderTexts.COIN), "%s: «20 монета» не разрываются" % l)
+	check_eq(OrderTexts.money(80), "80 " + OrderTexts.COIN, "число с монетой")
+	check_eq(OrderTexts.money(5, "+"), "+5 " + OrderTexts.COIN, "+число с монетой")
+	return ok()

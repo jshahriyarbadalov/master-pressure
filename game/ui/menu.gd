@@ -8,6 +8,7 @@ signal settings_changed
 
 const PixelArt = preload("res://game/ui/pixel_art.gd")
 const Themes = preload("res://game/ui/themes.gd")
+const OrderTexts = preload("res://game/logic/order_texts.gd")
 
 const TILE := 112.0
 const COLS := 5
@@ -198,10 +199,10 @@ var _shop_ids := []
 func _build_shop() -> void:
 	_shop_ids = []
 	var gap := 12.0
-	var cols := 3
+	var cols := 4  # 1.0.8: по 8 труб и 8 цветов воды — два ряда на раздел, без прокрутки
 	var tile := minf(150.0, (size.x - gap * (cols + 1)) / cols)
 	var left := (size.x - (cols * tile + (cols - 1) * gap)) / 2.0
-	var y := size.y * 0.28
+	var y := size.y * 0.2
 	for kind in ["pipe", "water"]:
 		y += 50.0  # подпись раздела
 		var ids := Shop.ITEMS.filter(func(it): return it[1] == kind).map(func(it): return it[0])
@@ -247,7 +248,7 @@ func _draw_shop(font: Font) -> void:
 		draw_texture_rect(PixelArt.channel(0b0110), pr, false, PixelArt.water_color(0.7, wat))
 		var name: String = names[id]
 		draw_string(font, r.position + Vector2(8, r.size.y - 36), name, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16, 22, PixelArt.C["text"])
-		var label := _t("shop_selected") if sel else (_t("shop_owned") if have else (_t("shop_egg") if Shop.secret(id) else "%d ₼" % Shop.price(id)))
+		var label := _t("shop_selected") if sel else (_t("shop_owned") if have else (_t("shop_egg") if Shop.secret(id) else OrderTexts.money(Shop.price(id))))
 		var col := Color("f2c14e") if sel else (Color("57c785") if have else (PixelArt.C["text"] if game.money >= Shop.price(id) else Color("e4573d")))
 		draw_string(font, r.position + Vector2(8, r.size.y - 10), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16, 22, col)
 
@@ -380,7 +381,7 @@ func _draw_header(font: Font, title: String, sub: String) -> void:
 
 
 func _draw_wallet(font: Font) -> void:
-	var txt := "%d ₼" % int(game.money)
+	var txt := "%d" % int(game.money)  # монета нарисована слева
 	var w := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
 	draw_texture_rect(Themes.small("coin"), Rect2(size.x - w - 76, 40, 32, 32), false)
 	draw_string(font, Vector2(size.x - w - 32, 68), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, PixelArt.C["text"])

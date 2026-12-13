@@ -1,5 +1,6 @@
 ## Скриншот экрана игры (нужен дисплей, например xvfb-run):
 ##   xvfb-run -s "-screen 0 720x1280x24" godot --rendering-driver opengl3 --resolution 720x1280 -s tools/screenshot.gd -- --out shot.png [--level N] [--solve K]
+##   [--money N] [--toast ключ_строки] [--lang ru|az|en] [--win 1] [--almost 1] [--menu экран]
 ## --solve K — докрутить первые K поворачиваемых клеток до решения (показать воду).
 extends SceneTree
 
@@ -43,6 +44,11 @@ func _initialize() -> void:
 	if a.has("level"):
 		main.index = int(a["level"])
 		main._load_current()
+	if a.has("money"):  # кошелёк для кадра (подсказка активна при ≥ 20)
+		main.money = int(a["money"])
+		main._update_info()
+	if a.has("toast"):  # всплывающая строка, например --toast not_enough
+		main.show_toast(main.texts.ui(String(a["toast"]), {"n": 55, "k": 2, "name": "Баку"}))
 	if a.has("almost"):
 		# решить заказ, кроме последнего касания — его сделаем в кадре (видно пружинку и победу)
 		var Order2 = load("res://game/logic/order.gd")
