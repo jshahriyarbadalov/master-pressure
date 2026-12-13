@@ -282,8 +282,8 @@ func test_menu_flow() -> bool:
 	var texts: Array = menu._buttons.map(func(b): return b.text)
 	check(texts.any(func(t): return t.begins_with("Заказ дня №")), "есть плитка заказа дня")
 	check(texts.has("Продолжить"), "есть «Продолжить» (T-51: без номера заказа)")
-	for t in ["Мастерская", "Вызов", "Заказы"]:
-		check(texts.has(t), "в нижнем ряду «%s»" % t)
+	var caps: Array = menu.home_icons.map(func(b): return String(b.get_meta("caption", "")))
+	check_eq(caps, ["Мастерская", "Вызов", "Заказы"], "нижний ряд — квадратные иконки с подписями")
 	# открыт только первый заказ
 	menu.open("orders")
 	check_eq(menu._tiles.size(), 11, "первая глава — «0 · Обучение» и 10 заказов")
@@ -714,7 +714,7 @@ func test_winter_event_flow() -> bool:
 			check(m.popup.visible and m.popup._buttons.size() == 2, "в окне есть «Дальше»")
 	check(m.owned.has("frost") and m.look["water"] == "frost", "все 7 — «Морозная» вода")
 	m.menu.open("home")
-	check(m.menu._buttons.any(func(b): return b.text == "Новый год\n7/7"), "счётчик 7/7")
+	check(m.menu._buttons.any(func(b): return b.text == "Новый год\n7 / 7"), "счётчик 7/7")
 	Winter.force = -1
 	m.queue_free()
 	return ok()
@@ -745,7 +745,10 @@ func test_home_layout() -> bool:
 					if b != cont:
 						check(b.size.x * b.size.y <= cont.size.x * cont.size.y, "%s: «Продолжить» — самая крупная" % lang)
 			check(menu.home_gear != null and menu.home_gear.position.y < 120, "%s: шестерёнка сверху" % lang)
-			check(menu.home_card != null and menu.home_card.position.y < cont.position.y, "%s: карточка прогресса над «Продолжить»" % lang)
+			check(menu.home_card != null and menu.home_card.position.y < cont.position.y, "%s: карточка тура над «Продолжить»" % lang)
+			check(menu.home_card.position.y < menu.size.y * 0.45, "%s: плитки и карточка сразу под заголовком, как в макете" % lang)
+			for ib in menu.home_icons:
+				check(ib.position.y > cont.position.y and ib.size.y < cont.size.y, "%s: квадратные иконки под «Продолжить»" % lang)
 			var tiles: Array = menu._buttons.filter(func(b): return b.position.y < menu.home_card.position.y and b != menu.home_gear)
 			check_eq(tiles.size(), 2 if ev > 0 else 1, "%s: плиток %s" % [lang, "событие + заказ дня" if ev > 0 else "только заказ дня"])
 			var rects := []

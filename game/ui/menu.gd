@@ -106,87 +106,107 @@ func _rebuild() -> void:
 	queue_redraw()
 
 
-## T-63 (1.0.10): главный экран — выбран владельцем 13.12.
-## Сверху: шестерёнка и монеты, заголовок с трубой. Затем плитки события и заказа
-## дня, карточка прогресса (глава, «34/60», полоска; тап — заказы, позже — карта тура).
-## Внизу: широкая «Продолжить» и ряд подписанных иконок — Мастерская, Вызов, Заказы.
+## T-63 (1.0.10): главный экран — ровно по макету, выбранному владельцем 13.12.
+## Сверху вниз: шестерёнка и монеты; «ДАВЛЕНИЕ» + «мастер по вызову»; плитки события
+## и заказа дня (иконка, две строки, текст слева); карточка «Мировой тур · Баку» с главой,
+## «N/60» и полоской (тап — заказы, позже — карта); пустое место; широкая «▶ Продолжить»;
+## ряд квадратных иконок с подписями под ними: Мастерская, Вызов, Заказы.
 const HOME_PAD := 14.0
-var home_card: Button = null   ## карточка прогресса (для тестов и отрисовки)
+var home_card: Button = null   ## карточка тура (для тестов и отрисовки)
 var home_gear: Button = null
+var home_icons: Array[Button] = []  ## нижний ряд: подпись — в meta "caption"
 
 
-func _icon_btn(icon: String, text: String, cb: Callable, kind := "normal", font := 20) -> Button:
+func _ui_icon(name: String, col: Color, scale := 3) -> Texture2D:
+	return PixelArt.ui_icon(name, col, scale)
+
+
+## Плитка: иконка слева, две строки текста слева.
+func _tile(icon: String, text: String, cb: Callable, kind: String) -> Button:
 	var b := _button(text, cb, false, kind)
-	b.icon = PixelArt.ui_icon(icon, load("res://game/ui/ui_style.gd").text_color(), 3)
-	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	b.set_meta("fit_base", font)
+	b.icon = _ui_icon(icon, load("res://game/ui/ui_style.gd").text_color())
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.add_theme_constant_override("h_separation", 14)
+	b.set_meta("fit_base", 24)
 	b.remove_meta("fit_key")
-	for st in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var sb := b.get_theme_stylebox(st)
-		if sb is StyleBoxFlat:
-			sb.content_margin_top = 18
-			sb.content_margin_bottom = 10
 	return b
 
 
-## Верх блока плиток: под трубой заголовка.
-func _home_top() -> float:
-	return gauge_rect().end.y + 28.0
+## Квадрат с иконкой; подпись рисуется под ним (_draw_icon_captions).
+func _icon_box(icon: String, caption: String, cb: Callable) -> Button:
+	var b := _button("", cb)
+	b.icon = _ui_icon(icon, load("res://game/ui/ui_style.gd").text_color(), 4)
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	b.set_meta("caption", caption)
+	home_icons.append(b)
+	return b
 
 
 func _build_home() -> void:
 	var W := size.x
 	var pad := HOME_PAD
 	var next: int = game.next_unsolved()
+	home_icons.clear()
 	# шестерёнка — Настройки (редкое действие — иконка в углу)
-	home_gear = _icon_btn("gear", "", func(): open("settings"))
+	home_gear = _icon_box("gear", "", func(): open("settings"))
+	home_icons.erase(home_gear)
 	home_gear.position = Vector2(pad, 22)
-	home_gear.size = Vector2(76, 76)
-	home_gear.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
-	# плитки: событие и заказ дня (нет события — заказ дня во всю ширину)
-	var tile_h := 124.0
-	var card_h := 120.0
-	var cont_h := 136.0  # самая крупная кнопка экрана
-	var cont_top := size.y - pad - 112.0 - pad - cont_h
-	var block := tile_h + pad + card_h
-	var y := _home_top() + maxf(0.0, (cont_top - _home_top() - block) * 0.35)
+	home_gear.size = Vector2(72, 72)
+	# плитки сразу под заголовком
+	var y := _title_y() + 84.0
+	var tile_h := 116.0
 	var tiles: Array = []
 	if _winter_on():
 		var Winter = load("res://game/logic/winter.gd")
-		tiles.append(_button("%s\n%d/%d" % [_t("tile_winter"), Winter.done_count(game.daily), Winter.COUNT], func(): open("winter_orders"), false, "festive"))
+		tiles.append(_tile("snow", "%s\n%d / %d" % [_t("tile_winter"), Winter.done_count(game.daily), Winter.COUNT], func(): open("winter_orders"), "festive"))
 	tiles.append(_daily_button())
 	var tw := (W - pad * (tiles.size() + 1)) / tiles.size()
 	for k in tiles.size():
 		var b: Button = tiles[k]
-		b.set_meta("fit_base", 26)
 		b.position = Vector2(pad + k * (tw + pad), y)
 		b.size = Vector2(tw, tile_h)
-	# карточка прогресса: рисуется поверх своей кнопки (_draw_card)
+	# карточка «Мировой тур»: рисуется поверх своей кнопки (_draw_card)
 	y += tile_h + pad
 	home_card = _button("", func(): open("orders"), false, "card")
 	home_card.position = Vector2(pad, y)
-	home_card.size = Vector2(W - 2 * pad, card_h)
+	home_card.size = Vector2(W - 2 * pad, 128)
 	home_card.draw.connect(_draw_card.bind(home_card))
-	# низ: ряд иконок, над ним — главная «Продолжить»
-	var icon_h := 112.0
-	var iy := size.y - pad - icon_h
-	var row := [_icon_btn("wrench", _t("btn_shop"), func(): open("shop")),
-		_icon_btn("duel", _t("icon_challenge"), func(): open("challenge")),
-		_icon_btn("orders", _t("btn_orders"), func(): open("orders"))]
-	var iw := (W - pad * 4) / 3.0
+	# низ: квадратные иконки с подписями, над ними — «Продолжить», самая крупная
+	var box := 84.0
+	var cap_h := 40.0
+	var by := size.y - pad - cap_h - box
+	var bw := (W - pad * 4) / 3.0
+	var row := [_icon_box("wrench", _t("btn_shop"), func(): open("shop")),
+		_icon_box("duel", _t("icon_challenge"), func(): open("challenge")),
+		_icon_box("orders", _t("btn_orders"), func(): open("orders"))]
 	for k in 3:
-		row[k].position = Vector2(pad + k * (iw + pad), iy)
-		row[k].size = Vector2(iw, icon_h)
+		row[k].position = Vector2(pad + k * (bw + pad), by)
+		row[k].size = Vector2(bw, box)
+	var cont_h := 140.0
 	var cont := _button(_t("btn_continue"), func(): play_requested.emit(next), true)  # T-51: без номера заказа
-	cont.icon = PixelArt.ui_icon("next", load("res://game/ui/ui_style.gd").text_color(), 3)
 	cont.set_meta("fit_base", 36)
 	cont.remove_meta("fit_key")
-	cont.position = Vector2(pad, iy - pad - cont_h)
+	cont.position = Vector2(pad, by - pad - 8 - cont_h)
 	cont.size = Vector2(W - 2 * pad, cont_h)
+	cont.draw.connect(_draw_play_mark.bind(cont))
 
 
-## Карточка прогресса: «Глава 4 · Низами», справа «34/60», полоска.
+## ▶ слева от текста «Продолжить» — вместе по центру, как в макете.
+func _draw_play_mark(b: Button) -> void:
+	if not is_instance_valid(b):
+		return
+	var font := b.get_theme_font("font")
+	var fs := b.get_theme_font_size("font_size")
+	var tw := font.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var s := fs * 0.62
+	var cx := b.size.x / 2.0 - tw / 2.0 - s - 10.0
+	var cy := b.size.y / 2.0 + (4.0 if b.get_draw_mode() in [BaseButton.DRAW_PRESSED, BaseButton.DRAW_HOVER_PRESSED] else 0.0)
+	b.draw_colored_polygon(PackedVector2Array([Vector2(cx, cy - s / 2), Vector2(cx + s * 0.9, cy), Vector2(cx, cy + s / 2)]), load("res://game/ui/ui_style.gd").text_color())
+
+
+## Карточка: «Мировой тур · Баку» ›, ниже «Глава 4 · Низами» и «34/60», полоска.
 func _draw_card(b: Button) -> void:
 	if not is_instance_valid(b):
 		return
@@ -194,21 +214,33 @@ func _draw_card(b: Button) -> void:
 	var w := b.size.x
 	var ch: int = game.next_unsolved() / 10
 	var names: Array = game.texts.ui_list("chapters")
-	var title := _t("chapter_title", {"n": ch + 1, "name": names[ch] if ch < names.size() else ""})
+	var head := _t("tour_card", {"city": _t("city_baku")})
+	b.draw_texture_rect(_ui_icon("map", PixelArt.C["text"]), Rect2(22, 16, 36, 36), false)
+	b.draw_string(font, Vector2(70, 44), head, HORIZONTAL_ALIGNMENT_LEFT, w - 120, 28, PixelArt.C["text"])
+	b.draw_string(font, Vector2(w - 44, 46), "›", HORIZONTAL_ALIGNMENT_LEFT, -1, 40, PixelArt.C["text_dim"])
+	var sub := _t("chapter_title", {"n": ch + 1, "name": names[ch] if ch < names.size() else ""})
 	var d: int = game.solved_count()
 	var n: int = game.levels.size()
 	var right := "%d/%d" % [d, n]
-	var rw := font.get_string_size(right, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
-	var tfs := 28
-	while tfs > 16 and font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, tfs).x > w - rw - 90:
-		tfs -= 1
-	b.draw_texture_rect(PixelArt.ui_icon("orders", PixelArt.C["text_dim"], 3), Rect2(24, 24, 36, 36), false)
-	b.draw_string(font, Vector2(72, 54), title, HORIZONTAL_ALIGNMENT_LEFT, -1, tfs, PixelArt.C["text"])
-	b.draw_string(font, Vector2(w - rw - 24, 54), right, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, PixelArt.C["text_dim"])
-	var bar := Rect2(24, 82, w - 48, 14)
+	var rw := font.get_string_size(right, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+	b.draw_string(font, Vector2(24, 84), sub, HORIZONTAL_ALIGNMENT_LEFT, w - rw - 64, 24, PixelArt.C["text_dim"])
+	b.draw_string(font, Vector2(w - rw - 24, 84), right, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, PixelArt.C["text_dim"])
+	var bar := Rect2(24, 100, w - 48, 12)
 	b.draw_rect(bar, GameTheme.c("shade", 0.35))
 	if n > 0:
 		b.draw_rect(Rect2(bar.position, Vector2(bar.size.x * float(d) / n, bar.size.y)), GameTheme.kit("primary", 1))
+
+
+## Подписи под квадратными иконками нижнего ряда.
+func _draw_icon_captions(font: Font) -> void:
+	for b in home_icons:
+		if not is_instance_valid(b):
+			continue
+		var cap := String(b.get_meta("caption", ""))
+		var fs := 22
+		while fs > 14 and font.get_string_size(cap, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > b.size.x:
+			fs -= 1
+		draw_string(font, Vector2(b.position.x, b.position.y + b.size.y + 30), cap, HORIZONTAL_ALIGNMENT_CENTER, b.size.x, fs, PixelArt.C["text_dim"])
 
 
 ## ---------- Новогоднее событие (T-52) ----------
@@ -284,8 +316,8 @@ func _daily_button() -> Button:
 	var n: int = Daily.number(key)
 	var top := _t("btn_daily", {"n": n})
 	if game.daily.has(key):
-		return _button(top + "\n" + _t("tile_daily_done", {"s": game.daily_streak()}), func(): game.share_daily(key), false, "water")
-	return _button(top + "\n" + _t("tile_daily_new"), func(): game.play_daily(key), false, "water")
+		return _tile("calendar", top + "\n" + _t("tile_daily_done", {"s": game.daily_streak()}), func(): game.share_daily(key), "water")
+	return _tile("calendar", top + "\n" + _t("tile_daily_new"), func(): game.play_daily(key), "water")
 
 
 ## Заказы по главам (T-46): 10 заказов главы — 5×2 плиток, листаются стрелками.
@@ -551,22 +583,22 @@ func _draw_wallet(font: Font) -> void:
 	draw_string(font, Vector2(size.x - w - 32, 68), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, PixelArt.C["text"])
 
 
-## Заголовок: «ДАВЛЕНИЕ» и труба, по которой бежит вода.
-## Пасхалка «Мастер»: 7 касаний по манометру в заголовке — секретный заказ.
+## Заголовок «ДАВЛЕНИЕ» и подпись «мастер по вызову» (T-63: без трубы — как в макете).
+## Пасхалка «Мастер»: 7 касаний по заголовку — секретный заказ.
+## После третьего касания заголовок «наливается водой» — намёк, что тут что-то есть.
 var _gauge_taps := 0
 
 
-## Прямоугольник манометра в трубе заголовка (та же раскладка, что в _draw_title).
-func gauge_rect() -> Rect2:
-	var cell := 80.0
-	var count := int(size.x / cell)
-	var x0 := (size.x - count * cell) / 2
-	return Rect2(x0 + (count - 1) * cell, _title_y() + 68.0, cell, cell)
-
-
-## Базовая линия заголовка «ДАВЛЕНИЕ» (T-63: выше, чтобы под ним уместились плитки).
+## Базовая линия заголовка.
 func _title_y() -> float:
-	return 100.0 + size.y * 0.07
+	return 150.0 + size.y * 0.02
+
+
+## Прямоугольник заголовка — сюда нужно касаться для пасхалки.
+func gauge_rect() -> Rect2:
+	var font := get_theme_default_font()
+	var tw := font.get_string_size(_t("app_title"), HORIZONTAL_ALIGNMENT_LEFT, -1, 72).x
+	return Rect2((size.x - tw) / 2.0, _title_y() - 64.0, tw, 76.0)
 
 
 func _gui_input(e: InputEvent) -> void:
@@ -588,32 +620,13 @@ func _draw_title(font: Font) -> void:
 	var fs := 72
 	var tw := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var ty := _title_y()
+	var col: Color = PixelArt.C["copper_ui"] if _gauge_taps < 3 else PixelArt.water_color(1.0)
 	draw_string(font, Vector2((size.x - tw) / 2 + 4, ty + 4), title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, PixelArt.C["pipe_dark"])
-	draw_string(font, Vector2((size.x - tw) / 2, ty), title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, PixelArt.C["copper_ui"])
+	draw_string(font, Vector2((size.x - tw) / 2, ty), title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 	var sub := _t("app_subtitle")
 	var sw := font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
 	draw_string(font, Vector2((size.x - sw) / 2, ty + 44), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, PixelArt.C["text_dim"])
-	# труба через весь экран: бак → прямые → кран-манометр
-	var cell := 80.0
-	var y := gauge_rect().position.y
-	var count := int(size.x / cell)
-	var x0 := (size.x - count * cell) / 2
-	var t := Time.get_ticks_msec() / 1000.0
-	for k in count:
-		var r := Rect2(x0 + k * cell, y, cell, cell)
-		if k == 0:
-			draw_texture_rect(PixelArt.pipe(0b0010), r, false)
-			draw_texture_rect(PixelArt.channel(0b0010), r, false, PixelArt.water_color(1.0))
-			draw_texture_rect(PixelArt.tank(), r, false)
-		elif k == count - 1:
-			# после каждого касания стрелка «давления» краснеет — намёк, что тут что-то есть
-			draw_texture_rect(PixelArt.gauge("ok" if _gauge_taps < 3 else "low"), r, false)
-		else:
-			draw_texture_rect(PixelArt.pipe(0b1010), r, false)
-			var wave := 0.82 + 0.18 * sin(t * 6.0 - k * 0.9)
-			var c := PixelArt.water_color(1.0 - float(k) / count)
-			draw_texture_rect(PixelArt.channel(0b1010), r, false, Color(c.r * wave, c.g * wave, c.b * wave))
-	# T-63: «выполнено N из M» — теперь в карточке прогресса
+	_draw_icon_captions(font)
 
 
 func _mini_star(c: Vector2, r: float, col: Color) -> void:

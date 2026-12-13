@@ -445,7 +445,9 @@
   "reset_title": "İrəliləyiş sıfırlansın?",
   "reset_text": "Bütün sifarişlər, ulduzlar, sikkələr və alışlar silinəcək. Bunu geri qaytarmaq olmaz.",
   "btn_cancel": "Ləğv et",
-  "btn_reset_do": "Sıfırla"
+  "btn_reset_do": "Sıfırla",
+  "tour_card": "Dünya turu · {city}",
+  "city_baku": "Bakı"
  },
  "secret": {
   "master": {

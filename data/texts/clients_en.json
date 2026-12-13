@@ -445,7 +445,9 @@
   "reset_title": "Reset progress?",
   "reset_text": "All orders, stars, coins and purchases will be lost. This can't be undone.",
   "btn_cancel": "Cancel",
-  "btn_reset_do": "Reset"
+  "btn_reset_do": "Reset",
+  "tour_card": "World tour · {city}",
+  "city_baku": "Baku"
  },
  "secret": {
   "master": {
