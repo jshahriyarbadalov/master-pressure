@@ -845,3 +845,30 @@ func test_bar_buttons() -> bool:
 	check(m.btn_next.disabled and String(m.btn_next.get_meta("badge", "")) != "", "денег нет — ценник виден, кнопка неактивна")
 	m.queue_free()
 	return ok()
+
+
+## Мелкие правки: «в 1 месте», окно открытое до раскладки, высота окна по содержимому.
+func test_small_polish() -> bool:
+	var m := _make()
+	m.set_lang("ru")
+	var one: String = m.texts.fail_text({"type": "no_leaks", "value": 1, "n": 0})
+	check(one.contains("в 1 месте") and not one.contains("местах"), "ru: «в 1 месте» — " + one)
+	check(m.texts.fail_text({"type": "no_leaks", "value": 3, "n": 0}).contains("в 3 местах"), "ru: «в 3 местах»")
+	check(m.texts.fail_text({"type": "no_leaks", "value": 11, "n": 0}).contains("в 11 местах"), "ru: «в 11 местах»")
+	m.set_lang("en")
+	check(m.texts.fail_text({"type": "no_leaks", "value": 1, "n": 0}).contains("in 1 place "), "en: «1 place»")
+	m.set_lang("ru")
+	var p = m.popup
+	var real: Vector2 = p.size
+	p.size = Vector2.ZERO  # как при победе до раскладки экрана
+	p.open("win", {"title": "t", "line": "l", "stars": 3, "rows": [["a", 1]], "total": 1}, [["A", "again", "normal"], ["B", "next", "primary"]])
+	p.size = real
+	p.ensure_layout()  # то же делает _draw в первом кадре
+	for b in p._buttons:
+		check(Rect2(Vector2.ZERO, real).encloses(b.get_rect()), "кнопка окна на экране: %s" % b.get_rect())
+		check(p.panel_rect().encloses(b.get_rect()), "кнопка внутри панели")
+	var h_pay: float = p.panel_rect().size.y
+	p.open("win", {"title": "t", "line": "l", "stars": 3, "rows": [["a", "b"]], "total": 0}, [["A", "again", "normal"]])
+	check(p.panel_rect().size.y < h_pay, "повтор без оплаты — окно ниже, без пустоты")
+	m.queue_free()
+	return ok()

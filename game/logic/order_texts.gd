@@ -80,8 +80,22 @@ func measure_text(m: Dictionary) -> String:
 
 ## Реплика при победе без выполненного условия — с конкретными числами.
 func fail_text(m: Dictionary) -> String:
-	var what := String(data["ui"]["fail_what"][m["type"]]).format({"v": m["value"], "n": m["n"]})
+	var fw: Dictionary = data["ui"]["fail_what"]
+	var key := String(m["type"])
+	if fw.has(key + "_one") and is_one(int(m["value"])):
+		key += "_one"  # «течёт в 1 месте», а не «в 1 местах»
+	var what := String(fw[key]).format({"v": m["value"], "n": m["n"]})
 	return String(data["ui"]["hard_failed_detail"]).format({"what": what})
+
+
+## Единственное число для текущего языка: ru — 1, 21, 31… (но не 11); en — 1; az — без форм.
+func is_one(v: int) -> bool:
+	match lang:
+		"ru":
+			return v % 10 == 1 and v % 100 != 11
+		"en":
+			return v == 1
+	return false
 
 
 func ui(key: String, args: Dictionary = {}) -> String:

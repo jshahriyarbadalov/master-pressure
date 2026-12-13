@@ -294,6 +294,7 @@
   },
   "fail_what": {
    "no_leaks": "{v} yerdən sızır — müştəri sızmasız istəyib",
+   "no_leaks_one": "{v} yerdən sızır — müştəri sızmasız istəyib",
    "max_tees": "üçlük {v} dənədir, ən çoxu {n} olar",
    "max_pipes": "boru {v} dənədir, ən çoxu {n} olar",
    "tap_min": "işarəli kranda {v} var, {n} lazımdır"
@@ -301,6 +302,7 @@
   "lang_name": "Azərbaycanca",
   "app_title": "TƏZYİQ",
   "app_subtitle": "çağırışa gələn usta",
+  "settings_stats": "Sifariş: {d} / {n} · ulduz: {s}",
   "btn_continue": "Davam et",
   "btn_orders": "Sifarişlər",
   "btn_settings": "Ayarlar",
