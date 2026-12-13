@@ -437,7 +437,17 @@
   "winter_sub": "7-sini də yerinə yetir — «Şaxtalı» su Emalatxanada",
   "winter_done": "Bütün yeni il sifarişləri! «Şaxtalı» su — Emalatxanada",
   "ice_tip": "Boru buz bağlayıb!\nİlk toxunuş buzu sındırır",
-  "winter_tile": "Sifariş {n}"
+  "winter_tile": "Sifariş {n}",
+  "tile_daily_new": "yeni sifariş",
+  "tile_daily_done": "hazır · seriya {s}",
+  "tile_winter": "Yeni il",
+  "icon_challenge": "Çağırış",
+  "reset_title": "İrəliləyiş sıfırlansın?",
+  "reset_text": "Bütün sifarişlər, ulduzlar, sikkələr və alışlar silinəcək. Bunu geri qaytarmaq olmaz.",
+  "btn_cancel": "Ləğv et",
+  "btn_reset_do": "Sıfırla",
+  "tour_card": "Dünya turu · {city}",
+  "city_baku": "Bakı"
  },
  "secret": {
   "master": {

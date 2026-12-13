@@ -277,12 +277,13 @@ func test_menu_flow() -> bool:
 	var menu = m.menu
 	menu.open("home")
 	check(menu.visible, "меню открыто")
-	check(menu._buttons.size() == 6, "на главном шесть кнопок: заказ дня, продолжить, вызов, заказы, мастерская, настройки")
-	for b in menu._buttons:
-		check(b.position.y >= 1280 * 2.0 / 3.0 - 1, "кнопка «%s» в нижней трети" % b.text)
+	# T-63: шестерёнка, заказ дня, карточка прогресса, «Продолжить», Мастерская, Вызов, Заказы
+	check_eq(menu._buttons.size(), 7, "на главном 7 элементов")
 	var texts: Array = menu._buttons.map(func(b): return b.text)
-	check(texts.any(func(t): return t.begins_with("Заказ дня №")), "есть кнопка заказа дня")
+	check(texts.any(func(t): return t.begins_with("Заказ дня №")), "есть плитка заказа дня")
 	check(texts.has("Продолжить"), "есть «Продолжить» (T-51: без номера заказа)")
+	var caps: Array = menu.home_icons.map(func(b): return String(b.get_meta("caption", "")))
+	check_eq(caps, ["Мастерская", "Вызов", "Заказы"], "нижний ряд — квадратные иконки с подписями")
 	# открыт только первый заказ
 	menu.open("orders")
 	check_eq(menu._tiles.size(), 11, "первая глава — «0 · Обучение» и 10 заказов")
@@ -319,13 +320,19 @@ func test_settings_and_left_hand() -> bool:
 	check(not m.vibration_on, "вибрация выключена")
 	check_eq(m.load_progress(m.levels.size()) >= 0, true, "настройки читаются")
 	check(not m.settings["sound"] and m.settings["left_hand"], "настройки сохранились")
-	# сброс прогресса — двойное нажатие
+	# T-63: сброс — отдельное окно: «Сбросить прогресс» только открывает его, «Отмена» ничего не трогает
 	m.done = {0: 1}
 	m.money = 50
-	m.menu._reset()
-	check_eq(m.money, 50, "первое нажатие только спрашивает")
-	m.menu._reset()
-	check(m.money == 0 and m.done.is_empty(), "второе — сбрасывает")
+	m.menu.open("settings")
+	var reset_btn = m.menu._buttons.filter(func(b): return b.text == "Сбросить прогресс")[0]
+	reset_btn.pressed.emit()
+	check_eq(m.menu.screen, "reset", "открылось окно подтверждения")
+	check_eq(m.money, 50, "само окно ничего не сбрасывает")
+	m.menu._buttons.filter(func(b): return b.text == "Отмена")[0].pressed.emit()
+	check(m.menu.screen == "settings" and m.money == 50, "«Отмена» — назад в настройки, прогресс цел")
+	m.menu.open("reset")
+	m.menu._buttons.filter(func(b): return b.text == "Сбросить")[0].pressed.emit()
+	check(m.money == 0 and m.done.is_empty(), "«Сбросить» — сбрасывает")
 	m.queue_free()
 	return ok()
 
@@ -686,8 +693,8 @@ func test_winter_event_flow() -> bool:
 	m.popup_delay = 0.0
 	Winter.force = 1
 	m.menu.open("home")
-	check_eq(m.menu._buttons.size(), 7, "на главном +1 кнопка события")
-	check(m.menu._buttons.any(func(b): return b.text.begins_with("Новый год")), "кнопка «Новый год · 0/7»")
+	check_eq(m.menu._buttons.size(), 8, "на главном +1 плитка события")
+	check(m.menu._buttons.any(func(b): return b.text.begins_with("Новый год")), "плитка «Новый год 0/7»")
 	m.menu.open("winter_orders")
 	check_eq(m.menu._tiles.size(), 7, "экран события: 7 заказов")
 	for k in 7:
@@ -707,7 +714,60 @@ func test_winter_event_flow() -> bool:
 			check(m.popup.visible and m.popup._buttons.size() == 2, "в окне есть «Дальше»")
 	check(m.owned.has("frost") and m.look["water"] == "frost", "все 7 — «Морозная» вода")
 	m.menu.open("home")
-	check(m.menu._buttons.any(func(b): return b.text == "Новый год · 7/7"), "счётчик 7/7")
+	check(m.menu._buttons.any(func(b): return b.text == "Новый год\n7 / 7"), "счётчик 7/7")
 	Winter.force = -1
 	m.queue_free()
 	return ok()
+
+
+## T-63 (1.0.10): главный экран — выбранная владельцем раскладка на ru/az/en, с событием и без.
+func test_home_layout() -> bool:
+	var Winter = load("res://game/logic/winter.gd")
+	var UiStyle = load("res://game/ui/ui_style.gd")
+	var m := _make()
+	for ev in [-1, 1]:
+		Winter.force = ev
+		for lang in ["ru", "az", "en"]:
+			m.set_lang(lang)
+			m.menu.open("home")
+			var menu = m.menu
+			var view := Rect2(Vector2.ZERO, menu.size)
+			var cont: Button = null
+			for b in menu._buttons:
+				check(view.encloses(Rect2(b.position, b.size)), "%s: «%s» на экране" % [lang, b.text])
+				if b.text != "":
+					check(_text_fits(b, UiStyle), "%s: «%s» не доходит до краёв" % [lang, b.text])
+				if b.text == m.texts.ui("btn_continue"):
+					cont = b
+			check(cont != null and cont.position.y >= menu.size.y * 2.0 / 3.0, "%s: «Продолжить» внизу, под пальцем" % lang)
+			if cont != null:
+				for b in menu._buttons:
+					if b != cont:
+						check(b.size.x * b.size.y <= cont.size.x * cont.size.y, "%s: «Продолжить» — самая крупная" % lang)
+			check(menu.home_gear != null and menu.home_gear.position.y < 120, "%s: шестерёнка сверху" % lang)
+			check(menu.home_card != null and menu.home_card.position.y < cont.position.y, "%s: карточка тура над «Продолжить»" % lang)
+			check(menu.home_card.position.y < menu.size.y * 0.45, "%s: плитки и карточка сразу под заголовком, как в макете" % lang)
+			for ib in menu.home_icons:
+				check(ib.position.y > cont.position.y and ib.size.y < cont.size.y, "%s: квадратные иконки под «Продолжить»" % lang)
+			var tiles: Array = menu._buttons.filter(func(b): return b.position.y < menu.home_card.position.y and b != menu.home_gear)
+			check_eq(tiles.size(), 2 if ev > 0 else 1, "%s: плиток %s" % [lang, "событие + заказ дня" if ev > 0 else "только заказ дня"])
+			var rects := []
+			for b in menu._buttons:
+				var r := Rect2(b.position, b.size)
+				for o in rects:
+					check(not r.intersects(o), "%s: элементы не налезают" % lang)
+				rects.append(r)
+	menu_flow_home_nav(m)
+	Winter.force = -1
+	m.set_lang("ru")
+	m.queue_free()
+	return ok()
+
+
+func menu_flow_home_nav(m) -> void:
+	m.menu.open("home")
+	m.menu.home_card.pressed.emit()
+	check_eq(m.menu.screen, "orders", "карточка прогресса открывает заказы")
+	m.menu.open("home")
+	m.menu.home_gear.pressed.emit()
+	check_eq(m.menu.screen, "settings", "шестерёнка открывает настройки")

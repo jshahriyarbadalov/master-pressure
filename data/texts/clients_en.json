@@ -437,7 +437,17 @@
   "winter_sub": "Finish all 7 — «Frosty» water in the Workshop",
   "winter_done": "All New Year orders done! «Frosty» water is in the Workshop",
   "ice_tip": "Frozen pipe!\nThe first tap breaks the ice",
-  "winter_tile": "Order {n}"
+  "winter_tile": "Order {n}",
+  "tile_daily_new": "new order",
+  "tile_daily_done": "done · streak {s}",
+  "tile_winter": "New Year",
+  "icon_challenge": "Challenge",
+  "reset_title": "Reset progress?",
+  "reset_text": "All orders, stars, coins and purchases will be lost. This can't be undone.",
+  "btn_cancel": "Cancel",
+  "btn_reset_do": "Reset",
+  "tour_card": "World tour · {city}",
+  "city_baku": "Baku"
  },
  "secret": {
   "master": {

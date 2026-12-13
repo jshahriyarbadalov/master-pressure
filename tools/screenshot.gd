@@ -44,9 +44,11 @@ func _initialize() -> void:
 	if a.has("level"):
 		main.index = int(a["level"])
 		main._load_current()
-	if a.has("winter"):  # T-52: событие идёт; --winter K (1…7) — открыть новогодний заказ K
-		load("res://game/logic/winter.gd").force = 1
-		if int(a["winter"]) > 0:
+	if a.has("winter"):  # T-52: событие идёт; --winter K (1…7) — открыть новогодний заказ K; --winter off — события нет
+		load("res://game/logic/winter.gd").force = -1 if String(a["winter"]) == "off" else 1
+		if main.menu.visible:
+			main.menu.open(main.menu.screen)
+		if String(a["winter"]) != "off" and int(a["winter"]) > 0:
 			main.play_winter(int(a["winter"]) - 1)
 	if a.has("money"):  # кошелёк для кадра (подсказка активна при ≥ 20)
 		main.money = int(a["money"])

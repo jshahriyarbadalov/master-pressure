@@ -7,17 +7,18 @@
 extends Control
 
 const Themes = preload("res://game/ui/themes.gd")
+const GameTheme = preload("res://game/ui/game_theme.gd")
 const UiStyle = preload("res://game/ui/ui_style.gd")
 
-const PAPER := Color("efe3c8")
-const PAPER_EDGE := Color("cbb994")
-const ROW := Color("e6d6b3")
-const INK := Color("2a1f1d")
-const INK_DIM := Color("7a6a55")
-const BUBBLE := Color("fffaf0")
-const RED := Color("d9483b")
-const GOLD := Color("e0a92e")
-const GREEN := Color("3f9a5a")
+const PAPER := Color(GameTheme.C["paper"])
+const PAPER_EDGE := Color(GameTheme.C["paper_edge"])
+const ROW := Color(GameTheme.C["paper_row"])
+const INK := Color(GameTheme.C["ink"])
+const INK_DIM := Color(GameTheme.C["ink_dim"])
+const BUBBLE := Color(GameTheme.C["paper_light"])
+const RED := Color(GameTheme.C["danger"])
+const GOLD := Color(GameTheme.C["gold_dark"])
+const GREEN := Color(GameTheme.C["success_dark"])
 
 const HEAD_H := 84.0
 const BUBBLE_LINES := 3
@@ -57,11 +58,11 @@ func _init() -> void:
 	wallet_l = _label(16, INK_DIM)
 	wallet_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	goal_l = _label(21, INK)
-	goal_cnt = _label(20, Color.WHITE)
+	goal_cnt = _label(20, GameTheme.c("light"))
 	hard_l = _label(21, INK)
-	meas_l = _label(20, Color.WHITE)
+	meas_l = _label(20, GameTheme.c("light"))
 	bonus_l = _label(21, INK)
-	moves_l = _label(20, Color.WHITE)
+	moves_l = _label(20, GameTheme.c("light"))
 	for l in [goal_cnt, meas_l, moves_l]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -158,10 +159,10 @@ func _apply_colors() -> void:
 	for l in [place_l, wallet_l]:
 		l.add_theme_color_override("font_color", dim)
 	if UiStyle.flag("band"):
-		name_l.add_theme_color_override("font_color", Color.WHITE)
-		place_l.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))
-		pay_l.add_theme_color_override("font_color", Color.WHITE)
-		wallet_l.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))
+		name_l.add_theme_color_override("font_color", GameTheme.c("light"))
+		place_l.add_theme_color_override("font_color", GameTheme.c("light", 0.85))
+		pay_l.add_theme_color_override("font_color", GameTheme.c("light"))
+		wallet_l.add_theme_color_override("font_color", GameTheme.c("light", 0.85))
 
 
 func _notification(what: int) -> void:
@@ -231,7 +232,7 @@ func _draw() -> void:
 	panel.border_color = UiStyle.col("card_border")
 	if data.get("boss", false):  # босс — золотая рамка
 		panel.set_border_width_all(6)
-		panel.border_color = Color("f2b12e")
+		panel.border_color = GameTheme.c("gold")
 	panel.draw(get_canvas_item(), card)
 	var accent := UiStyle.room(String(data.get("theme", "")))
 	if cartoon:
@@ -248,13 +249,13 @@ func _draw() -> void:
 	# аватар: круг с иконкой помещения, слегка «дышит»
 	var ac := Vector2(58, 48)
 	var breathe := 1.0 + 0.03 * sin(t * 2.2)
-	draw_circle(ac, 30 * breathe, Color.WHITE if cartoon else UiStyle.col("bubble"))
-	draw_arc(ac, 30 * breathe, 0, TAU, 32, UiStyle.col("card_border") if not cartoon else Color(0, 0, 0, 0.35), 3.0, true)
+	draw_circle(ac, 30 * breathe, GameTheme.c("light") if cartoon else UiStyle.col("bubble"))
+	draw_arc(ac, 30 * breathe, 0, TAU, 32, UiStyle.col("card_border") if not cartoon else GameTheme.c("shade", 0.35), 3.0, true)
 	draw_texture_rect(Themes.icon(data.get("theme", "")), Rect2(ac - Vector2(20, 20), Vector2(40, 40)), false)
 	if data.get("night", false):
-		_stamp(Vector2(w * 0.55, 66), texts.ui("night_stamp"), Color("3b5bdb"), 15, -0.06)
+		_stamp(Vector2(w * 0.55, 66), texts.ui("night_stamp"), GameTheme.c("night"), 15, -0.06)
 	elif data.get("boss", false):
-		_stamp(Vector2(w * 0.58, 62), "★ " + texts.ui("boss_stamp") + " ★", Color("d9890f"), 17, -0.06)
+		_stamp(Vector2(w * 0.58, 62), "★ " + texts.ui("boss_stamp") + " ★", GameTheme.c("gold_dark"), 17, -0.06)
 	# облачко реплики
 	var b := Rect2(30, HEAD_H + 12, w - 60, BUBBLE_LINES * LINE_H + 20)
 	var bub := UiStyle.panel("bubble", 0.6)
@@ -283,7 +284,7 @@ func _draw() -> void:
 			var pt := (t - float(_pulse[key])) / 0.6
 			if pt < 1.0:
 				var g := UiStyle.panel("row")
-				g.bg_color = Color(0, 0, 0, 0)
+				g.bg_color = GameTheme.c("shade", 0.0)
 				g.set_border_width_all(3)
 				g.border_color = Color(pc.lightened(0.4), 1.0 - pt)
 				g.set_corner_radius_all(22)
@@ -299,11 +300,11 @@ func _badge(c: Vector2, st: String) -> void:
 	match st:
 		"ok":
 			draw_circle(c, 14, GREEN)
-			draw_polyline(PackedVector2Array([c + Vector2(-7, 0), c + Vector2(-2, 6), c + Vector2(8, -6)]), Color.WHITE, 4.0)
+			draw_polyline(PackedVector2Array([c + Vector2(-7, 0), c + Vector2(-2, 6), c + Vector2(8, -6)]), GameTheme.c("light"), 4.0)
 		"fail":
 			draw_circle(c, 14, RED)
-			draw_line(c + Vector2(-6, -6), c + Vector2(6, 6), Color.WHITE, 4.0)
-			draw_line(c + Vector2(6, -6), c + Vector2(-6, 6), Color.WHITE, 4.0)
+			draw_line(c + Vector2(-6, -6), c + Vector2(6, 6), GameTheme.c("light"), 4.0)
+			draw_line(c + Vector2(6, -6), c + Vector2(-6, 6), GameTheme.c("light"), 4.0)
 		_:
 			draw_arc(c, 12, 0, TAU, 24, UiStyle.col("ink_dim"), 3.0, true)
 
@@ -314,7 +315,7 @@ func _stamp(center: Vector2, text: String, col: Color, fs: int, angle: float) ->
 	draw_set_transform(center, angle)
 	var r := Rect2(-sz.x / 2 - 10, -sz.y / 2 - 4, sz.x + 20, sz.y + 8)
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(Color.WHITE, 0.85)
+	sb.bg_color = GameTheme.c("light", 0.85)
 	sb.set_border_width_all(3)
 	sb.border_color = col
 	sb.set_corner_radius_all(8)

@@ -3,6 +3,7 @@
 extends Control
 
 const PressureLevel = preload("res://game/logic/pressure_level.gd")
+const GameTheme = preload("res://game/ui/game_theme.gd")
 const PressureEval = preload("res://game/logic/pressure_eval.gd")
 const BoardView = preload("res://game/ui/board_view.gd")
 const JsonIo = preload("res://addons/master_core/level/json_io.gd")
@@ -124,8 +125,8 @@ func _ready() -> void:
 	toast.visible = false
 	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast.add_theme_font_size_override("font_size", 28)
-	toast.add_theme_color_override("font_color", Color.WHITE)
-	toast.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	toast.add_theme_color_override("font_color", GameTheme.c("light"))
+	toast.add_theme_color_override("font_outline_color", GameTheme.c("shade", 0.8))
 	toast.add_theme_constant_override("outline_size", 8)
 	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	debug = Label.new()
@@ -180,7 +181,7 @@ func _icon_button(icon_name: String, cb: Callable) -> Button:
 
 func _set_icon(b: Button, icon_name: String) -> void:
 	b.icon = PixelArt.ui_icon(icon_name, UiStyle.text_color(), 3)
-	b.add_theme_color_override("icon_disabled_color", Color(1, 1, 1, 0.3))
+	b.add_theme_color_override("icon_disabled_color", GameTheme.c("light", 0.3))
 
 
 func _style(b: Button, kind: String) -> void:
