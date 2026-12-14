@@ -23,6 +23,10 @@ func _check_lang(l: String) -> void:
 		check(String(c["complaint"]).length() <= MAX_LINE, "%s: жалоба длинная: %s" % [l, c["id"]])
 		check(String(c["thanks"]).length() <= MAX_LINE, "%s: благодарность длинная: %s" % [l, c["id"]])
 	check(ids.size() >= 30, "клиентов не меньше 30")
+	for c in t.data["clients_more"]:
+		for k in ["id", "name", "place", "complaint", "thanks", "theme"]:
+			check(c.has(k) and String(c[k]).strip_edges() != "", "%s: клиент главы %s: поле %s" % [l, str(c.get("id")), k])
+		check(String(c["complaint"]).length() <= MAX_LINE and String(c["thanks"]).length() <= MAX_LINE, "%s: клиент главы %s: длинная реплика" % [l, c["id"]])
 	for s in t.data["hard"]["max_tees"]:
 		check(String(s).contains("{n}"), "в условии про развилки есть {n}: " + s)
 	for s in t.data["bonus"]:
@@ -43,6 +47,12 @@ func test_languages_match() -> bool:
 		for k in ru.data["hard"]:
 			check_eq(t.data["hard"][k].size(), ru.data["hard"][k].size(), "%s: вариантов условия %s" % [l, k])
 		check_eq(t.data["bonus"].size(), ru.data["bonus"].size(), "%s: вариантов бонуса" % l)
+		# T-68: клиенты новых глав и боссы — те же на всех языках
+		check_eq(t.data["clients_more"].size(), ru.data["clients_more"].size(), "%s: клиентов новых глав" % l)
+		for i in ru.data["clients_more"].size():
+			check_eq(t.data["clients_more"][i]["theme"], ru.data["clients_more"][i]["theme"], "%s: помещение клиента главы %d" % [l, i])
+		check_eq(t.data["bosses"].size(), ru.data["bosses"].size(), "%s: боссов" % l)
+		check_eq(t.ui_list("chapters").size(), t.data["bosses"].size(), "%s: глав столько же, сколько боссов" % l)
 		_same_keys(ru.data["ui"], t.data["ui"], l + ".ui")
 	check_eq(OrderTexts.detect("az_AZ"), "az", "телефон на азербайджанском")
 	check_eq(OrderTexts.detect("ru_RU"), "ru", "телефон на русском")

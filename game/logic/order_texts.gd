@@ -38,6 +38,8 @@ func client(order: Dictionary) -> Dictionary:
 		return data["bosses"][int(order["boss"])]
 	if order.has("winter"):  # новогодний заказ (T-52)
 		return data["winter"][int(order["winter"])]
+	if order.has("more"):  # клиенты новых глав (T-68): свой список, старые 30 не сдвигаются
+		return data["clients_more"][int(order["more"])]
 	if order.has("secret"):  # пасхалка: секретный клиент вне списка 30
 		return data["secret"][String(order["secret"])]
 	var cl: Array = data["clients"]

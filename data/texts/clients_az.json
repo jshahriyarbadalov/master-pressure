@@ -422,16 +422,17 @@
    "Bulvar",
    "Nizami",
    "Xəzər",
-   "Alov Qüllələri"
+   "Alov Qüllələri",
+   "Bayıl"
   ],
   "chapter_title": "Fəsil {n} · {name}",
   "chapter_sub": "10-dan {d} hazırdır",
   "boss_title": "BOSS SİFARİŞİ",
   "boss_pay": "Ödəniş ×2",
   "btn_accept": "Qəbul et",
-  "valve_found": "Qızıl ventil {k}/6! +50 {coin}",
+  "valve_found": "Qızıl ventil {k}/{n}! +50 {coin}",
   "valve_line": "Usta: «Gözün itidir. Belələrini briqadaya götürürəm.»",
-  "valves_all": "6 qızıl ventilin hamısı! Emalatxanada qızıl su açıldı.",
+  "valves_all": "{n} qızıl ventilin hamısı! Emalatxanada qızıl su açıldı.",
   "chapter_done": "«{name}» fəsli bitdi! +100 {coin}",
   "boss_stamp": "BOSS",
   "btn_winter": "Yeni il · {n}/7",
@@ -509,6 +510,13 @@
    "complaint": "Qüllənin zirvəsi susuzdur. Bacarsan — Bakının ən yaxşısısan.",
    "thanks": "Sən Bakının ən yaxşı ustasısan. Rəsmən.",
    "theme": "marble"
+  },
+  {
+   "name": "«Xəzri» buz meydançasının direktoru",
+   "place": "Bayıl, dəniz kənarında buz meydançası",
+   "complaint": "Xəzri boruları dondurub, axşam açılışdır. Su yoxsa, buz da yox!",
+   "thanks": "Meydança vaxtında açıldı. İlk dövrə sənindir!",
+   "theme": "marble"
   }
  ],
  "winter": [
@@ -566,6 +574,80 @@
    "place": "Dağlar, dizə qədər qar",
    "complaint": "Xizəkçilər duşa girmək istəyir, bizdə isə donmalı nə varsa donub. Kömək et!",
    "thanks": "İndi bütün otaqlarda isti su var. Yeni iliniz mübarək, usta!",
+   "theme": "bathroom"
+  }
+ ],
+ "clients_more": [
+  {
+   "id": "b01",
+   "name": "Ramiz dayı",
+   "place": "Bayıl, 5-ci mərtəbə",
+   "complaint": "Xəzri bütün gecə əsdi — eyvandakı borular dondu!",
+   "thanks": "Sağ ol, oğlum! Al, bu da heyva mürəbbəsi.",
+   "theme": "kitchen"
+  },
+  {
+   "id": "b02",
+   "name": "Leyla xanım",
+   "place": "Bayıl, «Leyla» salonu",
+   "complaint": "Saç yuyulan yerdə su yoxdur, saat doqquzda gəlin gəlir!",
+   "thanks": "Gəl, saçını pulsuz qısaldım.",
+   "theme": "bathroom"
+  },
+  {
+   "id": "b03",
+   "name": "Aqil, çayçı",
+   "place": "Bayıl, dəniz kənarında çayxana",
+   "complaint": "Samovarlar boşdur, həyətdəki borular buz bağlayıb.",
+   "thanks": "Sənə çay həmişə pulsuzdur.",
+   "theme": "cafe"
+  },
+  {
+   "id": "b04",
+   "name": "Xuraman nənə",
+   "place": "Bayıl, köhnə həyət",
+   "complaint": "Həyətdəki kran donub, paltar yumaq olmur.",
+   "thanks": "Allah sənə can sağlığı versin, oğlum!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "b05",
+   "name": "Kapitan Murad",
+   "place": "Bayıl, qayıq qarajı",
+   "complaint": "Qarajdakı borular donub, katerı yumaq olmur.",
+   "thanks": "Yayda səni körfəzdə gəzdirərəm!",
+   "theme": "garage"
+  },
+  {
+   "id": "b06",
+   "name": "Nərgiz, gül ustası",
+   "place": "Bayıl, istixana",
+   "complaint": "İstixana susuzdur — lalələr Novruza çatmayacaq.",
+   "thanks": "Baharın ilk dəstəsi sənindir.",
+   "theme": "garden"
+  },
+  {
+   "id": "b07",
+   "name": "Gülşən xala",
+   "place": "Bayıl, xalça emalatxanası",
+   "complaint": "İp boyası hazırlamaq olmur — su buz bağlayıb.",
+   "thanks": "Sənə balaca xalça toxuyacam.",
+   "theme": "carpet"
+  },
+  {
+   "id": "b08",
+   "name": "Sevda müəllimə",
+   "place": "Bayıl, incəsənət məktəbi",
+   "complaint": "Uşaqların fırçaları yumağa suyu yoxdur: kran donub.",
+   "thanks": "Uşaqlar səni iş paltarında çəkəcək!",
+   "theme": "school"
+  },
+  {
+   "id": "b09",
+   "name": "Məşqçi Elçin",
+   "place": "Bayıl, boks klubu",
+   "complaint": "Duş otağında borular buz bağlayıb, uşaqlar məşqdən sonradır.",
+   "thanks": "Təmiz qələbə, usta!",
    "theme": "bathroom"
   }
  ]

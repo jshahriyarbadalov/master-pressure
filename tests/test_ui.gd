@@ -110,7 +110,8 @@ func test_undo_and_reset() -> bool:
 func test_pack_and_progress() -> bool:
 	var m := _make()
 	m.save_path = "user://test_progress.json"
-	check_eq(m.levels.size(), 60, "загружен пак: 6 глав по 10 заказов")
+	check_eq(m.levels.size(), 70, "загружен пак: 7 глав по 10 заказов")
+	check_eq(m.boss_count(), 7, "7 боссов — 7 золотых вентилей")
 	# размеры не убывают; босс (каждый 10-й) может быть больше следующих заказов
 	var last := 0
 	for i in m.levels.size():

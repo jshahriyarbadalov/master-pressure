@@ -784,7 +784,8 @@ func _show_boss() -> void:
 		[[texts.ui("btn_accept"), "fix", "primary"]])
 
 
-## Пасхалка босса: «золотой вентиль» на пустой клетке. +50 монет; все 6 — золотая вода.
+## Пасхалка босса: «золотой вентиль» на пустой клетке. +50 монет; все вентили — золотая вода.
+## Вентилей столько, сколько боссов в паке (6 → 7 с главой «Баилово»). Кто получил воду за 6 — она остаётся.
 func _found_valve() -> bool:
 	var b := int(level.order["boss"])
 	if valves.has(b):
@@ -794,14 +795,24 @@ func _found_valve() -> bool:
 	board.valve = -1
 	play("coin")
 	vibrate(30)
-	var msg: String = texts.ui("valve_found", {"k": valves.size()}) + "\n" + texts.ui("valve_line")
-	if valves.size() >= 6 and not owned.has("goldwater"):
+	var n := boss_count()
+	var msg: String = texts.ui("valve_found", {"k": valves.size(), "n": n}) + "\n" + texts.ui("valve_line")
+	if valves.size() >= n and not owned.has("goldwater"):
 		owned.append("goldwater")
-		msg = texts.ui("valves_all")
+		msg = texts.ui("valves_all", {"n": n})
 	show_toast(msg)
 	save_progress()
 	_update_info()
 	return true
+
+
+## Сколько боссов (и золотых вентилей) в паке.
+func boss_count() -> int:
+	var n := 0
+	for d in levels:
+		if d.get("order", {}).has("boss"):
+			n += 1
+	return maxi(n, 1)
 
 
 ## Глава закрыта (все 10 заказов) — награда один раз.
