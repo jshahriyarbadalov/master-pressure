@@ -422,16 +422,17 @@
    "Boulevard",
    "Nizami",
    "Khazar",
-   "Flame Towers"
+   "Flame Towers",
+   "Bayil"
   ],
   "chapter_title": "Chapter {n} · {name}",
   "chapter_sub": "completed {d} of 10",
   "boss_title": "BOSS ORDER",
   "boss_pay": "Payment ×2",
   "btn_accept": "Accept",
-  "valve_found": "Golden valve {k}/6! +50 {coin}",
+  "valve_found": "Golden valve {k}/{n}! +50 {coin}",
   "valve_line": "The Master: «Sharp eyes. I'd take you on my crew.»",
-  "valves_all": "All 6 golden valves! Golden water unlocked in the Workshop.",
+  "valves_all": "All {n} golden valves! Golden water unlocked in the Workshop.",
   "chapter_done": "Chapter «{name}» complete! +100 {coin}",
   "boss_stamp": "BOSS",
   "btn_winter": "New Year · {n}/7",
@@ -509,6 +510,13 @@
    "complaint": "The top of the tower is dry. Fix it — you're Baku's best.",
    "thanks": "You're the best plumber in Baku. Officially.",
    "theme": "marble"
+  },
+  {
+   "name": "«Khazri» ice rink director",
+   "place": "Bayil, seaside ice rink",
+   "complaint": "The Khazri froze the pipes, we open tonight. No water, no ice!",
+   "thanks": "The rink opened on time. The first lap is yours!",
+   "theme": "marble"
   }
  ],
  "winter": [
@@ -566,6 +574,80 @@
    "place": "Mountains, knee-deep snow",
    "complaint": "Skiers want a shower and everything that could freeze has frozen. Help!",
    "thanks": "Hot water in every room now. Happy New Year, master!",
+   "theme": "bathroom"
+  }
+ ],
+ "clients_more": [
+  {
+   "id": "b01",
+   "name": "Uncle Ramiz",
+   "place": "Bayil, 5th floor",
+   "complaint": "The Khazri blew all night — the balcony pipes froze!",
+   "thanks": "Thank you, son! Here's some quince jam.",
+   "theme": "kitchen"
+  },
+  {
+   "id": "b02",
+   "name": "Ms. Leyla",
+   "place": "Bayil, «Leyla» salon",
+   "complaint": "No water at the hair-wash sink, and a bride comes at nine!",
+   "thanks": "Come by — your haircut is on me.",
+   "theme": "bathroom"
+  },
+  {
+   "id": "b03",
+   "name": "Agil, tea house owner",
+   "place": "Bayil, seaside tea house",
+   "complaint": "The samovars are empty, the yard pipes are frozen.",
+   "thanks": "Tea is always free for you.",
+   "theme": "cafe"
+  },
+  {
+   "id": "b04",
+   "name": "Granny Khuraman",
+   "place": "Bayil, old courtyard",
+   "complaint": "The yard tap froze, I can't do the washing.",
+   "thanks": "God bless you, son!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "b05",
+   "name": "Captain Murad",
+   "place": "Bayil, boat garage",
+   "complaint": "The garage pipes froze, I can't wash the boat.",
+   "thanks": "I'll take you round the bay in summer!",
+   "theme": "garage"
+  },
+  {
+   "id": "b06",
+   "name": "Nargiz, florist",
+   "place": "Bayil, greenhouse",
+   "complaint": "The greenhouse is dry — the tulips won't make it to Novruz.",
+   "thanks": "The first bouquet of spring is yours.",
+   "theme": "garden"
+  },
+  {
+   "id": "b07",
+   "name": "Aunt Gulshan",
+   "place": "Bayil, carpet workshop",
+   "complaint": "I can't mix the yarn dye — the water is frozen.",
+   "thanks": "I'll weave you a little rug.",
+   "theme": "carpet"
+  },
+  {
+   "id": "b08",
+   "name": "Ms. Sevda, teacher",
+   "place": "Bayil, art school",
+   "complaint": "The kids can't wash their brushes: the tap froze.",
+   "thanks": "The kids will paint you in overalls!",
+   "theme": "school"
+  },
+  {
+   "id": "b09",
+   "name": "Coach Elchin",
+   "place": "Bayil, boxing club",
+   "complaint": "Ice in the shower pipes, and the boys just trained.",
+   "thanks": "A clean win, master!",
    "theme": "bathroom"
   }
  ]
