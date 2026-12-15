@@ -39,6 +39,12 @@ func _initialize() -> void:
 		main.done = {0: 2, 1: 1, 2: 1}  # для картинки: пара выполненных заказов
 		main.money = 225
 		menu_screen = String(a["menu"])  # откроем на первом кадре, когда у экрана есть размер
+		if a.has("done"):  # --done N: выполнены первые N заказов (звёзды вперемешку)
+			main.done = {}
+			for i in int(a["done"]):
+				main.done[i] = 1 + i % 3
+		if a.has("chapter"):  # --chapter C: экран заказов на главе C (с нуля)
+			main.menu.chapter = int(a["chapter"])
 	else:
 		main.menu.close()
 	if a.has("level"):

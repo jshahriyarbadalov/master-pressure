@@ -873,3 +873,36 @@ func test_small_polish() -> bool:
 	check(p.panel_rect().size.y < h_pay, "повтор без оплаты — окно ниже, без пустоты")
 	m.queue_free()
 	return ok()
+
+
+## T-69: экран заказов — трубопровод: змейка по 3, босс широкой плиткой в конце,
+## вода до плитки после последнего выполненного, свайп листает главы и не открывает заказ.
+func test_orders_pipeline() -> bool:
+	var m := _make()
+	var menu = m.menu
+	m.settings["seen_howto"] = true
+	m.done = {0: 3, 1: 2, 2: 1}
+	menu.chapter = 0
+	menu.open("orders")
+	var r := func(k: int) -> Rect2: return Rect2(menu._tiles[k].position, menu._tiles[k].size)
+	# 0,1,2 — первый ряд слева направо; 3 — под 2 (змейка), 4 — левее 3
+	check(r.call(1).position.x > r.call(0).position.x and r.call(2).position.x > r.call(1).position.x, "первый ряд слева направо")
+	check(is_equal_approx(r.call(3).position.x, r.call(2).position.x) and r.call(3).position.y > r.call(2).position.y, "заказ 3 под заказом 2")
+	check(r.call(4).position.x < r.call(3).position.x, "второй ряд справа налево")
+	var boss: Rect2 = r.call(menu._tiles.size() - 1)
+	check(boss.size.x > boss.size.y * 2.0, "босс — широкая плитка в конце трубы")
+	for k in menu._tiles.size():
+		check(Rect2(Vector2.ZERO, menu.size).encloses(r.call(k)), "плитка %d на экране" % k)
+		check(r.call(k).end.y < menu.size.y - 14.0 - 88.0 - 40.0, "плитка %d выше кнопок и капель" % k)
+	check_eq(menu.wet_segments(), 4, "вода: обучение, 1, 2, 3 выполнены — 4 мокрые трубы")
+	m.done.erase(1)
+	check_eq(menu.wet_segments(), 2, "заказ 2 не выполнен — вода доходит до него и стоит")
+	menu.swipe_chapter(1)
+	check_eq(menu.chapter, 1, "свайп влево — следующая глава")
+	check_eq(menu._tile_idx[0], 10, "во второй главе первая плитка — заказ 11")
+	menu.swipe_chapter(-1)
+	menu.swipe_chapter(-1)
+	check_eq(menu.chapter, 0, "дальше первой главы не листается")
+	check(not menu.chapter_complete(0), "глава 1 не закрыта")
+	m.queue_free()
+	return ok()
