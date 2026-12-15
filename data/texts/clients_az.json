@@ -423,7 +423,10 @@
    "Nizami",
    "Xəzər",
    "Alov Qüllələri",
-   "Bayıl"
+   "Bayıl",
+   "Sabunçu",
+   "Şıxov",
+   "Neft Daşları"
   ],
   "chapter_title": "Fəsil {n} · {name}",
   "chapter_sub": "10-dan {d} hazırdır",
@@ -516,6 +519,27 @@
    "place": "Bayıl, dəniz kənarında buz meydançası",
    "complaint": "Xəzri boruları dondurub, axşam açılışdır. Su yoxsa, buz da yox!",
    "thanks": "Meydança vaxtında açıldı. İlk dövrə sənindir!",
+   "theme": "marble"
+  },
+  {
+   "name": "Sabunçu vağzalının rəisi",
+   "place": "Sabunçu, köhnə vağzal",
+   "complaint": "Qatarlar gəlir, vağzalda su yoxdur. Sərnişinlər çay gözləyir!",
+   "thanks": "Qatar vaxtında yola düşür. Sağ ol, usta!",
+   "theme": "marble"
+  },
+  {
+   "name": "«Şıxov» sanatoriyasının direktoru",
+   "place": "Şıxov, dəniz kənarında sanatoriya",
+   "complaint": "Hovuz buz bağlayıb, sabah qonaqlar gəlir.",
+   "thanks": "Qonaqlar heyrandır. Putyovka sənindir!",
+   "theme": "marble"
+  },
+  {
+   "name": "Neft Daşlarının rəisi",
+   "place": "Neft Daşları, dirəklər üstündə şəhər",
+   "complaint": "Dənizdəki şəhər susuzdur. Vertolyot gözləyir — uçuruq!",
+   "thanks": "Yüz sifariş! Sən Xəzərin əfsanəsisən.",
    "theme": "marble"
   }
  ],
@@ -649,6 +673,222 @@
    "complaint": "Duş otağında borular buz bağlayıb, uşaqlar məşqdən sonradır.",
    "thanks": "Təmiz qələbə, usta!",
    "theme": "bathroom"
+  },
+  {
+   "id": "b10",
+   "name": "Həsən dayı",
+   "place": "Sabunçu, köhnə ev",
+   "complaint": "Köhnə evdə kran pas öskürür.",
+   "thanks": "Sağ ol, bala! Dolmaya gəl.",
+   "theme": "kitchen"
+  },
+  {
+   "id": "b11",
+   "name": "Tibb bacısı Aytən",
+   "place": "Sabunçu, poliklinika",
+   "complaint": "Prosedur otağında su yoxdur, növbə qapıya qədərdir.",
+   "thanks": "Can sağlığı, usta!",
+   "theme": "bathroom"
+  },
+  {
+   "id": "b12",
+   "name": "Çörəkçi Rövşən",
+   "place": "Sabunçu, təndir",
+   "complaint": "Xəmir yoğurmağa su yoxdur.",
+   "thanks": "İsti çörək — əvvəlcə sənə.",
+   "theme": "cafe"
+  },
+  {
+   "id": "b13",
+   "name": "Qazmaçı Vahid",
+   "place": "Sabunçu, neft mədəni",
+   "complaint": "Qazmaçıların otağında su yoxdur, növbə bir saata.",
+   "thanks": "Buruqlarımız kimi işləyirsən — dayanmadan!",
+   "theme": "garage"
+  },
+  {
+   "id": "b14",
+   "name": "Züleyxa nənə",
+   "place": "Sabunçu, əncirli həyət",
+   "complaint": "Həyətdə kran fit çalır, su gəlmir.",
+   "thanks": "Bir banka əncir mürəbbəsi götür!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "b15",
+   "name": "Tələbə Lalə",
+   "place": "Sabunçu, yataqxana",
+   "complaint": "Yataqxanada bir damla su yoxdur, səhər imtahandır.",
+   "thanks": "Beşə versəm, sənin də payın var!",
+   "theme": "school"
+  },
+  {
+   "id": "b16",
+   "name": "Bağban Fikrət",
+   "place": "Sabunçu, park",
+   "complaint": "Parkdakı fəvvarə quruyub, uşaqlar kədərlidir.",
+   "thanks": "Fəvvarə yenə oxuyur!",
+   "theme": "garden"
+  },
+  {
+   "id": "b17",
+   "name": "Xalçaçı Səbinə",
+   "place": "Sabunçu, xalça sexi",
+   "complaint": "Xalçaları yumağa su yoxdur, toy sifarişi var.",
+   "thanks": "Bu naxışa sənin adını verəcəm.",
+   "theme": "carpet"
+  },
+  {
+   "id": "b18",
+   "name": "Eldar, «Vağzal» kafesi",
+   "place": "Sabunçu, vağzalın yanında",
+   "complaint": "Qabyuyan dayanıb, qatardan gələnlər acdır.",
+   "thanks": "Nahar müəssisənin hesabına!",
+   "theme": "parquet"
+  },
+  {
+   "id": "b19",
+   "name": "Xilasedici Teymur",
+   "place": "Şıxov, çimərlik",
+   "complaint": "Xəzri çimərlikdəki duşları dondurub.",
+   "thanks": "Sağ ol, usta, xilasedicini xilas etdin!",
+   "theme": "garage"
+  },
+  {
+   "id": "b20",
+   "name": "Mehriban xanım",
+   "place": "Şıxov, bağ evi",
+   "complaint": "Bağda borular buz bağlayıb, qonaqlar yoldadır.",
+   "thanks": "Plova qal!",
+   "theme": "kitchen"
+  },
+  {
+   "id": "b21",
+   "name": "Balıqçı Ayaz",
+   "place": "Şıxov, körpü",
+   "complaint": "Körpüdə kran donub, balığı yumaq olmur.",
+   "thanks": "Təzə kefal — sənə.",
+   "theme": "courtyard"
+  },
+  {
+   "id": "b22",
+   "name": "Aşpaz Sona",
+   "place": "Şıxov, sanatoriyanın mətbəxi",
+   "complaint": "Mətbəxdə borular buzludur, nahar saat birdə.",
+   "thanks": "Bu günkü şorbaya sənin adını verəcəm.",
+   "theme": "cafe"
+  },
+  {
+   "id": "b23",
+   "name": "Məşqçi Rauf",
+   "place": "Şıxov, üzgüçülük məktəbi",
+   "complaint": "Hovuz boşdur — borular donub.",
+   "thanks": "Üzgüçülükdən beş ulduz — sənə!",
+   "theme": "bathroom"
+  },
+  {
+   "id": "b24",
+   "name": "Bağban Günay",
+   "place": "Şıxov, sahil",
+   "complaint": "Palmaları sulamağa su yoxdur — borularda buz.",
+   "thanks": "Palmalar yazda təşəkkür edəcək.",
+   "theme": "garden"
+  },
+  {
+   "id": "b25",
+   "name": "Toxucu Turanə",
+   "place": "Şıxov, dəniz kənarında emalatxana",
+   "complaint": "Yun qazanı boşdur, borular donub.",
+   "thanks": "İsti corablar — sənindir!",
+   "theme": "carpet"
+  },
+  {
+   "id": "b26",
+   "name": "Mayakçı İlqar",
+   "place": "Şıxov, mayak",
+   "complaint": "Mayakda kran buz bağlayıb, çay qızdırmaq olmur.",
+   "thanks": "Mayak sənin üçün də yanır.",
+   "theme": "parquet"
+  },
+  {
+   "id": "b27",
+   "name": "Direktor Nailə",
+   "place": "Şıxov, 1 nömrəli məktəb",
+   "complaint": "Məktəbdə bir damla su yoxdur — borular donub.",
+   "thanks": "Uşaqlar sənə açıqca çəkdilər!",
+   "theme": "school"
+  },
+  {
+   "id": "b28",
+   "name": "Operator Samir",
+   "place": "Neft Daşları, estakada",
+   "complaint": "Estakadada borular buzludur, nasoslar dayanıb.",
+   "thanks": "Xəzər səni unutmayacaq.",
+   "theme": "garage"
+  },
+  {
+   "id": "b29",
+   "name": "Aşpaz Nurlan",
+   "place": "Neft Daşları, yeməkxana",
+   "complaint": "Dirəklər üstündəki yeməkxana susuzdur, növbə acdır.",
+   "thanks": "İkiqat porsiya — sənə.",
+   "theme": "cafe"
+  },
+  {
+   "id": "b30",
+   "name": "Həkim Gülnarə",
+   "place": "Neft Daşları, tibb məntəqəsi",
+   "complaint": "Tibb məntəqəsində su yoxdur, külək dinmir.",
+   "thanks": "Dənizdə özünü qoru!",
+   "theme": "bathroom"
+  },
+  {
+   "id": "b31",
+   "name": "Təlimatçı Kamran",
+   "place": "Neft Daşları, tədris mərkəzi",
+   "complaint": "Sinifdə kran donub, kursantlar gözləyir.",
+   "thanks": "Santexnikadan əla — sənə!",
+   "theme": "school"
+  },
+  {
+   "id": "b32",
+   "name": "Kapitan Oktay",
+   "place": "Neft Daşları, yedək gəmiləri körpüsü",
+   "complaint": "Körpüdəki yanğın kranı buz bağlayıb!",
+   "thanks": "Tam irəli, usta!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "b33",
+   "name": "Kitabxanaçı Ülviyyə",
+   "place": "Neft Daşları, kitabxana",
+   "complaint": "Kitabxanada çaynik boşdur — borular donub.",
+   "thanks": "Neft Daşları haqqında kitab — sənə.",
+   "theme": "carpet"
+  },
+  {
+   "id": "b34",
+   "name": "Bağban Hikmət",
+   "place": "Neft Daşları, dənizdə bağ",
+   "complaint": "Dənizdəki yeganə bağ susuzdur.",
+   "thanks": "Bu qovaq sənin şərəfinə.",
+   "theme": "garden"
+  },
+  {
+   "id": "b35",
+   "name": "Aşpaz Şirin",
+   "place": "Neft Daşları, yataqxana",
+   "complaint": "Növbətçilərdə kran buzludur, şam yeməyi soyuyur.",
+   "thanks": "İsti xingal — sənə.",
+   "theme": "kitchen"
+  },
+  {
+   "id": "b36",
+   "name": "Qaynaqçı Elvin",
+   "place": "Neft Daşları, soyunma otağı",
+   "complaint": "Növbədən sonra duş donub, uşaqlar mazutdadır.",
+   "thanks": "Sən dənizi də qaynaq edərdin!",
+   "theme": "parquet"
   }
  ]
 }
