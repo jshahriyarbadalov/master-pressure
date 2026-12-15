@@ -31,6 +31,8 @@ func _initialize() -> void:
 	if main.board == null:
 		main._ready()
 	main.settings["seen_howto"] = true  # без обучения поверх кадра
+	if a.has("safe"):  # --safe N: вырез камеры сверху N (как на телефоне)
+		main.force_safe_top = float(a["safe"])
 	if a.has("lang"):
 		main.set_lang(String(a["lang"]))
 	if a.has("store"):

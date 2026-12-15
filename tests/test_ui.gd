@@ -906,3 +906,20 @@ func test_orders_pipeline() -> bool:
 	check(not menu.chapter_complete(0), "глава 1 не закрыта")
 	m.queue_free()
 	return ok()
+
+
+## Вырез камеры: меню и карточка заказа опускаются на безопасный отступ, низ на месте.
+func test_safe_top() -> bool:
+	var m := _make()
+	check_eq(m.safe_top(), 0.0, "на компьютере и в тестах отступа нет")
+	var bar_y: float = m.btn_menu.position.y
+	m.force_safe_top = 56.0
+	m._layout()
+	check_eq(m.menu.position.y, 56.0, "меню под камерой")
+	check_eq(m.card.position.y, 56.0, "карточка заказа под камерой")
+	check(m.info.position.y >= 56.0, "строка сведений под камерой")
+	check_eq(m.btn_menu.position.y, bar_y, "нижняя полоса на месте")
+	check(m.board.position.y >= m.card.position.y + m.card.size.y, "поле не залезает на карточку")
+	m.force_safe_top = -1.0
+	m.queue_free()
+	return ok()

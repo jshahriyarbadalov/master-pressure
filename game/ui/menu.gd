@@ -656,7 +656,7 @@ func _reset() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), GameTheme.g("field"))  # T-60: фон «Стекла и меди»
+	draw_rect(Rect2(Vector2(0, -position.y), size + Vector2(0, position.y)), GameTheme.g("field"))  # фон и под вырезом камеры
 	if game == null:
 		return
 	var font := get_theme_default_font()
@@ -697,13 +697,14 @@ func _draw() -> void:
 
 func _draw_header(font: Font, title: String, sub: String) -> void:
 	# длинное название главы не налезает на кошелёк: шрифт уменьшается до 36
-	var fs := 56
-	var room := size.x - 32.0 - 200.0
-	while fs > 36 and font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+	# 48, длинное название уменьшается до 34 и не налезает на кошелёк
+	var fs := 48
+	var room := size.x - 32.0 - 190.0
+	while fs > 34 and font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
 		fs -= 2
-	draw_string(font, Vector2(32, 90), title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, PixelArt.C["text"])
+	draw_string(font, Vector2(32, 92), title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, PixelArt.C["text"])
 	if sub != "":
-		draw_string(font, Vector2(32, 140), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, PixelArt.C["text_dim"])
+		draw_string(font, Vector2(32, 136), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, PixelArt.C["text_dim"])
 	_draw_wallet(font)
 
 
