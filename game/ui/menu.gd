@@ -40,8 +40,43 @@ func close() -> void:
 
 
 func _process(_d: float) -> void:
-	if visible and (screen == "home" or (screen == "winter_orders" and _winter_on())):
+	if visible and (screen == "home" or screen == "orders" or (screen == "winter_orders" and _winter_on())):
 		queue_redraw()  # вода в трубе заголовка течёт, идёт снег
+
+
+## Свайп влево/вправо на экране заказов — соседняя глава. Ловим в _input, до кнопок-плиток:
+## отпускание после свайпа помечаем обработанным, чтобы плитка не открылась.
+func _input(e: InputEvent) -> void:
+	if not visible or screen != "orders":
+		return
+	var pressed := false
+	var released := false
+	var pos := Vector2.ZERO
+	if e is InputEventScreenTouch:
+		pressed = e.pressed
+		released = not e.pressed
+		pos = e.position
+	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		pressed = e.pressed
+		released = not e.pressed
+		pos = e.position
+	else:
+		return
+	if pressed:
+		_swipe_from = pos
+	elif released and _swipe_from.x >= 0.0:
+		var d := pos - _swipe_from
+		_swipe_from = Vector2(-1, -1)
+		if absf(d.x) > 120.0 and absf(d.x) > absf(d.y) * 1.5:
+			swipe_chapter(-1 if d.x > 0 else 1)
+			get_viewport().set_input_as_handled()
+
+
+func swipe_chapter(step: int) -> void:
+	var c := clampi(chapter + step, 0, chapters_count() - 1)
+	if c != chapter:
+		chapter = c
+		_rebuild()
 
 
 func _notification(what: int) -> void:
@@ -357,6 +392,39 @@ var chapter := -1
 var _tile_idx: Array[int] = []
 
 
+const PIPE_COLS := 3
+const FLOW_SEG := 0.45  ## секунд на заливку одной трубы
+var _seen_wet := {}     ## глава → сколько труб было мокрыми при прошлом показе
+var _flow_from := 0
+var _flow_t0 := 0.0
+var _swipe_from := Vector2(-1, -1)
+
+
+## Сколько труб между плитками главы мокрые: вода доходит до плитки после последнего
+## выполненного подряд заказа (обучение считается выполненным, если его открывали).
+func wet_segments() -> int:
+	var w := 0
+	for k in range(_tile_idx.size() - 1):
+		if not _tile_done(_tile_idx[k]):
+			break
+		w += 1
+	return w
+
+
+func _tile_done(i: int) -> bool:
+	if i < 0:
+		return bool(game.settings.get("seen_howto", false)) or game.done.has(0)
+	return game.done.has(i)
+
+
+## Глава закрыта целиком (для капель-глав внизу).
+func chapter_complete(c: int) -> bool:
+	for i in range(c * 10, mini(c * 10 + 10, game.levels.size())):
+		if not game.done.has(i):
+			return false
+	return true
+
+
 func chapters_count() -> int:
 	return ceili(float(game.levels.size()) / 10.0)
 
@@ -367,23 +435,41 @@ func _build_orders() -> void:
 	if chapter < 0 or chapter >= chapters_count():
 		chapter = clampi(mini(game.next_unsolved(), n - 1) / 10, 0, chapters_count() - 1)
 	_tile_idx.clear()
-	var gap := 12.0
-	var cols := 5
-	var tile := (size.x - gap * (cols + 1)) / cols
-	var top := size.y * 0.30
-	# в первой главе перед заказом 1 — «0 · Обучение» (повторить уроки)
-	var first := -1 if chapter == 0 else 0
-	if chapter == 0:
-		top -= (tile + gap + 8) * 0.5
+	# T-69: заказы — трубопровод. Плитки змейкой по 3 (0→2, ниже 5←3…), между ними
+	# стеклянные трубы; босс — широкая плитка в конце трубы. Вода течёт до последнего выполненного.
+	var first := -1 if chapter == 0 else 0  # в первой главе перед заказом 1 — «0 · Обучение»
+	var ids: Array[int] = []
 	for k in range(first, 10):
-		var i := chapter * 10 + k
-		var slot := k - first
-		if i >= n:
-			break
+		if chapter * 10 + k < n:
+			ids.append(chapter * 10 + k)
+	var has_boss: bool = ids.size() > 0 and ids[-1] >= 0 and game.levels[ids[-1]].get("order", {}).has("boss")
+	var normal := ids.size() - (1 if has_boss else 0)
+	var rows := ceili(normal / float(PIPE_COLS))
+	var top := 200.0
+	var bottom := size.y - 14.0 - 88.0 - 64.0  # над кнопками и каплями глав
+	var gx := 46.0  # место под трубу между плитками
+	var gy := 40.0
+	var all_rows := rows + (1 if has_boss else 0)
+	var tile := minf((size.x - 56.0 - gx * (PIPE_COLS - 1)) / PIPE_COLS, (bottom - top - gy * (all_rows - 1)) / all_rows)
+	tile = maxf(tile, 96.0)
+	var grid_w := tile * PIPE_COLS + gx * (PIPE_COLS - 1)
+	var left := (size.x - grid_w) / 2.0
+	var y0 := top + maxf(0.0, (bottom - top - (tile * all_rows + gy * (all_rows - 1))) / 2.0)
+	for slot in ids.size():
+		var i: int = ids[slot]
+		var r: Rect2
+		if has_boss and slot == ids.size() - 1:
+			r = Rect2(left, y0 + rows * (tile + gy), grid_w, tile)
+		else:
+			var row := slot / PIPE_COLS
+			var col := slot % PIPE_COLS
+			if row % 2 == 1:
+				col = PIPE_COLS - 1 - col
+			r = Rect2(left + col * (tile + gx), y0 + row * (tile + gy), tile, tile)
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
-		b.position = Vector2(gap + (slot % cols) * (tile + gap), top + (slot / cols) * (tile + gap + 8))
-		b.size = Vector2(tile, tile)
+		b.position = r.position
+		b.size = r.size
 		# кнопка только ловит касание; плитку рисует _draw_tiles
 		for st in ["normal", "hover", "pressed", "disabled", "focus"]:
 			b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
@@ -395,6 +481,13 @@ func _build_orders() -> void:
 		add_child(b)
 		_tiles.append(b)
 		_tile_idx.append(i)
+	# вода дотекает: если с прошлого показа главы выполнено больше — анимация заливки
+	var wet := wet_segments()
+	_flow_from = int(_seen_wet.get(chapter, wet))
+	if _flow_from > wet:
+		_flow_from = wet
+	_flow_t0 = Time.get_ticks_msec() / 1000.0
+	_seen_wet[chapter] = wet
 	var prev := _button("◀", func():
 		chapter = maxi(0, chapter - 1)
 		_rebuild())
@@ -581,7 +674,9 @@ func _draw() -> void:
 				if game.done.has(i):
 					cd += 1
 			_draw_header(font, _t("chapter_title", {"n": chapter + 1, "name": names[chapter] if chapter < names.size() else ""}), _t("chapter_sub", {"d": cd}))
+			_draw_pipeline()
 			_draw_tiles(font)
+			_draw_chapter_drops()
 		"settings":
 			_draw_header(font, _t("btn_settings"), "")
 			_draw_settings_card(font)
@@ -601,7 +696,12 @@ func _draw() -> void:
 
 
 func _draw_header(font: Font, title: String, sub: String) -> void:
-	draw_string(font, Vector2(32, 90), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 56, PixelArt.C["text"])
+	# длинное название главы не налезает на кошелёк: шрифт уменьшается до 36
+	var fs := 56
+	var room := size.x - 32.0 - 200.0
+	while fs > 36 and font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+		fs -= 2
+	draw_string(font, Vector2(32, 90), title, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, PixelArt.C["text"])
 	if sub != "":
 		draw_string(font, Vector2(32, 140), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, PixelArt.C["text_dim"])
 	_draw_wallet(font)
@@ -739,7 +839,32 @@ func _draw_tiles(font: Font) -> void:
 			if lvl < 0.95:  # линия воды — блик сверху жидкости
 				draw_line(lr.position + Vector2(6, 2), Vector2(lr.end.x - 6, lr.position.y + 2), GameTheme.c("light", 0.45), 3.0)
 		var icon_col := GameTheme.c("light", 0.35) if locked else GameTheme.c("light")
-		draw_texture_rect(Themes.icon(room), Rect2(r.position + Vector2(r.size.x * 0.25, r.size.y * 0.12), r.size * 0.5), false, icon_col)
+		var isz := minf(r.size.x, r.size.y) * 0.5
+		draw_texture_rect(Themes.icon(room), Rect2(r.position + Vector2((r.size.x - isz) / 2.0, r.size.y * 0.12), Vector2(isz, isz)), false, icon_col)
+		if not locked and status0 == 0:  # текущий заказ «дышит»: ободок воды и пузырьки
+			var t := Time.get_ticks_msec() / 1000.0
+			var pulse := 0.5 + 0.5 * sin(t * 3.2)
+			var ring := StyleBoxFlat.new()
+			ring.bg_color = GameTheme.c("shade", 0.0)
+			ring.border_color = Color(PixelArt.water_color(1.0), 0.35 + 0.45 * pulse)
+			ring.set_border_width_all(4)
+			ring.set_corner_radius_all(22)
+			ring.anti_aliasing = true
+			ring.draw(get_canvas_item(), r.grow(5.0 + 4.0 * pulse))
+			for bi in 4:
+				var ph := fmod(t * 0.6 + bi * 0.27, 1.0)
+				var bp := Vector2(r.position.x + r.size.x * (0.2 + 0.2 * bi), r.end.y - 10.0 - ph * r.size.y * 0.35)
+				draw_circle(bp, 3.0 + bi % 2, GameTheme.c("light", 0.5 * (1.0 - ph)))
+		if boss:  # золотой вентиль босса: золотой — найден, серый — ещё нет
+			var vc := Vector2(r.end.x - 40.0, r.get_center().y)
+			var found: bool = game.valves.has(int(game.levels[i]["order"]["boss"]))
+			var vcol := GameTheme.c("gold") if found else GameTheme.c("light", 0.25)
+			draw_circle(vc, 20.0, GameTheme.g("outline"))
+			draw_arc(vc, 14.0, 0.0, TAU, 24, vcol, 5.0, true)
+			for sp in 4:
+				var ang := sp * PI / 2.0 + PI / 4.0
+				draw_line(vc, vc + Vector2(cos(ang), sin(ang)) * 14.0, vcol, 4.0)
+			draw_circle(vc, 5.0, vcol)
 		if boss:  # корона босса
 			var cx := r.position + Vector2(r.size.x / 2, -2)
 			draw_colored_polygon(PackedVector2Array([cx + Vector2(-18, 8), cx + Vector2(-18, -6), cx + Vector2(-9, 2), cx + Vector2(0, -10), cx + Vector2(9, 2), cx + Vector2(18, -6), cx + Vector2(18, 8)]), GameTheme.c("gold"))
@@ -753,6 +878,83 @@ func _draw_tiles(font: Font) -> void:
 		elif locked:
 			draw_rect(Rect2(r.position + Vector2(r.size.x - 34, r.size.y - 36), Vector2(20, 16)), PixelArt.C["text_dim"])
 			draw_arc(r.position + Vector2(r.size.x - 24, r.size.y - 38), 7, PI, TAU, 8, PixelArt.C["text_dim"], 3)
+
+
+## T-69: стеклянные трубы между плитками главы. Мокрые — до плитки после последнего
+## выполненного заказа; новые мокрые заливаются по очереди (вода «дотекает»).
+func _draw_pipeline() -> void:
+	if _tiles.is_empty():
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	var water := PixelArt.water_color(0.85, String(game.look.get("water", "")))
+	var wet := wet_segments()
+	# вход главы: короткая труба сверху в первую плитку — вода приходит, если глава открыта
+	var f := Rect2(_tiles[0].position, _tiles[0].size)
+	_glass_seg(f.get_center() - Vector2(0, f.size.y / 2.0 + 34.0), f.get_center(), 0.0 if _tiles[0].disabled else 1.0, water, now)
+	for k in range(_tiles.size() - 1):
+		var a := Rect2(_tiles[k].position, _tiles[k].size)
+		var b := Rect2(_tiles[k + 1].position, _tiles[k + 1].size)
+		var pa := a.get_center()
+		var pb := b.get_center()
+		if b.size.x > b.size.y * 1.5:  # широкая плитка босса: труба падает прямо вниз
+			pb = Vector2(pa.x, b.get_center().y)
+		var amt := 0.0
+		if k < _flow_from:
+			amt = 1.0
+		elif k < wet:
+			amt = clampf((now - _flow_t0) / FLOW_SEG - float(k - _flow_from), 0.0, 1.0)
+		_glass_seg(pa, pb, amt, water, now)
+
+
+## Стеклянная труба от a до b: контур, стекло, вода (доля amt — от a), бегущие блики, хомуты.
+func _glass_seg(a: Vector2, b: Vector2, amt: float, water: Color, t: float) -> void:
+	var w := 30.0
+	var dir := (b - a).normalized()
+	var nrm := Vector2(-dir.y, dir.x)
+	draw_line(a, b, GameTheme.g("outline"), w + 10.0)
+	draw_line(a, b, GameTheme.g("glass") if amt > 0.0 else GameTheme.g("glass_dry"), w)
+	if amt > 0.0:
+		var e := a.lerp(b, amt)
+		draw_line(a, e, water, w * 0.62)
+		var len := a.distance_to(e)
+		var off := fmod(t * 60.0, 28.0)
+		var d := off
+		while d + 10.0 < len:  # блики бегут по течению
+			draw_line(a + dir * d, a + dir * (d + 10.0), GameTheme.c("light", 0.55), 3.0)
+			d += 28.0
+		if amt < 1.0:  # фронт воды — пузырёк
+			draw_circle(e, w * 0.34, water.lightened(0.25))
+	draw_line(a + nrm * (w * 0.28), b + nrm * (w * 0.28), GameTheme.g("shine", 0.35), 2.0)
+	# медный хомут посередине видимой части трубы (между плитками)
+	var c := (a + b) / 2.0
+	var p0 := c - nrm * (w / 2.0 + 7.0)
+	var p1 := c + nrm * (w / 2.0 + 7.0)
+	draw_line(p0, p1, GameTheme.g("outline"), 14.0)
+	draw_line(p0, p1, GameTheme.g("copper"), 8.0)
+	draw_line(p0 + dir * 2.0, p1 + dir * 2.0, GameTheme.g("copper_hi"), 2.0)
+
+
+## Капли глав над кнопками: залитая — глава закрыта, обведённая — открытая сейчас.
+func _draw_chapter_drops() -> void:
+	var n := chapters_count()
+	var step := 44.0
+	var y := size.y - 14.0 - 88.0 - 34.0
+	var x0 := size.x / 2.0 - step * (n - 1) / 2.0
+	var water := PixelArt.water_color(0.85, String(game.look.get("water", "")))
+	for c in n:
+		var p := Vector2(x0 + c * step, y)
+		var pts := PackedVector2Array()
+		for a in 24:  # капля: круг с острием вверх
+			var ang := TAU * a / 24.0
+			var rr := 11.0
+			var q := p + Vector2(cos(ang), sin(ang)) * rr
+			if sin(ang) < -0.6:
+				q = q.lerp(p + Vector2(0, -20), (-sin(ang) - 0.6) / 0.4)
+			pts.append(q)
+		var outline := PackedVector2Array(pts)
+		outline.append(pts[0])
+		draw_colored_polygon(pts, water if chapter_complete(c) else GameTheme.g("glass_dry"))
+		draw_polyline(outline, GameTheme.c("light") if c == chapter else GameTheme.g("outline"), 4.0 if c == chapter else 3.0, true)
 
 
 ## Картинки к пяти правилам; тексты — ui.howto в файле языка.
