@@ -966,15 +966,33 @@ func show_toast(msg: String) -> void:
 		tw.tween_callback(func(): toast.visible = false)
 
 
+## Отступ сверху под камеру/вырез экрана (в единицах окна игры). На телефоне — из безопасной
+## области Android; в тестах и скриншотах — force_safe_top. Не больше 8% высоты.
+var force_safe_top := -1.0
+
+
+func safe_top() -> float:
+	if force_safe_top >= 0.0:
+		return force_safe_top
+	if not OS.has_feature("mobile"):
+		return 0.0
+	var win := DisplayServer.window_get_size()
+	var sa := DisplayServer.get_display_safe_area()
+	if win.y <= 0 or sa.position.y <= 0:
+		return 0.0
+	return clampf(ceilf(sa.position.y * size.y / win.y), 0.0, size.y * 0.08)
+
+
 func _layout() -> void:
+	var st := safe_top()
 	var top := floorf(size.y / 3.0)
 	if card != null and card.visible and level != null:
 		# поле — не выше нижних двух третей (одна рука); карточке — сколько ей нужно, но не меньше трети
-		top = maxf(top, floorf(card.needed_height(level.order.has("hard")) + 4))
-	info.position = Vector2(24, 20)
-	info.size = Vector2(size.x - 48, top - 52)
-	card.position = Vector2(0, 0)
-	card.size = Vector2(size.x, top - 4)
+		top = maxf(top, floorf(card.needed_height(level.order.has("hard")) + 4 + st))
+	info.position = Vector2(24, 20 + st)
+	info.size = Vector2(size.x - 48, top - 52 - st)
+	card.position = Vector2(0, st)  # карточка заказа — под камерой, не за ней
+	card.size = Vector2(size.x, top - 4 - st)
 	card.relayout()
 	debug.position = Vector2(24, top + 2)
 	debug.size = Vector2(size.x - 48, 24)
@@ -991,8 +1009,8 @@ func _layout() -> void:
 		toast.size = Vector2(size.x - 48, 60)
 	board.refit()
 	if menu != null:
-		menu.position = Vector2.ZERO
-		menu.size = size
+		menu.position = Vector2(0, st)  # заголовки меню — под камерой
+		menu.size = Vector2(size.x, size.y - st)
 	# нижняя полоса: ≡ узкая, остальные поровну; для левши — зеркально
 	var y := size.y - BAR_H + PAD
 	var bh := BAR_H - PAD * 2
