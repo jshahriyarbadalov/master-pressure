@@ -31,6 +31,10 @@ func _initialize() -> void:
 	if main.board == null:
 		main._ready()
 	main.settings["seen_howto"] = true  # без обучения поверх кадра
+	if a.has("done"):  # --done N: выполнены первые N заказов (звёзды вперемешку); и для меню, и для игры
+		main.done = {}
+		for i in int(a["done"]):
+			main.done[i] = 1 + i % 3
 	if a.has("safe"):  # --safe N: вырез камеры сверху N (как на телефоне)
 		main.force_safe_top = float(a["safe"])
 	if a.has("lang"):
@@ -38,13 +42,10 @@ func _initialize() -> void:
 	if a.has("store"):
 		main.show_debug = false  # как в релизе: без строки с seed
 	if a.has("menu"):
-		main.done = {0: 2, 1: 1, 2: 1}  # для картинки: пара выполненных заказов
+		if not a.has("done"):
+			main.done = {0: 2, 1: 1, 2: 1}  # для картинки: пара выполненных заказов
 		main.money = 225
 		menu_screen = String(a["menu"])  # откроем на первом кадре, когда у экрана есть размер
-		if a.has("done"):  # --done N: выполнены первые N заказов (звёзды вперемешку)
-			main.done = {}
-			for i in int(a["done"]):
-				main.done[i] = 1 + i % 3
 		if a.has("chapter"):  # --chapter C: экран заказов на главе C (с нуля)
 			main.menu.chapter = int(a["chapter"])
 	else:
