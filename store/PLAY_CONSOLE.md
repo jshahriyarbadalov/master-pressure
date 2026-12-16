@@ -30,6 +30,17 @@ Play Console → Create app: имя «Pipe Pressure», язык по умолч�
 ## 4. Страница магазина
 Тексты и графика — `store/ru-RU/listing.md`.
 
+**Графика (обновлено 17.12, T-71, стиль «Стекло и медь»)** — по папке на язык `store/ru-RU`, `store/az-AZ`, `store/en-US`:
+| Поле в Play Console | Файл | Размер |
+|---|---|---|
+| Значок приложения | `store/icon_512.png` (один на все языки) | 512×512, PNG с альфой |
+| Картинка для описания (баннер) | `<язык>/feature_graphic.png` | 1024×500, без альфы |
+| Скриншоты телефона | `<язык>/phone/1_game … 6_shop.png` | 1080×1920 |
+| Скриншоты планшета 7″ | `<язык>/tablet7/…` | 1200×1920 |
+| Скриншоты планшета 10″ | `<язык>/tablet10/…` | 1600×2560 |
+
+Загружать по порядку 1→6. Пересобрать: `sh tools/store_shots.sh /tmp/raw` (кадры, нужен xvfb и godot) → `python3 tools/make_store_screens.py /tmp/raw store`; иконка — `tools/make_store_icon.py`, баннер — `tools/make_store_banner.py`.
+
 ## 5. Закрытый тест (обязателен для новых личных аккаунтов)
 Testing → Closed testing → Create track → Testers: список email (≥ 12 человек; лучше 15–20 с запасом).
 Загрузить AAB, выпустить на проверку. Тестеры заходят по ссылке «opt-in» и ставят игру из Play.
