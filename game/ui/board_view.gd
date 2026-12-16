@@ -5,23 +5,26 @@ extends Control
 signal cell_tapped(index: int)
 
 const Pieces = preload("res://game/logic/pieces.gd")
+const GameTheme = preload("res://game/ui/game_theme.gd")
 const Dir = preload("res://addons/master_core/grid/dir.gd")
 const PixelArt = preload("res://game/ui/pixel_art.gd")
 const Themes = preload("res://game/ui/themes.gd")
+const GlassPipe = preload("res://game/ui/glass_pipe.gd")
+const UiStyle = preload("res://game/ui/ui_style.gd")
 
 ## Минимальный размер клетки в пикселях дизайна (ширина 720): ≈48 dp на телефоне 360 dp.
 const MIN_CELL := 96.0
-const COL_BG := Color("1d2330")
-const COL_CELL := Color("2a3142")
-const COL_PIPE := Color("8a93a6")
-const COL_WALL := Color("12151c")
-const COL_SOURCE := Color("3a86ff")
-const COL_TAP := Color("e9c46a")
-const COL_TAP_OK := Color("52b788")
-const COL_TAP_LOW := Color("f4845f")
-const COL_WATER_LO := Color("1b4b8a")
-const COL_WATER_HI := Color("6fd3ff")
-const COL_LEAK := Color("ff4d6d")
+const COL_BG := Color(GameTheme.C["bg_field"])
+const COL_CELL := Color(GameTheme.C["cell"])
+const COL_PIPE := Color(GameTheme.C["pipe_plain"])
+const COL_WALL := Color(GameTheme.C["wall"])
+const COL_SOURCE := Color(GameTheme.C["source"])
+const COL_TAP := Color(GameTheme.C["tap"])
+const COL_TAP_OK := Color(GameTheme.C["success"])
+const COL_TAP_LOW := Color(GameTheme.C["tap_low"])
+const COL_WATER_LO := Color(GameTheme.C["water_lo"])
+const COL_WATER_HI := Color(GameTheme.C["water_hi"])
+const COL_LEAK := Color(GameTheme.C["leak"])
 const UNREACHED := -1000000
 
 var level = null
@@ -35,12 +38,19 @@ var origin := Vector2.ZERO
 const ROT_TIME := 0.18      ## поворот с пружинкой, секунды
 const WIN_TIME := 0.9       ## кольца от кранов при победе
 var _rot_start := {}        ## клетка -> время начала поворота
+var _thaw_start := {}       ## T-52: клетка -> время, когда скололи лёд
 var _win_start := -100.0
+const THAW_TIME := 0.35     ## T-52: осколки льда разлетаются, секунды
 const HINT_TIME := 1.6      ## золотая рамка вокруг клетки из подсказки
 var _hint_cell := -1
 var valve := -1  ## пасхалка босса: клетка «золотого вентиля» (-1 — нет или найден)
 
 var _hint_start := -100.0
+## T-60: волна заполнения — клетка -> время, когда в неё дошла вода (с задержкой по напору)
+var _wet_since := {}
+const FILL_STEP := 0.07     ## задержка между соседними по напору клетками, секунды
+const FILL_TIME := 0.16     ## заливка одной клетки
+var _taps_drops := []       ## брызги под кранами
 
 
 func _init() -> void:
@@ -54,6 +64,11 @@ static func now() -> float:
 ## Клетка только что повернулась: показать докрутку из прежнего положения.
 func animate_rotate(i: int) -> void:
 	_rot_start[i] = now()
+
+
+## Лёд сколот: корка разлетается осколками.
+func animate_thaw(i: int) -> void:
+	_thaw_start[i] = now()
 
 
 func highlight(i: int) -> void:
@@ -74,7 +89,7 @@ static func back_out(t: float) -> float:
 
 func _process(_delta: float) -> void:
 	# вода течёт и капли летят всегда, когда есть мокрая сеть
-	if level != null and (not result.is_empty() or not _rot_start.is_empty() or now() - _hint_start < HINT_TIME):
+	if level != null and (not result.is_empty() or not _rot_start.is_empty() or not _thaw_start.is_empty() or now() - _hint_start < HINT_TIME):
 		queue_redraw()
 
 
@@ -86,8 +101,59 @@ func set_level(lv) -> void:
 
 
 func set_result(r: Dictionary) -> void:
+	# T-60: новые мокрые клетки заливаются волной от высокого напора к низкому
+	var t := now()
+	if r.is_empty() or level == null:
+		_wet_since.clear()
+	else:
+		var pmax := -1
+		for i in level.w * level.h:
+			if r["wet"][i] == 1 and not _wet_since.has(i):
+				pmax = maxi(pmax, int(r["cell_p"][i]))
+		for i in level.w * level.h:
+			if r["wet"][i] == 1:
+				if not _wet_since.has(i):
+					var p := int(r["cell_p"][i])
+					_wet_since[i] = t + (0.0 if p == UNREACHED else float(maxi(0, pmax - p)) * FILL_STEP)
+			else:
+				_wet_since.erase(i)
 	result = r
 	queue_redraw()
+
+
+## Доля заливки клетки: 0 — сухо, 1 — полностью.
+func wet_amount(i: int) -> float:
+	if result.is_empty() or result["wet"][i] == 0:
+		return 0.0
+	var since: float = _wet_since.get(i, -100.0)
+	return clampf((now() - since) / FILL_TIME, 0.0, 1.0)
+
+
+## Концы клетки, куда вода вытекает: к соседу с меньшим напором, в сухую клетку или наружу.
+func _flow_out(i: int, m: int) -> int:
+	if result.is_empty():
+		return 0
+	var out := 0
+	var p := int(result["cell_p"][i])
+	var x: int = i % level.w
+	var y: int = i / level.w
+	for d in 4:
+		if not (m & (1 << d)):
+			continue
+		var nx: int = x + Dir.DX[d]
+		var ny: int = y + Dir.DY[d]
+		if nx < 0 or ny < 0 or nx >= level.w or ny >= level.h:
+			out |= 1 << d
+			continue
+		var j: int = ny * level.w + nx
+		if result["wet"][j] == 0 or int(result["cell_p"][j]) < p:
+			out |= 1 << d
+	return out
+
+
+func _water(i: int) -> Color:
+	var p := float(result["cell_p"][i]) if not result.is_empty() else 0.0
+	return PixelArt.water_color(0.55 + 0.45 * clampf(p / maxf(1.0, float(level.H)), 0.0, 1.0))
 
 
 func _notification(what: int) -> void:
@@ -130,7 +196,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Themes.BG.get(room, PixelArt.C["bg"]))
+	draw_rect(Rect2(Vector2.ZERO, size), GameTheme.g("field"))  # T-60: фон «Стекла и меди»
 	if level == null or cell < 8.0:
 		return
 	for i in level.w * level.h:
@@ -148,7 +214,7 @@ func _draw_valve() -> void:
 	var r := cell_rect(valve)
 	var c := r.get_center()
 	var rad := cell * 0.16
-	var col := Color(1.0, 0.82, 0.3, 0.55)
+	var col := GameTheme.c("gold", 0.55)
 	draw_arc(c, rad, 0, TAU, 16, col, maxf(2.0, cell * 0.04))
 	draw_line(c - Vector2(rad, 0), c + Vector2(rad, 0), col, maxf(2.0, cell * 0.035))
 	draw_line(c - Vector2(0, rad), c + Vector2(0, rad), col, maxf(2.0, cell * 0.035))
@@ -161,7 +227,7 @@ func _draw_hint() -> void:
 	if _hint_cell < 0 or t < 0.0 or t > 1.0:
 		return
 	var a := (1.0 - t) * (0.6 + 0.4 * sin(t * TAU * 3.0))
-	draw_rect(cell_rect(_hint_cell).grow(-cell * 0.04), Color(Color("f2c14e"), a), false, maxf(3.0, cell * 0.08))
+	draw_rect(cell_rect(_hint_cell).grow(-cell * 0.04), GameTheme.c("gold", a), false, maxf(3.0, cell * 0.08))
 
 
 ## Победа: от каждого крана расходятся кольца воды.
@@ -178,47 +244,135 @@ func _draw_win_rings() -> void:
 			draw_arc(c, cell * (0.45 + 0.9 * tk), 0.0, TAU, 32, Color(PixelArt.water_color(1.0), 1.0 - tk), cell * 0.06)
 
 
+## Клетка поля: скруглённая плитка (оттенок помещения клиента) и стеклянная деталь.
+func _tile(r: Rect2, i: int, dark := false) -> void:
+	var sb := StyleBoxFlat.new()
+	var x: int = i % level.w
+	var y: int = i / level.w
+	var base := GameTheme.g("tile_a" if (x + y) % 2 == 0 else "tile_b")
+	sb.bg_color = base.lerp(UiStyle.room(room), 0.10).darkened(0.25 if dark else 0.0)
+	sb.set_corner_radius_all(int(cell * 0.14))
+	sb.anti_aliasing = true
+	draw_style_box(sb, r.grow(-cell * 0.03))
+
+
 func _draw_cell(i: int) -> void:
 	var r := cell_rect(i)
 	var k: int = level.kinds[i]
+	var t := now()
 	if k == Pieces.WALL:
-		draw_texture_rect(PixelArt.cell_tile("wall"), r, false)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = GameTheme.g("outline").lightened(0.06)
+		sb.border_color = GameTheme.g("glass_dry")
+		sb.set_border_width_all(int(maxf(2.0, cell * 0.03)))
+		sb.set_corner_radius_all(int(cell * 0.12))
+		sb.anti_aliasing = true
+		draw_style_box(sb, r.grow(-cell * 0.03))
 		return
+	_tile(r, i, k == Pieces.EMPTY)
 	if k == Pieces.EMPTY:
-		draw_texture_rect(Themes.floor_tile(room, false), r, false, Color(0.78, 0.78, 0.78))
 		return
-	draw_texture_rect(Themes.floor_tile(room, true), r, false)
 	if Pieces.is_pipe(k):
 		var m := Pieces.mask(k, level.rots[i])
 		var angle := 0.0
+		var sc := 1.0
 		if _rot_start.has(i):
-			var t := (now() - float(_rot_start[i])) / ROT_TIME
-			if t >= 1.0:
+			var tt := (t - float(_rot_start[i])) / ROT_TIME
+			if tt >= 1.0:
 				_rot_start.erase(i)
 			else:
-				angle = -PI / 2.0 * (1.0 - back_out(clampf(t, 0.0, 1.0)))
+				angle = -PI / 2.0 * (1.0 - back_out(clampf(tt, 0.0, 1.0)))
+				sc = 1.0 + 0.08 * sin(clampf(tt, 0.0, 1.0) * PI)  # T-60: отскок при повороте
 		var c := r.get_center()
-		draw_set_transform(c, angle)
-		var local := Rect2(-r.size / 2.0, r.size)
-		draw_texture_rect(PixelArt.pipe(m), local, false)
-		if not result.is_empty() and result["wet"][i] == 1:
-			draw_texture_rect(PixelArt.channel(m), local, false, flow_color(i))
+		draw_set_transform(c, angle, Vector2(sc, sc))
+		var wa := wet_amount(i)
+		GlassPipe.draw(self, Vector2.ZERO, cell, m, wa, _water(i) if wa > 0.0 else GameTheme.g("glass"), _flow_out(i, m), t)
 		draw_set_transform(Vector2.ZERO, 0.0)
+		if level.is_iced(i):
+			draw_texture_rect(PixelArt.ice(), r, false)
+		elif _thaw_start.has(i):
+			_draw_thaw(i, r)
 	elif k == Pieces.SOURCE:
-		draw_texture_rect(PixelArt.pipe(level.outlets), r, false)
-		draw_texture_rect(PixelArt.channel(level.outlets), r, false, PixelArt.water_color(1.0))
-		draw_texture_rect(PixelArt.tank(), r, false)
+		_draw_tank(i, r, t)
 	elif k == Pieces.TAP:
 		var p = tap_pressure(i)
 		var state := "dry"
 		if p != null:
 			state = "ok" if int(p) >= int(level.req[i]) else "low"
 		if i == target_tap:
-			draw_arc(r.get_center(), cell * 0.47, 0.0, TAU, 32, Color("f2c14e"), cell * 0.07)
+			draw_arc(r.get_center(), cell * 0.47, 0.0, TAU, 32, GameTheme.c("gold"), cell * 0.07)
 			var star: Texture2D = Themes.small("star")
 			draw_texture_rect(star, Rect2(r.position + Vector2(cell * 0.70, cell * 0.02), Vector2.ONE * cell * 0.28), false)
-		draw_texture_rect(PixelArt.gauge(state), r, false)
+		_draw_gauge(i, r, state, t)
 		_draw_tap_label(i, r.get_center())
+
+
+## Бак: стеклянная колба с водой и пузырьками, выходы — стеклянные трубы.
+func _draw_tank(i: int, r: Rect2, t: float) -> void:
+	var c := r.get_center()
+	GlassPipe.draw(self, c, cell, level.outlets, 1.0, PixelArt.water_color(1.0), level.outlets, t)
+	var body := Rect2(c - Vector2(cell * 0.3, cell * 0.36), Vector2(cell * 0.6, cell * 0.72))
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = PixelArt.water_color(1.0)
+	sb.border_color = GameTheme.g("outline")
+	sb.set_border_width_all(int(maxf(3.0, cell * 0.05)))
+	sb.set_corner_radius_all(int(cell * 0.12))
+	sb.anti_aliasing = true
+	draw_style_box(sb, body)
+	var rim := StyleBoxFlat.new()
+	rim.draw_center = false
+	rim.border_color = GameTheme.g("glass")
+	rim.set_border_width_all(int(maxf(2.0, cell * 0.035)))
+	rim.set_corner_radius_all(int(cell * 0.09))
+	rim.anti_aliasing = true
+	draw_style_box(rim, body.grow(-cell * 0.05))
+	for k in 3:
+		var ph := fposmod(t * 0.6 + k * 0.33, 1.0)
+		var bp := Vector2(body.position.x + body.size.x * (0.3 + 0.2 * k), body.end.y - cell * 0.08 - body.size.y * 0.8 * ph)
+		draw_circle(bp, cell * 0.03, GameTheme.c("light", 0.8 * (1.0 - ph * 0.5)))
+	draw_line(body.position + Vector2(cell * 0.1, cell * 0.1), body.position + Vector2(cell * 0.1, body.size.y * 0.6), GameTheme.g("shine", 0.6), maxf(1.5, cell * 0.025))
+
+
+## Кран-манометр: круг с контуром; дошёл напор — из крана льётся струя с брызгами.
+func _draw_gauge(i: int, r: Rect2, state: String, t: float) -> void:
+	var c := r.get_center()
+	var col := GameTheme.c("tap") if state == "dry" else (GameTheme.c("success") if state == "ok" else GameTheme.c("tap_low"))
+	if state == "dry":
+		col = Color(PixelArt.C["gauge_dry"])
+	if state == "ok":
+		# струя вниз из-под крана
+		var x := c.x
+		var y0 := c.y + cell * 0.3
+		var y1 := r.end.y - cell * 0.02
+		var water := PixelArt.water_color(1.0)
+		var period := cell * 0.16
+		var off := fposmod(t * cell * 1.2, period)
+		var y := y0 - period + off
+		while y < y1:
+			if y > y0:
+				draw_line(Vector2(x, y), Vector2(x, minf(y + period * 0.6, y1)), water, maxf(3.0, cell * 0.06))
+			y += period
+		for k in 3:
+			var ph := fposmod(t * 1.4 + k * 0.33 + i * 0.17, 1.0)
+			var dx := (k - 1) * cell * 0.12 * ph
+			draw_rect(Rect2(Vector2(x + dx, y1 - cell * 0.1 * sin(ph * PI)) - Vector2.ONE * cell * 0.02, Vector2.ONE * cell * 0.04), Color(water, 1.0 - ph))
+	draw_circle(c, cell * 0.36, GameTheme.g("outline"))
+	draw_circle(c, cell * 0.30, col)
+	draw_arc(c, cell * 0.25, PI * 1.1, PI * 1.6, 12, GameTheme.c("light", 0.5), maxf(1.5, cell * 0.025))
+
+
+## Осколки льда: четыре кусочка разлетаются из центра и тают.
+func _draw_thaw(i: int, r: Rect2) -> void:
+	var t := (now() - float(_thaw_start[i])) / THAW_TIME
+	if t >= 1.0:
+		_thaw_start.erase(i)
+		return
+	var c := r.get_center()
+	var s := cell * 0.16
+	for k in 4:
+		var dir := Vector2.from_angle(PI / 4.0 + k * PI / 2.0)
+		var p := c + dir * cell * 0.45 * t - Vector2(s, s) / 2.0
+		draw_rect(Rect2(p, Vector2(s, s)), GameTheme.c("ice", 0.85 * (1.0 - t)))
 
 
 ## Цвет трубы: сухая — серая; мокрая — синяя, тем ярче, чем выше напор.
@@ -238,7 +392,7 @@ func flow_color(i: int) -> Color:
 	var p := float(result["cell_p"][i])
 	var speed := 3.0 + 5.0 * clampf(p / maxf(1.0, float(level.H)), 0.0, 1.0)
 	var k := 0.82 + 0.18 * sin(now() * speed + p * 0.9)
-	return Color(base.r * k, base.g * k, base.b * k, 1.0).lerp(Color.WHITE, 0.08 * (1.0 + sin(now() * speed + p * 0.9)))
+	return Color(base.r * k, base.g * k, base.b * k, 1.0).lerp(GameTheme.c("light"), 0.08 * (1.0 + sin(now() * speed + p * 0.9)))
 
 
 func tap_pressure(i: int) -> Variant:
@@ -260,12 +414,13 @@ func _draw_leaks() -> void:
 		var tip := c + dir * cell * 0.5
 		var sz := Vector2(4, 5) * px
 		draw_texture_rect(PixelArt.drop(), Rect2(tip - sz / 2.0, sz), false)
-		# брызги: две капли вылетают из конца и падают вниз
-		for j in 2:
-			var ph := fposmod(now() * 1.6 + float(code) * 0.37 + j * 0.5, 1.0)
-			var pos := tip + dir * cell * 0.28 * ph + Vector2(0, cell * 0.35 * ph * ph)
-			var dsz := sz * (0.7 - 0.4 * ph)
-			draw_texture_rect(PixelArt.drop(), Rect2(pos - dsz / 2.0, dsz), false, Color(1, 1, 1, 1.0 - ph))
+		# T-60: брызги веером — пять красных капель вылетают из конца и падают вниз
+		for j in 5:
+			var ph := fposmod(now() * 1.4 + float(code) * 0.37 + j * 0.2, 1.0)
+			var side := Vector2(-dir.y, dir.x) * cell * 0.18 * (j - 2) * 0.5 * ph
+			var pos := tip + dir * cell * 0.3 * ph + side + Vector2(0, cell * 0.4 * ph * ph)
+			var dsz := Vector2.ONE * cell * (0.06 - 0.03 * ph)
+			draw_rect(Rect2(pos - dsz / 2.0, dsz), GameTheme.c("leak", 1.0 - ph))
 
 
 ## Подпись крана: «есть/нужно» («–» — вода не дошла).
@@ -275,4 +430,4 @@ func _draw_tap_label(i: int, c: Vector2) -> void:
 	var txt := "%s/%d" % ["–" if p == null else str(maxi(int(p), 0)), int(level.req[i])]
 	var fs := int(cell * 0.21)
 	var w := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
-	draw_string(font, c + Vector2(-w / 2.0, fs * 0.35), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("2a1f1d"))
+	draw_string(font, c + Vector2(-w / 2.0, fs * 0.35), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, GameTheme.c("ink"))

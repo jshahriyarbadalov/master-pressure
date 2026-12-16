@@ -144,6 +144,9 @@ static func min_moves(lv, start: PackedByteArray, target: PackedByteArray, wet: 
 	var total := 0
 	for i in lv.w * lv.h:
 		total += (plan[i] - start[i]) & 3
+	for i in lv.ice():  # T-52: замёрзшую трубу сначала надо сколоть — ещё одно касание
+		if plan[i] != start[i]:
+			total += 1
 	return total
 
 

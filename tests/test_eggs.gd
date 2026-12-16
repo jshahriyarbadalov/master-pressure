@@ -54,11 +54,11 @@ func test_secret_level_draws_m() -> bool:
 	return ok()
 
 
-## 7 касаний по манометру на главном экране открывают секретный заказ.
+## 7 касаний по заголовку «ДАВЛЕНИЕ» на главном экране открывают секретный заказ (T-63).
 func test_gauge_taps_open_secret() -> bool:
 	var m := _make()
 	m.menu.open("home")
-	check(m.menu.gauge_rect().size.x > 0, "манометр на экране")
+	check(m.menu.gauge_rect().size.x > 0, "заголовок на экране")
 	var ev := InputEventMouseButton.new()
 	ev.pressed = true
 	ev.position = m.menu.gauge_rect().get_center()

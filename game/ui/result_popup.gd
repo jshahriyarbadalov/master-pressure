@@ -5,6 +5,7 @@
 extends Control
 
 const PixelArt = preload("res://game/ui/pixel_art.gd")
+const GameTheme = preload("res://game/ui/game_theme.gd")
 const Themes = preload("res://game/ui/themes.gd")
 const UiStyle = preload("res://game/ui/ui_style.gd")
 const OrderTexts = preload("res://game/logic/order_texts.gd")
@@ -26,6 +27,30 @@ var _main  ## для фабрики кнопок
 func _init() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	resized.connect(_layout_buttons)
+
+
+## Окно открылось до раскладки экрана (size = 0) — поставить кнопки на место.
+func ensure_layout() -> void:
+	if _buttons.is_empty():
+		return
+	var y: float = _buttons[0].position.y
+	if y < 0.0 or y + 92.0 > size.y:
+		_layout_buttons()
+
+
+## Кнопки внизу панели. Пересчёт и при смене размера: окно могло открыться
+## до раскладки экрана (size = 0), тогда кнопки уезжали за верх экрана.
+func _layout_buttons() -> void:
+	var n := _buttons.size()
+	if n == 0:
+		return
+	var pr := panel_rect()
+	var gap := 14.0
+	var bw := (pr.size.x - 40 - gap * (n - 1)) / n
+	for i in n:
+		_buttons[i].position = Vector2(pr.position.x + 20 + i * (bw + gap), pr.end.y - 20 - 92)
+		_buttons[i].size = Vector2(bw, 92)
 
 
 func _now() -> float:
@@ -33,8 +58,16 @@ func _now() -> float:
 
 
 func panel_rect() -> Rect2:
-	var h := 520.0 if kind == "win" else 400.0
+	# высота по содержимому: шапка, звёзды, реплика, строки оплаты, итог, кнопки — без пустоты
+	var h := 446.0 + 32.0 * rows.size() if kind == "win" else 400.0
+	if kind == "win" and total == 0:
+		h -= 44.0  # повтор без оплаты — итога «+0» нет
 	return Rect2(28, size.y - h - 40, size.x - 56, h)
+
+
+## Иконка кнопки окна по действию.
+const ICONS := {"menu": "menu", "again": "restart", "restart": "restart", "next": "next", "winter_next": "next",
+	"share": "share", "hint": "hint", "fix": "wrench"}
 
 
 ## buttons: [[текст, действие, "primary"|"normal"|"hint"|иконка-цвет]]
@@ -49,21 +82,19 @@ func open(k: String, data: Dictionary, buttons: Array) -> void:
 	for b in _buttons:
 		b.queue_free()
 	_buttons.clear()
-	var pr := panel_rect()
 	var n := buttons.size()
-	var gap := 14.0
-	var bw := (pr.size.x - 40 - gap * (n - 1)) / n
 	for i in n:
 		var spec: Array = buttons[i]
 		var b: Button = _main._button(String(spec[0]), func(): action.emit(String(spec[1])))
 		b.reparent(self)
-		b.add_theme_font_size_override("font_size", 26 if n < 3 else 21)
-		var st := UiStyle.button(String(spec[2]), String(spec[3]) if spec.size() > 3 else "")
-		for key in st:
-			b.add_theme_stylebox_override(key, st[key])
-		b.position = Vector2(pr.position.x + 20 + i * (bw + gap), pr.end.y - 20 - 84)
-		b.size = Vector2(bw, 84)
+		# T-60: как нижняя полоса — иконка с контуром над подписью, у подсказки ценник
+		var act := String(spec[1])
+		if act == "hint":
+			_main.hint_label(b)
+		_main.dress_icon_button(b, String(ICONS.get(act, "next")), String(spec[2]), 24 if n < 3 else 21)
+		# цвет «Меню» / «Ещё раз» берётся по иконке (menu, restart) — как у spec[3]
 		_buttons.append(b)
+	_layout_buttons()
 	visible = true
 	_t0 = _now()
 	queue_redraw()
@@ -81,9 +112,10 @@ func _process(_d: float) -> void:
 func _draw() -> void:
 	if not visible:
 		return
+	ensure_layout()
 	var t := _now() - _t0
 	var a := clampf(t / 0.2, 0.0, 1.0)
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.55 * a))
+	draw_rect(Rect2(Vector2.ZERO, size), GameTheme.c("shade", 0.55 * a))
 	# панель «выпрыгивает» снизу
 	var pr := panel_rect()
 	var k := clampf(t / 0.35, 0.0, 1.0)
@@ -98,14 +130,15 @@ func _draw() -> void:
 	panel.draw(get_canvas_item(), pr)
 	var font := get_theme_default_font()
 	var ink := UiStyle.col("ink")
-	var head := Color("4cb050") if kind == "win" else (Color("d9890f") if kind == "boss" else Color("f2b12e"))
+	# T-51: шапка окна в цветах кнопок игры — медь (выполнен), кирпич (босс), латунь (почти)
+	var head := GameTheme.kit("primary", 0) if kind == "win" else (GameTheme.kit("restart", 0) if kind == "boss" else GameTheme.kit("hint", 0))
 	var band := UiStyle.panel("card")
 	band.bg_color = head
 	band.corner_radius_bottom_left = 0
 	band.corner_radius_bottom_right = 0
 	band.draw(get_canvas_item(), Rect2(pr.position + Vector2(4, 4), Vector2(pr.size.x - 8, 76)))
 	var tw := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
-	draw_string(font, Vector2(pr.get_center().x - tw / 2, pr.position.y + 56), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Color.WHITE)
+	draw_string(font, Vector2(pr.get_center().x - tw / 2, pr.position.y + 56), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, GameTheme.c("light"))
 	var y := pr.position.y + 110
 	if kind == "win":
 		# три звезды: заработанные выпрыгивают по очереди
@@ -114,8 +147,8 @@ func _draw() -> void:
 			var st := clampf((t - 0.3 - i * 0.25) / 0.3, 0.0, 1.0)
 			var got := i < stars
 			var r := 34.0 * (1.0 + 0.4 * sin(st * PI)) if got and st > 0.0 else 34.0
-			_star(c, r, Color("1b2a3a"))
-			_star(c, r - 6, Color("ffcf3a") if got and st > 0.0 else Color("d9d2c0"))
+			_star(c, r, GameTheme.c("edge"))
+			_star(c, r - 6, GameTheme.c("star") if got and st > 0.0 else GameTheme.c("star_off"))
 		y += 90
 		draw_multiline_string(font, Vector2(pr.position.x + 30, y), line, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x - 60, 24, 2, ink)
 		y += 64
@@ -125,9 +158,11 @@ func _draw() -> void:
 			var v := OrderTexts.money(int(row[1]), "+") if row[1] is int or row[1] is float else String(row[1])
 			draw_string(font, Vector2(pr.position.x + 40, y), v, HORIZONTAL_ALIGNMENT_RIGHT, pr.size.x - 80, 24, ink)
 			y += 32
+		if total == 0:
+			return  # «+0» и летящие монеты на повторе не нужны
 		var cnt := int(round(total * clampf((t - 0.9) / 0.8, 0.0, 1.0)))
 		draw_texture_rect(Themes.small("coin"), Rect2(pr.get_center() + Vector2(-90, y - pr.get_center().y - 4), Vector2(32, 32)), false)
-		draw_string(font, Vector2(pr.get_center().x - 50, y + 24), "+%d" % cnt, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color("2f8a3a"))
+		draw_string(font, Vector2(pr.get_center().x - 50, y + 24), "+%d" % cnt, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, GameTheme.c("success_dark"))
 		# монеты летят из итога в кошелёк
 		for i in 8:
 			var ct := (t - 1.0 - i * 0.08) / 0.6

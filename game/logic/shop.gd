@@ -10,6 +10,7 @@ const ITEMS := [
 	["blue", "water", 0], ["mint", "water", 100], ["hot", "water", 200], ["violet", "water", 250],
 	["lemon", "water", 300], ["pink", "water", 350], ["lime", "water", 450],
 	["goldwater", "water", -1],  ## только пасхалкой: 6 золотых вентилей у боссов
+	["frost", "water", -1],  ## T-52: награда за 7 новогодних заказов
 ]
 
 

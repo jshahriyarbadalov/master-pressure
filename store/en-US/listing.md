@@ -13,14 +13,25 @@ HOW TO PLAY
 • Tap a pipe to rotate it and bring water from the tank to every tap.
 • Every pipe, bend and junction costs pressure. Each tap shows «have / need» — green means enough.
 • A leak lowers the pressure of the whole network. Close off loose ends.
+• A short tutorial at the start — you'll get it in a minute.
 
 CLIENT ORDERS
-Every order has its own story and its own condition: «not a single leak», «no more than 6 pipes — materials are expensive», «at least 8 pressure on the starred tap». Finish within the move limit for a ×1.5 bonus.
+Every order has its own story and its own condition: «not a single leak», «no more than 6 pipes — materials are expensive», «at least 8 pressure on the starred tap». Finish within the move limit for a ×1.5 bonus; solve it in the minimum moves without a hint for three stars.
+
+CHAPTERS AND BOSSES
+Lots of orders split into chapters, each one harder than the last. A boss waits at the end of every chapter: a big site and double pay. Closing a chapter earns a reward.
+
+DAILY ORDER AND FRIEND CHALLENGE
+A new order every day, the same for every player. Keep your streak going and share your result. Or send a friend the order code — who needs fewer moves?
+
+WORKSHOP
+Clients pay in gold coins. Spend them on the master's hints and on new pipes and water colors: copper, brass, chrome, cast iron, gold and more, plus different water colors. Some secrets can't be bought.
 
 FAIR PUZZLES
 Every level is checked by a solver: a solution always exists, and the minimum number of moves is computed exactly.
 
-• 30 orders in 10 different rooms
+• Lots of orders and clients with their own stories, chapters with bosses
+• Daily order and friend challenge
 • Pixel art, sound and vibration
 • One-handed play: all buttons at the bottom, left-handed mode
 • Three languages: English, Azerbaijani, Russian

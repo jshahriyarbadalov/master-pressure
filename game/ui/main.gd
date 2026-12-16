@@ -3,12 +3,14 @@
 extends Control
 
 const PressureLevel = preload("res://game/logic/pressure_level.gd")
+const GameTheme = preload("res://game/ui/game_theme.gd")
 const PressureEval = preload("res://game/logic/pressure_eval.gd")
 const BoardView = preload("res://game/ui/board_view.gd")
 const JsonIo = preload("res://addons/master_core/level/json_io.gd")
 const Order = preload("res://game/logic/order.gd")
 const OrderTexts = preload("res://game/logic/order_texts.gd")
 const Daily = preload("res://game/logic/daily.gd")
+const Winter = preload("res://game/logic/winter.gd")
 const Shop = preload("res://game/logic/shop.gd")
 const Coach = preload("res://game/ui/coach.gd")
 const Challenge = preload("res://game/logic/challenge.gd")
@@ -28,12 +30,14 @@ const BAR_H := 108.0
 const PACK_PATH := "res://levels/packs/proto.json"
 const SAVE_PATH := "user://progress.json"
 const PAD := 12.0
+const BAR_FONT := 21  ## подписи нижних кнопок
 
 var save_path := SAVE_PATH  ## тесты подменяют, чтобы не трогать настоящий прогресс
 var levels: Array = []      ## словари уровней (JSON)
 var index := 0
 var level = null
 var start_rots := PackedByteArray()
+var start_ice := []  ## T-52: замёрзшие трубы в начале заказа (для «Заново»)
 var undo_stack := PackedInt32Array()
 var result := {}
 var won := false
@@ -122,8 +126,8 @@ func _ready() -> void:
 	toast.visible = false
 	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast.add_theme_font_size_override("font_size", 28)
-	toast.add_theme_color_override("font_color", Color.WHITE)
-	toast.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	toast.add_theme_color_override("font_color", GameTheme.c("light"))
+	toast.add_theme_color_override("font_outline_color", GameTheme.c("shade", 0.8))
 	toast.add_theme_constant_override("outline_size", 8)
 	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	debug = Label.new()
@@ -167,24 +171,81 @@ func _ready() -> void:
 ## Кнопка нижней панели: пиксельная иконка сверху, короткая подпись снизу.
 func _icon_button(icon_name: String, cb: Callable) -> Button:
 	var b := _button("", cb)
-	b.add_theme_font_size_override("font_size", 17)
-	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	b.set_meta("icon_name", icon_name)
-	_set_icon(b, icon_name)
-	_style(b, "normal")
+	dress_icon_button(b, icon_name, "normal", BAR_FONT)
 	return b
 
 
+## Кнопка «иконка с контуром над подписью» — один вид у нижней полосы и у кнопок окон.
+## Если у кнопки meta "badge" (цена подсказки), в углу рисуется ценник.
+func dress_icon_button(b: Button, icon_name: String, kind: String, font: int) -> void:
+	b.add_theme_font_size_override("font_size", font)
+	b.add_theme_constant_override("h_separation", 2)
+	# иконка рисуется вручную сверху; встроенная «верхняя» иконка (даже пустая) удваивает
+	# минимальную высоту, и кнопка вылезала за низ экрана
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.set_meta("bar", true)
+	b.set_meta("bar_font", font)
+	b.set_meta("icon_name", icon_name)
+	_set_icon(b, icon_name)
+	_style(b, kind)
+	if not b.has_meta("badge_hooked"):
+		b.set_meta("badge_hooked", true)
+		b.draw.connect(func(): _draw_bar_extras(b))
+
+
+## Текст подсказки: «Подсказка» на кнопке, «20 🪙» — в ценник.
+func hint_label(b: Button) -> void:
+	var ht: String = texts.ui("btn_hint", {"cost": HINT_COST})
+	b.text = ht.get_slice("\n", 0)
+	b.set_meta("badge", ht.get_slice("\n", 1))
+
+
 func _set_icon(b: Button, icon_name: String) -> void:
-	b.icon = PixelArt.ui_icon(icon_name, UiStyle.text_color(), 3)
-	b.add_theme_color_override("icon_disabled_color", Color(1, 1, 1, 0.3))
+	var tex := PixelArt.ui_icon_outlined(icon_name, UiStyle.text_color(), GameTheme.g("outline"), 3, 2)
+	if b.get_meta("bar", false):
+		# иконку рисуем сами (_draw_bar_extras): встроенная иконка Button раздувает
+		# минимальную высоту, и кнопка вылезала за низ экрана
+		b.icon = null
+		b.set_meta("top_icon", tex)
+	else:
+		b.icon = tex
+	b.add_theme_color_override("icon_disabled_color", GameTheme.c("light", 0.3))
 
 
 func _style(b: Button, kind: String) -> void:
-	var st := UiStyle.button(kind, String(b.get_meta("icon_name", "")))
-	for k in st:
-		b.add_theme_stylebox_override(k, st[k])
+	var bar: bool = b.get_meta("bar", false)
+	UiStyle.apply(b, kind, String(b.get_meta("icon_name", "")), int(b.get_meta("bar_font", BAR_FONT)) if bar else 0)
+	if bar:  # T-60: иконка ниже блика стекла, подпись у нижнего края
+		for k in ["normal", "hover", "pressed", "disabled", "focus"]:
+			var sb = b.get_theme_stylebox(k)
+			if sb is StyleBoxFlat:
+				sb.content_margin_top = 50  # место под иконку (10..50)
+				sb.content_margin_bottom = 4
+
+
+## Ценник подсказки «20 🪙» — значок в углу кнопки, чтобы слово «Подсказка» было крупным.
+func _draw_bar_extras(b: Button) -> void:
+	var tex: Texture2D = b.get_meta("top_icon", null)
+	if tex != null:
+		var a := 0.3 if b.disabled else 1.0
+		b.draw_texture(tex, Vector2(roundf((b.size.x - tex.get_width()) / 2.0), 10), GameTheme.c("light", a))
+	var price := String(b.get_meta("badge", ""))
+	if price == "":
+		return
+	var font := b.get_theme_font("font")
+	var fs := 20
+	var tw := font.get_string_size(price, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var r := Rect2(b.size.x - tw - 30, -14, tw + 22, 32)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = GameTheme.g("outline")
+	sb.border_color = GameTheme.c("gold")
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(16)
+	sb.anti_aliasing = true
+	b.draw_style_box(sb, r)
+	var col := GameTheme.c("text") if money >= HINT_COST else GameTheme.c("danger")
+	b.draw_string(font, Vector2(r.position.x + 11, r.position.y + 23), price, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 
 
 func _button(text: String, cb: Callable) -> Button:
@@ -275,6 +336,8 @@ func _apply_lang_texts() -> void:
 	btn_undo.text = texts.ui("btn_undo")
 	btn_reset.text = texts.ui("btn_restart")
 	btn_menu.text = texts.ui("btn_menu")
+	for b in [btn_undo, btn_reset, btn_menu]:
+		UiStyle.fit(b)  # подписи крупные — подогнать сразу, не ждать перерисовки
 	_update_next_button()
 
 
@@ -289,7 +352,7 @@ func _update_next_button() -> void:
 		btn_next.text = texts.ui("btn_next")
 		btn_next.disabled = true
 	elif hint_mode:
-		btn_next.text = texts.ui("btn_hint", {"cost": HINT_COST}).replace("\n", " · ")
+		hint_label(btn_next)  # «20 🪙» — в ценнике
 		btn_next.disabled = money < HINT_COST
 		icon = "hint"
 		kind = "hint"
@@ -302,7 +365,9 @@ func _update_next_button() -> void:
 		btn_next.text = texts.ui("btn_next")
 		btn_next.disabled = not won
 		kind = "primary" if won else "normal"
-	btn_next.add_theme_font_size_override("font_size", 17)
+	if not hint_mode or tut_lesson >= 0:
+		btn_next.set_meta("badge", "")
+	btn_next.add_theme_font_size_override("font_size", BAR_FONT)
 	if btn_next.get_meta("icon_name", "") != icon:
 		btn_next.set_meta("icon_name", icon)
 		_set_icon(btn_next, icon)
@@ -332,6 +397,10 @@ func hint() -> bool:
 	if h.is_empty():
 		return false
 	var i: int = h["cell"]
+	if level.is_iced(i):  # подсказка сама скалывает лёд
+		level.thaw(i)
+		undo_stack.append(-(i + 1))
+		moves += 1
 	var guard := 0
 	while level.rots[i] != int(h["rot"]) and guard < 4:
 		level.rotate_cell(i)
@@ -438,6 +507,27 @@ func play_daily(key: String = "") -> void:
 	daily_level = d
 	menu.close()
 	_load_current()
+
+
+## Новогодний заказ k (T-52): играется вне кампании, как заказ дня.
+func play_winter(k: int) -> void:
+	var d := Winter.level(k)
+	if d.is_empty():
+		return
+	_drop_coach()
+	daily_key = Winter.key(k)
+	daily_level = d
+	menu.close()
+	_load_current()
+
+
+## Все новогодние заказы выполнены — «Морозная» вода (один раз).
+func _check_winter() -> void:
+	if Winter.done_count(daily) >= Winter.COUNT and not owned.has(Winter.PRIZE):
+		owned.append(Winter.PRIZE)
+		look["water"] = Winter.PRIZE
+		apply_look()
+		show_toast(texts.ui("winter_done"))
 
 
 ## ---------- Обучение (T-39) ----------
@@ -662,7 +752,10 @@ func _show_win(first: bool) -> void:
 	var wl: Label = card.wallet_l
 	var target: Vector2 = card.position + wl.position + Vector2(wl.size.x - 20, 10)
 	var buttons := []
-	if is_shareable():
+	var wk := Winter.index_of(daily_key)
+	if wk >= 0 and wk + 1 < Winter.COUNT:
+		buttons = [[texts.ui("btn_to_menu"), "menu", "normal", "menu"], [texts.ui("btn_next"), "winter_next", "primary"]]
+	elif is_shareable():
 		buttons = [[texts.ui("btn_to_menu"), "menu", "normal", "menu"], [texts.ui("btn_share"), "share", "primary"]]
 	elif daily_key != "":
 		buttons = [[texts.ui("btn_to_menu"), "menu", "primary"]]
@@ -691,7 +784,8 @@ func _show_boss() -> void:
 		[[texts.ui("btn_accept"), "fix", "primary"]])
 
 
-## Пасхалка босса: «золотой вентиль» на пустой клетке. +50 монет; все 6 — золотая вода.
+## Пасхалка босса: «золотой вентиль» на пустой клетке. +50 монет; все вентили — золотая вода.
+## Вентилей столько, сколько боссов в паке (6 → 7 с главой «Баилово»). Кто получил воду за 6 — она остаётся.
 func _found_valve() -> bool:
 	var b := int(level.order["boss"])
 	if valves.has(b):
@@ -701,14 +795,24 @@ func _found_valve() -> bool:
 	board.valve = -1
 	play("coin")
 	vibrate(30)
-	var msg: String = texts.ui("valve_found", {"k": valves.size()}) + "\n" + texts.ui("valve_line")
-	if valves.size() >= 6 and not owned.has("goldwater"):
+	var n := boss_count()
+	var msg: String = texts.ui("valve_found", {"k": valves.size(), "n": n}) + "\n" + texts.ui("valve_line")
+	if valves.size() >= n and not owned.has("goldwater"):
 		owned.append("goldwater")
-		msg = texts.ui("valves_all")
+		msg = texts.ui("valves_all", {"n": n})
 	show_toast(msg)
 	save_progress()
 	_update_info()
 	return true
+
+
+## Сколько боссов (и золотых вентилей) в паке.
+func boss_count() -> int:
+	var n := 0
+	for d in levels:
+		if d.get("order", {}).has("boss"):
+			n += 1
+	return maxi(n, 1)
 
 
 ## Глава закрыта (все 10 заказов) — награда один раз.
@@ -740,9 +844,15 @@ func _on_popup(act: String) -> void:
 			_next_or_hint()
 		"menu":
 			popup.close()
+			var to_winter := Winter.index_of(daily_key) >= 0
 			if daily_key != "":
 				daily_key = ""
 			open_menu()
+			if to_winter:
+				menu.open("winter_orders")
+		"winter_next":
+			popup.close()
+			play_winter(Winter.index_of(daily_key) + 1)
 		"fix":
 			popup.close()
 		"restart":
@@ -856,15 +966,33 @@ func show_toast(msg: String) -> void:
 		tw.tween_callback(func(): toast.visible = false)
 
 
+## Отступ сверху под камеру/вырез экрана (в единицах окна игры). На телефоне — из безопасной
+## области Android; в тестах и скриншотах — force_safe_top. Не больше 8% высоты.
+var force_safe_top := -1.0
+
+
+func safe_top() -> float:
+	if force_safe_top >= 0.0:
+		return force_safe_top
+	if not OS.has_feature("mobile"):
+		return 0.0
+	var win := DisplayServer.window_get_size()
+	var sa := DisplayServer.get_display_safe_area()
+	if win.y <= 0 or sa.position.y <= 0:
+		return 0.0
+	return clampf(ceilf(sa.position.y * size.y / win.y), 0.0, size.y * 0.08)
+
+
 func _layout() -> void:
+	var st := safe_top()
 	var top := floorf(size.y / 3.0)
 	if card != null and card.visible and level != null:
 		# поле — не выше нижних двух третей (одна рука); карточке — сколько ей нужно, но не меньше трети
-		top = maxf(top, floorf(card.needed_height(level.order.has("hard")) + 4))
-	info.position = Vector2(24, 20)
-	info.size = Vector2(size.x - 48, top - 52)
-	card.position = Vector2(0, 0)
-	card.size = Vector2(size.x, top - 4)
+		top = maxf(top, floorf(card.needed_height(level.order.has("hard")) + 4 + st))
+	info.position = Vector2(24, 20 + st)
+	info.size = Vector2(size.x - 48, top - 52 - st)
+	card.position = Vector2(0, st)  # карточка заказа — под камерой, не за ней
+	card.size = Vector2(size.x, top - 4 - st)
 	card.relayout()
 	debug.position = Vector2(24, top + 2)
 	debug.size = Vector2(size.x - 48, 24)
@@ -881,8 +1009,8 @@ func _layout() -> void:
 		toast.size = Vector2(size.x - 48, 60)
 	board.refit()
 	if menu != null:
-		menu.position = Vector2.ZERO
-		menu.size = size
+		menu.position = Vector2(0, st)  # заголовки меню — под камерой
+		menu.size = Vector2(size.x, size.y - st)
 	# нижняя полоса: ≡ узкая, остальные поровну; для левши — зеркально
 	var y := size.y - BAR_H + PAD
 	var bh := BAR_H - PAD * 2
@@ -919,6 +1047,7 @@ func _load_current() -> void:
 		popup.close()
 	level = PressureLevel.from_dict(_cur_dict())
 	start_rots = level.rots.duplicate()
+	start_ice = level.ice().duplicate()
 	undo_stack.clear()
 	moves = 0
 	won = false
@@ -939,6 +1068,9 @@ func _load_current() -> void:
 	board.valve = int(level.order.get("valve", -1)) if level.order.has("boss") and not valves.has(int(level.order["boss"])) else -1
 	_refresh()
 	_layout()  # высота карточки зависит от того, есть ли условие клиента
+	if not start_ice.is_empty() and not settings.get("seen_ice", false):
+		settings["seen_ice"] = true  # T-52: один раз объяснить лёд
+		show_toast(texts.ui("ice_tip"))
 	if level.order.has("boss") and daily_key == "" and not _boss_seen.has(index):
 		_boss_seen[index] = true
 		_after(0.3 if popup_delay > 0.0 else 0.0, _show_boss)
@@ -952,6 +1084,16 @@ func tap_cell(i: int) -> bool:
 		return false
 	if coach != null and coach.visible and not (coach.action and i == _coach_cell()):
 		return false  # во время подсказки — только клетка в «окне»
+	if level.is_iced(i):
+		# T-52: первое касание скалывает лёд, труба остаётся как была
+		level.thaw(i)
+		undo_stack.append(-(i + 1))  # отрицательное — «сколол лёд», отмена замораживает обратно
+		moves += 1
+		board.animate_thaw(i)
+		play("undo")
+		vibrate(25)
+		_refresh()
+		return true
 	level.rotate_cell(i)
 	undo_stack.append(i)
 	moves += 1
@@ -967,6 +1109,14 @@ func undo() -> void:
 		return
 	var i: int = undo_stack[undo_stack.size() - 1]
 	undo_stack.remove_at(undo_stack.size() - 1)
+	if i < 0:  # T-52: отмена «сколол лёд» — труба снова замёрзла
+		var ice: Array = level.ice()
+		ice.append(-i - 1)
+		level.set_ice(ice)
+		moves -= 1
+		play("undo")
+		_refresh()
+		return
 	level.rots[i] = (level.rots[i] + 3) & 3
 	moves -= 1  # отмена возвращает поворот
 	play("undo")
@@ -975,6 +1125,7 @@ func undo() -> void:
 
 func reset() -> void:
 	level.rots = start_rots.duplicate()
+	level.set_ice(start_ice)
 	undo_stack.clear()
 	moves = 0
 	won = false
@@ -1030,6 +1181,8 @@ func _refresh() -> void:
 					money += int(order_state["pay"])
 					daily[daily_key] = {"moves": moves, "min": int(level.order.get("min_moves", 0)),
 						"bonus": bool(order_state["bonus_ok"]), "hint": hint_used}
+					if Winter.index_of(daily_key) >= 0:
+						_check_winter()
 			else:
 				first = not done.has(index)
 				if first:

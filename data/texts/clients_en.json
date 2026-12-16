@@ -294,6 +294,7 @@
   },
   "fail_what": {
    "no_leaks": "it leaks in {v} places — the client asked for no leaks",
+   "no_leaks_one": "it leaks in {v} place — the client asked for no leaks",
    "max_tees": "there are {v} junctions, and only {n} are allowed",
    "max_pipes": "there are {v} pipes, and only {n} are allowed",
    "tap_min": "the marked tap has {v}, and it needs {n}"
@@ -301,7 +302,8 @@
   "lang_name": "English",
   "app_title": "PIPE PRESSURE",
   "app_subtitle": "plumber on call",
-  "btn_continue": "Continue · order {n}",
+  "settings_stats": "Orders done: {d} of {n} · stars: {s}",
+  "btn_continue": "Continue",
   "btn_orders": "Orders",
   "btn_settings": "Settings",
   "btn_back": "Back",
@@ -369,7 +371,8 @@
    "lemon": "Lemon",
    "pink": "Pink",
    "lime": "Lime",
-   "goldwater": "Golden"
+   "goldwater": "Golden",
+   "frost": "Frosty"
   },
   "tut_tank": "This is the tank. Water comes from here.",
   "tut_tap": "This is the client's tap. Get the water here.",
@@ -419,18 +422,38 @@
    "Boulevard",
    "Nizami",
    "Khazar",
-   "Flame Towers"
+   "Flame Towers",
+   "Bayil",
+   "Sabunchu",
+   "Shikhov",
+   "Oil Rocks"
   ],
   "chapter_title": "Chapter {n} · {name}",
   "chapter_sub": "completed {d} of 10",
   "boss_title": "BOSS ORDER",
   "boss_pay": "Payment ×2",
   "btn_accept": "Accept",
-  "valve_found": "Golden valve {k}/6! +50 {coin}",
+  "valve_found": "Golden valve {k}/{n}! +50 {coin}",
   "valve_line": "The Master: «Sharp eyes. I'd take you on my crew.»",
-  "valves_all": "All 6 golden valves! Golden water unlocked in the Workshop.",
+  "valves_all": "All {n} golden valves! Golden water unlocked in the Workshop.",
   "chapter_done": "Chapter «{name}» complete! +100 {coin}",
-  "boss_stamp": "BOSS"
+  "boss_stamp": "BOSS",
+  "btn_winter": "New Year · {n}/7",
+  "winter_title": "New Year orders",
+  "winter_sub": "Finish all 7 — «Frosty» water in the Workshop",
+  "winter_done": "All New Year orders done! «Frosty» water is in the Workshop",
+  "ice_tip": "Frozen pipe!\nThe first tap breaks the ice",
+  "winter_tile": "Order {n}",
+  "tile_daily_new": "new order",
+  "tile_daily_done": "done · streak {s}",
+  "tile_winter": "New Year",
+  "icon_challenge": "Challenge",
+  "reset_title": "Reset progress?",
+  "reset_text": "All orders, stars, coins and purchases will be lost. This can't be undone.",
+  "btn_cancel": "Cancel",
+  "btn_reset_do": "Reset",
+  "tour_card": "World tour · {city}",
+  "city_baku": "Baku"
  },
  "secret": {
   "master": {
@@ -490,6 +513,382 @@
    "complaint": "The top of the tower is dry. Fix it — you're Baku's best.",
    "thanks": "You're the best plumber in Baku. Officially.",
    "theme": "marble"
+  },
+  {
+   "name": "«Khazri» ice rink director",
+   "place": "Bayil, seaside ice rink",
+   "complaint": "The Khazri froze the pipes, we open tonight. No water, no ice!",
+   "thanks": "The rink opened on time. The first lap is yours!",
+   "theme": "marble"
+  },
+  {
+   "name": "Sabunchu station master",
+   "place": "Sabunchu, old railway station",
+   "complaint": "Trains are running, the station is dry. Passengers want tea!",
+   "thanks": "The train leaves on time. Thank you, master!",
+   "theme": "marble"
+  },
+  {
+   "name": "«Shikhov» sanatorium director",
+   "place": "Shikhov, seaside sanatorium",
+   "complaint": "The pool is frozen and guests arrive tomorrow.",
+   "thanks": "The guests are thrilled. A stay is on us!",
+   "theme": "marble"
+  },
+  {
+   "name": "Chief of the Oil Rocks",
+   "place": "Oil Rocks, city on stilts",
+   "complaint": "A city in the sea with no water. The helicopter is waiting!",
+   "thanks": "A hundred orders! You're a Caspian legend.",
+   "theme": "marble"
+  }
+ ],
+ "winter": [
+  {
+   "id": "w1",
+   "name": "Grandfather Frost",
+   "place": "Gift workshop",
+   "complaint": "I'm wrapping presents and the workshop pipes are frozen — not a drop!",
+   "thanks": "Now that's a master! You get a present first.",
+   "theme": "garage"
+  },
+  {
+   "id": "w2",
+   "name": "Snow Maiden",
+   "place": "Yard by the tree",
+   "complaint": "The yard tree needs water, but the tap is solid ice.",
+   "thanks": "Thank you! Our tree will be the greenest in Baku.",
+   "theme": "courtyard"
+  },
+  {
+   "id": "w3",
+   "name": "Granny Gultekin",
+   "place": "Old City, 2nd floor",
+   "complaint": "Plov for twenty for New Year, and the kitchen is bone dry!",
+   "thanks": "Golden hands! Come for plov, I'll save you a seat.",
+   "theme": "kitchen"
+  },
+  {
+   "id": "w4",
+   "name": "Boulevard ice rink",
+   "place": "Seaside Boulevard",
+   "complaint": "Nothing to flood the rink with — our own pipes are iced up!",
+   "thanks": "The rink is open! Come skate for free.",
+   "theme": "garden"
+  },
+  {
+   "id": "w5",
+   "name": "School No. 6",
+   "place": "Assembly hall, party",
+   "complaint": "The party starts at ten, kids are in costumes, and the hall is freezing.",
+   "thanks": "The kids sang you a song. Thank you!",
+   "theme": "school"
+  },
+  {
+   "id": "w6",
+   "name": "Café on Torgovaya",
+   "place": "Nizami St, «Winter Evening»",
+   "complaint": "Guests at eight and the dishwasher has no water. It's New Year!",
+   "thanks": "You saved our party. Tea and pakhlava are on the house.",
+   "theme": "cafe"
+  },
+  {
+   "id": "w7",
+   "name": "Shahdag lodge",
+   "place": "Mountains, knee-deep snow",
+   "complaint": "Skiers want a shower and everything that could freeze has frozen. Help!",
+   "thanks": "Hot water in every room now. Happy New Year, master!",
+   "theme": "bathroom"
+  }
+ ],
+ "clients_more": [
+  {
+   "id": "b01",
+   "name": "Uncle Ramiz",
+   "place": "Bayil, 5th floor",
+   "complaint": "The Khazri blew all night — the balcony pipes froze!",
+   "thanks": "Thank you, son! Here's some quince jam.",
+   "theme": "kitchen"
+  },
+  {
+   "id": "b02",
+   "name": "Ms. Leyla",
+   "place": "Bayil, «Leyla» salon",
+   "complaint": "No water at the hair-wash sink, and a bride comes at nine!",
+   "thanks": "Come by — your haircut is on me.",
+   "theme": "bathroom"
+  },
+  {
+   "id": "b03",
+   "name": "Agil, tea house owner",
+   "place": "Bayil, seaside tea house",
+   "complaint": "The samovars are empty, the yard pipes are frozen.",
+   "thanks": "Tea is always free for you.",
+   "theme": "cafe"
+  },
+  {
+   "id": "b04",
+   "name": "Granny Khuraman",
+   "place": "Bayil, old courtyard",
+   "complaint": "The yard tap froze, I can't do the washing.",
+   "thanks": "God bless you, son!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "b05",
+   "name": "Captain Murad",
+   "place": "Bayil, boat garage",
+   "complaint": "The garage pipes froze, I can't wash the boat.",
+   "thanks": "I'll take you round the bay in summer!",
+   "theme": "garage"
+  },
+  {
+   "id": "b06",
+   "name": "Nargiz, florist",
+   "place": "Bayil, greenhouse",
+   "complaint": "The greenhouse is dry — the tulips won't make it to Novruz.",
+   "thanks": "The first bouquet of spring is yours.",
+   "theme": "garden"
+  },
+  {
+   "id": "b07",
+   "name": "Aunt Gulshan",
+   "place": "Bayil, carpet workshop",
+   "complaint": "I can't mix the yarn dye — the water is frozen.",
+   "thanks": "I'll weave you a little rug.",
+   "theme": "carpet"
+  },
+  {
+   "id": "b08",
+   "name": "Ms. Sevda, teacher",
+   "place": "Bayil, art school",
+   "complaint": "The kids can't wash their brushes: the tap froze.",
+   "thanks": "The kids will paint you in overalls!",
+   "theme": "school"
+  },
+  {
+   "id": "b09",
+   "name": "Coach Elchin",
+   "place": "Bayil, boxing club",
+   "complaint": "Ice in the shower pipes, and the boys just trained.",
+   "thanks": "A clean win, master!",
+   "theme": "bathroom"
+  },
+  {
+   "id": "b10",
+   "name": "Uncle Hasan",
+   "place": "Sabunchu, old house",
+   "complaint": "The tap in the old house coughs rust.",
+   "thanks": "Thank you, son! Come over for dolma.",
+   "theme": "kitchen"
+  },
+  {
+   "id": "b11",
+   "name": "Nurse Ayten",
+   "place": "Sabunchu, clinic",
+   "complaint": "No water in the treatment room, the queue is out the door.",
+   "thanks": "Good health to you, master!",
+   "theme": "bathroom"
+  },
+  {
+   "id": "b12",
+   "name": "Baker Rovshan",
+   "place": "Sabunchu, tandir bakery",
+   "complaint": "No water to knead the dough.",
+   "thanks": "Hot bread — you get the first one.",
+   "theme": "cafe"
+  },
+  {
+   "id": "b13",
+   "name": "Driller Vahid",
+   "place": "Sabunchu, oil field",
+   "complaint": "The drillers' cabin is dry, the shift starts in an hour.",
+   "thanks": "You work like our rigs — nonstop!",
+   "theme": "garage"
+  },
+  {
+   "id": "b14",
+   "name": "Granny Zuleykha",
+   "place": "Sabunchu, fig-tree yard",
+   "complaint": "The yard tap whistles, but no water.",
+   "thanks": "Take a jar of fig jam!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "b15",
+   "name": "Student Lala",
+   "place": "Sabunchu, dorm",
+   "complaint": "Not a drop in the dorm, and an exam in the morning.",
+   "thanks": "If I get an A, it's partly yours!",
+   "theme": "school"
+  },
+  {
+   "id": "b16",
+   "name": "Gardener Fikret",
+   "place": "Sabunchu, park",
+   "complaint": "The park fountain is dry, the kids are sad.",
+   "thanks": "The fountain sings again!",
+   "theme": "garden"
+  },
+  {
+   "id": "b17",
+   "name": "Weaver Sabina",
+   "place": "Sabunchu, carpet workshop",
+   "complaint": "No water to wash the rugs, and a wedding order is due.",
+   "thanks": "I'll name this pattern after you.",
+   "theme": "carpet"
+  },
+  {
+   "id": "b18",
+   "name": "Eldar, «Station» cafe",
+   "place": "Sabunchu, by the station",
+   "complaint": "The dishwasher stopped, train passengers are hungry.",
+   "thanks": "Lunch is on the house!",
+   "theme": "parquet"
+  },
+  {
+   "id": "b19",
+   "name": "Lifeguard Timur",
+   "place": "Shikhov, beach",
+   "complaint": "The Khazri froze the beach showers.",
+   "thanks": "Thanks, master, you saved the lifeguard!",
+   "theme": "garage"
+  },
+  {
+   "id": "b20",
+   "name": "Ms. Mehriban",
+   "place": "Shikhov, country house",
+   "complaint": "The pipes are frozen and the guests are on their way.",
+   "thanks": "Stay for plov!",
+   "theme": "kitchen"
+  },
+  {
+   "id": "b21",
+   "name": "Fisherman Ayaz",
+   "place": "Shikhov, pier",
+   "complaint": "The pier tap froze, I can't wash the fish.",
+   "thanks": "Fresh mullet — for you.",
+   "theme": "courtyard"
+  },
+  {
+   "id": "b22",
+   "name": "Cook Sona",
+   "place": "Shikhov, sanatorium kitchen",
+   "complaint": "Ice in the kitchen pipes, lunch is at one.",
+   "thanks": "Today's soup is named after you.",
+   "theme": "cafe"
+  },
+  {
+   "id": "b23",
+   "name": "Coach Rauf",
+   "place": "Shikhov, swimming school",
+   "complaint": "The pool is empty — the pipes froze.",
+   "thanks": "Five stars in swimming — for you!",
+   "theme": "bathroom"
+  },
+  {
+   "id": "b24",
+   "name": "Gardener Gunay",
+   "place": "Shikhov, seafront",
+   "complaint": "No water for the palms — ice in the pipes.",
+   "thanks": "The palms will thank you in spring.",
+   "theme": "garden"
+  },
+  {
+   "id": "b25",
+   "name": "Knitter Turana",
+   "place": "Shikhov, seaside workshop",
+   "complaint": "The wool vat is empty, the pipes froze.",
+   "thanks": "Warm socks — they're yours!",
+   "theme": "carpet"
+  },
+  {
+   "id": "b26",
+   "name": "Lighthouse keeper Ilgar",
+   "place": "Shikhov, lighthouse",
+   "complaint": "The lighthouse tap is frozen, no hot tea.",
+   "thanks": "The lighthouse shines for you too.",
+   "theme": "parquet"
+  },
+  {
+   "id": "b27",
+   "name": "Principal Naila",
+   "place": "Shikhov, School No. 1",
+   "complaint": "Not a drop in the school — the pipes froze.",
+   "thanks": "The kids drew you a card!",
+   "theme": "school"
+  },
+  {
+   "id": "b28",
+   "name": "Operator Samir",
+   "place": "Oil Rocks, trestle",
+   "complaint": "Ice in the trestle pipes, the pumps have stopped.",
+   "thanks": "The Caspian will remember you.",
+   "theme": "garage"
+  },
+  {
+   "id": "b29",
+   "name": "Cook Nurlan",
+   "place": "Oil Rocks, canteen",
+   "complaint": "The canteen on stilts is dry, the shift is hungry.",
+   "thanks": "A double portion — for you.",
+   "theme": "cafe"
+  },
+  {
+   "id": "b30",
+   "name": "Doctor Gulnara",
+   "place": "Oil Rocks, first-aid post",
+   "complaint": "No water at the first-aid post, the wind won't stop.",
+   "thanks": "Take care of yourself at sea!",
+   "theme": "bathroom"
+  },
+  {
+   "id": "b31",
+   "name": "Instructor Kamran",
+   "place": "Oil Rocks, training center",
+   "complaint": "The classroom tap froze, the trainees are waiting.",
+   "thanks": "Top marks in plumbing — for you!",
+   "theme": "school"
+  },
+  {
+   "id": "b32",
+   "name": "Captain Oktay",
+   "place": "Oil Rocks, tugboat pier",
+   "complaint": "The fire hydrant on the pier is frozen!",
+   "thanks": "Full speed ahead, master!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "b33",
+   "name": "Librarian Ulviyya",
+   "place": "Oil Rocks, library",
+   "complaint": "The library kettle is empty — the pipes froze.",
+   "thanks": "A book about the Oil Rocks — for you.",
+   "theme": "carpet"
+  },
+  {
+   "id": "b34",
+   "name": "Gardener Hikmet",
+   "place": "Oil Rocks, garden at sea",
+   "complaint": "The only garden in the sea has no water.",
+   "thanks": "This poplar is in your honor.",
+   "theme": "garden"
+  },
+  {
+   "id": "b35",
+   "name": "Cook Shirin",
+   "place": "Oil Rocks, dorm",
+   "complaint": "The crew's tap is frozen, dinner is getting cold.",
+   "thanks": "Warm khingal — for you.",
+   "theme": "kitchen"
+  },
+  {
+   "id": "b36",
+   "name": "Welder Elvin",
+   "place": "Oil Rocks, locker room",
+   "complaint": "The after-shift shower froze, the guys are in oil.",
+   "thanks": "You could weld the sea itself!",
+   "theme": "parquet"
   }
  ]
 }

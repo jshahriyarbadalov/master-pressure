@@ -1,6 +1,6 @@
 ## Скриншот экрана игры (нужен дисплей, например xvfb-run):
 ##   xvfb-run -s "-screen 0 720x1280x24" godot --rendering-driver opengl3 --resolution 720x1280 -s tools/screenshot.gd -- --out shot.png [--level N] [--solve K]
-##   [--money N] [--toast ключ_строки] [--lang ru|az|en] [--win 1] [--almost 1] [--menu экран]
+##   [--winter 0|K] [--money N] [--toast ключ_строки] [--lang ru|az|en] [--win 1] [--almost 1] [--menu экран]
 ## --solve K — докрутить первые K поворачиваемых клеток до решения (показать воду).
 extends SceneTree
 
@@ -31,6 +31,8 @@ func _initialize() -> void:
 	if main.board == null:
 		main._ready()
 	main.settings["seen_howto"] = true  # без обучения поверх кадра
+	if a.has("safe"):  # --safe N: вырез камеры сверху N (как на телефоне)
+		main.force_safe_top = float(a["safe"])
 	if a.has("lang"):
 		main.set_lang(String(a["lang"]))
 	if a.has("store"):
@@ -39,11 +41,27 @@ func _initialize() -> void:
 		main.done = {0: 2, 1: 1, 2: 1}  # для картинки: пара выполненных заказов
 		main.money = 225
 		menu_screen = String(a["menu"])  # откроем на первом кадре, когда у экрана есть размер
+		if a.has("done"):  # --done N: выполнены первые N заказов (звёзды вперемешку)
+			main.done = {}
+			for i in int(a["done"]):
+				main.done[i] = 1 + i % 3
+		if a.has("chapter"):  # --chapter C: экран заказов на главе C (с нуля)
+			main.menu.chapter = int(a["chapter"])
 	else:
 		main.menu.close()
 	if a.has("level"):
 		main.index = int(a["level"])
 		main._load_current()
+	if a.has("winter"):  # T-52: событие идёт; --winter K (1…7) — открыть новогодний заказ K; --winter off — события нет
+		load("res://game/logic/winter.gd").force = -1 if String(a["winter"]) == "off" else 1
+		if main.menu.visible:
+			main.menu.open(main.menu.screen)
+		if String(a["winter"]) != "off" and int(a["winter"]) > 0:
+			main.play_winter(int(a["winter"]) - 1)
+	if a.has("tutorial"):  # обучение с подсказкой-коучем
+		main.start_tutorial()
+	if a.has("daily"):  # заказ дня
+		main.play_daily(load("res://game/logic/daily.gd").today_key())
 	if a.has("money"):  # кошелёк для кадра (подсказка активна при ≥ 20)
 		main.money = int(a["money"])
 		main._update_info()

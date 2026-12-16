@@ -62,6 +62,7 @@ const WATERS := {
 	"lemon": ["7a6608", "fff07a"],
 	"pink": ["8a1f5a", "ffb3dc"],
 	"lime": ["2f6b0e", "c4ff6a"],
+	"frost": ["4f86b8", "f2fbff"],
 	"goldwater": ["8a5a08", "ffe58a"],
 }
 static var pipe_mat := "copper"
@@ -217,6 +218,27 @@ static func _hub(im: Image, pass_i: int) -> void:
 		3: _rect(im, 7, 7, 8, 8, C["channel"])
 
 
+## Лёд на трубе (T-52): полупрозрачная голубая корка с бликами и трещиной.
+static func ice() -> ImageTexture:
+	if _cache.has("ice"):
+		return _cache["ice"]
+	var im := _img()
+	var body := Color(0.72, 0.9, 1.0, 0.42)
+	var edge := Color(0.55, 0.78, 0.95, 0.8)
+	var shine := Color(1, 1, 1, 0.9)
+	var crack := Color(0.38, 0.62, 0.86, 0.85)
+	_rect(im, 2, 2, T - 3, T - 3, body)
+	_rect(im, 2, 2, T - 3, 2, edge)
+	_rect(im, 2, T - 3, T - 3, T - 3, edge)
+	_rect(im, 2, 2, 2, T - 3, edge)
+	_rect(im, T - 3, 2, T - 3, T - 3, edge)
+	for p in [Vector2i(4, 4), Vector2i(5, 4), Vector2i(4, 5), Vector2i(10, 11), Vector2i(11, 10)]:
+		im.set_pixel(p.x, p.y, shine)
+	for p in [Vector2i(9, 3), Vector2i(9, 4), Vector2i(8, 5), Vector2i(8, 6), Vector2i(9, 7), Vector2i(10, 7), Vector2i(6, 9), Vector2i(5, 10)]:
+		im.set_pixel(p.x, p.y, crack)
+	return _tex("ice", im)
+
+
 ## Бак-источник (выходы рисуются трубами поверх).
 static func tank() -> ImageTexture:
 	if _cache.has("tank"):
@@ -317,6 +339,28 @@ const UI_ICONS := {
 	"share": [
 		"........##..", ".......####.", ".......####.", "....##..##..", "..##........", ".####.......",
 		".####.......", "..##........", "....##..##..", ".......####.", ".......####.", "........##.."],
+	# T-63: главный экран
+	"gear": [
+		".....##.....", "..#.####.#..", "...######...", "..########..", ".###....###.", ".###....###.",
+		".###....###.", ".###....###.", "..########..", "...######...", "..#.####.#..", ".....##....."],
+	"wrench": [
+		"........##..", ".......#..#.", "........#..#", ".......####.", "......###...", ".....###....",
+		"....###.....", "...###......", "..###.......", ".###........", ".##.........", "............"],
+	"duel": [
+		"#.........#.", ".#.......#..", "..#.....#...", "...#...#....", "....#.#.....", ".....#......",
+		"....#.#.....", "...#...#....", ".##.....##..", ".#.......#..", "............", "............"],
+	"orders": [
+		"...######...", ".##########.", ".#........#.", ".#.##.###.#.", ".#........#.", ".#.##.###.#.",
+		".#........#.", ".#.##.###.#.", ".#........#.", ".##########.", "............", "............"],
+	"snow": [
+		".....##.....", "..#..##..#..", "...#.##.#...", "....####....", "##.######.##", "############",
+		"############", "##.######.##", "....####....", "...#.##.#...", "..#..##..#..", ".....##....."],
+	"calendar": [
+		"..#......#..", ".##########.", ".##########.", ".#........#.", ".#.##.##..#.", ".#........#.",
+		".#.##.##.##.", ".#........#.", ".#.##.##.##.", ".#........#.", ".##########.", "............"],
+	"map": [
+		"............", "###..###..##", "#.###..###.#", "#..#....#..#", "#..#....#..#", "#..#....#..#",
+		"#..#....#..#", "#..#....#..#", "#..#....#..#", "#.###..###.#", "###..###..##", "............"],
 }
 
 
@@ -332,6 +376,29 @@ static func ui_icon(name: String, col: Color, scale: int = 4) -> ImageTexture:
 			if String(rows[y])[x] == "#":
 				im.set_pixel(x, y, col)
 	im.resize(12 * scale, 12 * scale, Image.INTERPOLATE_NEAREST)
+	return _tex(key, im)
+
+
+## Иконка с тёмным контуром толщиной `ow` px — как контур у текста кнопок (T-60).
+static func ui_icon_outlined(name: String, col: Color, outline: Color, scale: int = 3, ow: int = 3) -> ImageTexture:
+	var key := "uiicon_o_%s_%s_%s_%d_%d" % [name, col.to_html(), outline.to_html(), scale, ow]
+	if _cache.has(key):
+		return _cache[key]
+	var src: Image = ui_icon(name, col, scale).get_image()
+	var n := 12 * scale
+	var im := Image.create(n + 2 * ow, n + 2 * ow, false, Image.FORMAT_RGBA8)
+	im.fill(Color(0, 0, 0, 0))
+	for y in n:
+		for x in n:
+			if src.get_pixel(x, y).a > 0.5:
+				for dy in range(-ow, ow + 1):
+					for dx in range(-ow, ow + 1):
+						if dx * dx + dy * dy <= ow * ow + 1:
+							im.set_pixel(x + ow + dx, y + ow + dy, outline)
+	for y in n:
+		for x in n:
+			if src.get_pixel(x, y).a > 0.5:
+				im.set_pixel(x + ow, y + ow, col)
 	return _tex(key, im)
 
 
