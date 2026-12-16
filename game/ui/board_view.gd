@@ -412,15 +412,20 @@ func _draw_leaks() -> void:
 		var px := cell / PixelArt.T
 		var dir := Vector2(Dir.DX[d], Dir.DY[d])
 		var tip := c + dir * cell * 0.5
-		var sz := Vector2(4, 5) * px
-		draw_texture_rect(PixelArt.drop(), Rect2(tip - sz / 2.0, sz), false)
-		# T-60: брызги веером — пять красных капель вылетают из конца и падают вниз
+		# вода из протечки — того же цвета, что в трубе (просьба владельца 16.12: «вода синяя»)
+		var wc := _water(i)
+		var r0 := cell * 0.08
+		draw_circle(tip, r0 + px, GameTheme.g("outline"))
+		draw_circle(tip, r0, wc)
+		draw_circle(tip - Vector2(r0, r0) * 0.35, r0 * 0.3, GameTheme.c("light", 0.7))
+		# брызги веером — пять капель вылетают из конца и падают вниз
 		for j in 5:
 			var ph := fposmod(now() * 1.4 + float(code) * 0.37 + j * 0.2, 1.0)
 			var side := Vector2(-dir.y, dir.x) * cell * 0.18 * (j - 2) * 0.5 * ph
 			var pos := tip + dir * cell * 0.3 * ph + side + Vector2(0, cell * 0.4 * ph * ph)
-			var dsz := Vector2.ONE * cell * (0.06 - 0.03 * ph)
-			draw_rect(Rect2(pos - dsz / 2.0, dsz), GameTheme.c("leak", 1.0 - ph))
+			var rr := cell * (0.035 - 0.015 * ph)
+			draw_circle(pos, rr + px * 0.6, GameTheme.g("outline", 1.0 - ph))
+			draw_circle(pos, rr, Color(wc, 1.0 - ph))
 
 
 ## Подпись крана: «есть/нужно» («–» — вода не дошла).
