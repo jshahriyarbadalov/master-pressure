@@ -37,7 +37,7 @@ func _check_lang(l: String) -> void:
 ## и те же подстановки {n}, {v}, {pay}… — иначе на другом языке пустые места.
 func test_languages_match() -> bool:
 	var ru = OrderTexts.new("ru")
-	for l in ["az", "en"]:
+	for l in ["az", "tr", "en"]:
 		var t = OrderTexts.new(l)
 		check_eq(t.data["clients"].size(), ru.data["clients"].size(), "%s: число клиентов" % l)
 		for i in ru.data["clients"].size():
@@ -56,7 +56,9 @@ func test_languages_match() -> bool:
 		_same_keys(ru.data["ui"], t.data["ui"], l + ".ui")
 	check_eq(OrderTexts.detect("az_AZ"), "az", "телефон на азербайджанском")
 	check_eq(OrderTexts.detect("ru_RU"), "ru", "телефон на русском")
-	check_eq(OrderTexts.detect("tr_TR"), "en", "незнакомый язык — английский")
+	check_eq(OrderTexts.detect("tr_TR"), "tr", "телефон на турецком (1.0.12)")
+	check_eq(OrderTexts.detect("de_DE"), "en", "незнакомый язык — английский")
+	check_eq(OrderTexts.next_lang("az"), "tr", "турецкий после азербайджанского")
 	check_eq(OrderTexts.next_lang("en"), "ru", "переключение по кругу")
 	return ok()
 
