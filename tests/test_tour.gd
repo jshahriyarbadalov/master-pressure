@@ -106,3 +106,14 @@ func test_tour_screen() -> bool:
 	check_eq(m.menu.chapter, 10, "из Стамбула свайпом в Баку не уйти — только через карту")
 	m.queue_free()
 	return ok()
+
+
+func test_city_picture_on_home() -> bool:
+	var m := _make()
+	m.menu.open("home")
+	var r: Rect2 = m.menu.home_city_rect
+	check(r.size.y > 150.0, "на 720×1280 под карточкой тура есть место для картинки города")
+	check(r.position.y >= m.menu.home_card.position.y + m.menu.home_card.size.y, "картинка ниже карточки тура")
+	m.menu.queue_redraw()
+	m.queue_free()
+	return ok()
