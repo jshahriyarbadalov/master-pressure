@@ -143,6 +143,7 @@ func _rebuild() -> void:
 		"winter_orders": _build_winter()
 		"reset": _build_reset()
 		"tour": _build_tour()
+		"lang": _build_lang()
 	queue_redraw()
 
 
@@ -614,7 +615,7 @@ func _build_challenge() -> void:
 
 func _build_settings() -> void:
 	var s: Dictionary = game.settings
-	var lang := _button(_t("set_lang", {"v": _t("lang_name")}), _next_lang)
+	var lang := _button(_t("set_lang", {"v": _t("lang_name")}), func(): open("lang"))
 	var snd := _button(_t("set_sound", {"v": _t("on" if s["sound"] else "off")}), func(): _toggle("sound"))
 	var vib := _button(_t("set_vibration", {"v": _t("on" if s["vibration"] else "off")}), func(): _toggle("vibration"))
 	var hand := _button(_t("set_hand", {"v": _t("hand_left" if s["left_hand"] else "hand_right")}), func(): _toggle("left_hand"))
@@ -644,12 +645,31 @@ func _t(key: String, args: Dictionary = {}) -> String:
 	return game.texts.ui(key, args)
 
 
-## Язык по кругу: русский → азербайджанский → английский.
-func _next_lang() -> void:
-	game.set_lang(game.texts.next_lang(game.texts.lang))
-	game.save_progress()
-	settings_changed.emit()
-	_rebuild()
+## Выбор языка списком (1.0.13, просьба владельца): языков стало четыре, по кругу неудобно.
+## Каждый язык подписан на самом себе; текущий — с галочкой и подсвечен.
+var lang_buttons: Array[Button] = []
+
+
+func _build_lang() -> void:
+	lang_buttons.clear()
+	var rows := []
+	for l in OrderTexts.LANGS:
+		var own: String = OrderTexts.new(l).ui("lang_name")
+		var cur: bool = l == game.texts.lang
+		var b := _button(("✓ " if cur else "") + own, _pick_lang.bind(l), cur)
+		b.set_meta("lang", l)
+		lang_buttons.append(b)
+		rows.append(b)
+	rows.append(_button(_t("btn_back"), func(): open("settings")))
+	_stack(rows)
+
+
+func _pick_lang(l: String) -> void:
+	if l != game.texts.lang:
+		game.set_lang(l)
+		game.save_progress()
+		settings_changed.emit()
+	open("settings")
 
 
 func _toggle(key: String) -> void:
@@ -711,6 +731,8 @@ func _draw() -> void:
 			_draw_header(font, _t("btn_shop"), "")
 			_draw_wallet(font)
 			_draw_shop(font)
+		"lang":
+			_draw_header(font, _t("lang_title"), "")
 		"tour":
 			_draw_header(font, _t("tour_title"), "")
 			_draw_wallet(font)

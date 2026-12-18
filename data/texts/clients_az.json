@@ -466,7 +466,8 @@
   "tour_welcome": "Xoş gəldin: {city}!\nNasosdan sonra təzyiq +{b}",
   "tour_bought": "Bilet alındı — uçuruq!",
   "coach_pump": "Nasos: ondan sonra suyun təzyiqi +{b} artır. Şəbəkəni nasosdan keçir!",
-  "item_pump": "nasos +{b}"
+  "item_pump": "nasos +{b}",
+  "lang_title": "Dil"
  },
  "secret": {
   "master": {
