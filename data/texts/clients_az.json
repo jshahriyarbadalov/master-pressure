@@ -426,7 +426,8 @@
    "Bayıl",
    "Sabunçu",
    "Şıxov",
-   "Neft Daşları"
+   "Neft Daşları",
+   "Balat"
   ],
   "chapter_title": "Fəsil {n} · {name}",
   "chapter_sub": "10-dan {d} hazırdır",
@@ -453,7 +454,19 @@
   "btn_cancel": "Ləğv et",
   "btn_reset_do": "Sıfırla",
   "tour_card": "Dünya turu · {city}",
-  "city_baku": "Bakı"
+  "city_baku": "Bakı",
+  "city_istanbul": "İstanbul",
+  "city_moscow": "Moskva",
+  "tour_title": "Dünya turu",
+  "tour_ticket": "Bilet: {cost} {coin}",
+  "tour_need": "Bakıda {n} sifarişdən sonra",
+  "tour_soon": "tezliklə",
+  "tour_here": "sən buradasan",
+  "tour_go": "Get",
+  "tour_welcome": "Xoş gəldin: {city}!\nNasosdan sonra təzyiq +{b}",
+  "tour_bought": "Bilet alındı — uçuruq!",
+  "coach_pump": "Nasos: ondan sonra suyun təzyiqi +{b} artır. Şəbəkəni nasosdan keçir!",
+  "item_pump": "nasos +{b}"
  },
  "secret": {
   "master": {
@@ -540,6 +553,13 @@
    "place": "Neft Daşları, dirəklər üstündə şəhər",
    "complaint": "Dənizdəki şəhər susuzdur. Vertolyot gözləyir — uçuruq!",
    "thanks": "Yüz sifariş! Sən Xəzərin əfsanəsisən.",
+   "theme": "marble"
+  },
+  {
+   "name": "Sarnıcın gözətçisi",
+   "place": "Sultanəhməd, Bazilika sarnıcı",
+   "complaint": "Sarnıc doludur, meydandakı fəvvarələr isə susur. Köhnə nasos — kömək et!",
+   "thanks": "Meduza gülümsəyir! Sən iki dənizin ustasısan.",
    "theme": "marble"
   }
  ],
@@ -889,6 +909,78 @@
    "complaint": "Növbədən sonra duş donub, uşaqlar mazutdadır.",
    "thanks": "Sən dənizi də qaynaq edərdin!",
    "theme": "parquet"
+  },
+  {
+   "id": "i01",
+   "name": "Ayşə xala",
+   "place": "Balat, rəngli ev",
+   "complaint": "Su ikinci mərtəbəyə qalxmır, paltar gözləyir.",
+   "thanks": "Bir börək ye, sonra get!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "i02",
+   "name": "Mehmet usta, çayxana",
+   "place": "Karaköy, körpünün yanı",
+   "complaint": "Çaydanlıqlar boşdur, bərə isə indi gələcək.",
+   "thanks": "Sənə çay ömürlük pulsuzdur.",
+   "theme": "cafe"
+  },
+  {
+   "id": "i03",
+   "name": "Köhnə hamam",
+   "place": "Qalata, hamam",
+   "complaint": "Hamamda kurnalar qurudur, qonaqlar artıq dəsmalda.",
+   "thanks": "Sənə buxar — növbəsiz.",
+   "theme": "marble"
+  },
+  {
+   "id": "i04",
+   "name": "Simitçi Həsən",
+   "place": "Eminönü, çörəkxana",
+   "complaint": "Simit üçün xəmir yoğurmağa su yoxdur.",
+   "thanks": "İlk isti simit sənindir.",
+   "theme": "kitchen"
+  },
+  {
+   "id": "i05",
+   "name": "Balıqçı Kamal",
+   "place": "Qalata körpüsü, qayıq",
+   "complaint": "Balıq-çörək qayığında kran öskürür.",
+   "thanks": "Balıq-çörək müəssisədən!",
+   "theme": "garage"
+  },
+  {
+   "id": "i06",
+   "name": "Xalçaçı Ozan",
+   "place": "Qapalı bazar, dükan",
+   "complaint": "Toy xalçalarını yumaq olmur — təzyiq yoxdur.",
+   "thanks": "Sənə yüz lirə endirim! Zarafatdır, iki yüz.",
+   "theme": "carpet"
+  },
+  {
+   "id": "i07",
+   "name": "Barista Dəniz",
+   "place": "Kadıköy, qəhvəxana",
+   "complaint": "Qəhvə maşını susuzdur — növbə küçəyə qədər.",
+   "thanks": "Türk qəhvəsi — üstəlik fal!",
+   "theme": "parquet"
+  },
+  {
+   "id": "i08",
+   "name": "Səlim bəy",
+   "place": "Üsküdar, yalı",
+   "complaint": "Bosfor yanında güllər quruyur, bağda nasos yorulub.",
+   "thanks": "Bosfor mənzərəsi — istənilən axşam gəl.",
+   "theme": "garden"
+  },
+  {
+   "id": "i09",
+   "name": "Müəllimə Elya",
+   "place": "Beyoğlu, məktəb",
+   "complaint": "Məktəbdə bir damla yoxdur, nahardan sonra konsert.",
+   "thanks": "Uşaqlar sənə üç dildə mahnı oxuyacaq!",
+   "theme": "school"
   }
  ]
 }

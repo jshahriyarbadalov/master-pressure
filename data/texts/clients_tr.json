@@ -426,7 +426,8 @@
    "Bayıl",
    "Sabunçu",
    "Şıhov",
-   "Neft Taşları"
+   "Neft Taşları",
+   "Balat"
   ],
   "chapter_title": "Bölüm {n} · {name}",
   "chapter_sub": "10'dan {d} tamam",
@@ -453,7 +454,19 @@
   "btn_cancel": "Vazgeç",
   "btn_reset_do": "Sıfırla",
   "tour_card": "Dünya turu · {city}",
-  "city_baku": "Bakü"
+  "city_baku": "Bakü",
+  "city_istanbul": "İstanbul",
+  "city_moscow": "Moskova",
+  "tour_title": "Dünya turu",
+  "tour_ticket": "Bilet: {cost} {coin}",
+  "tour_need": "Bakü'de {n} siparişten sonra",
+  "tour_soon": "yakında",
+  "tour_here": "buradasın",
+  "tour_go": "Git",
+  "tour_welcome": "Hoş geldin: {city}!\nPompadan sonra basınç +{b}",
+  "tour_bought": "Bilet alındı — uçuyoruz!",
+  "coach_pump": "Pompa: ondan sonra suyun basıncı +{b} artar. Tesisatı pompadan geçir!",
+  "item_pump": "pompa +{b}"
  },
  "secret": {
   "master": {
@@ -540,6 +553,13 @@
    "place": "Neft Taşları, kazıklar üstünde şehir",
    "complaint": "Denizdeki şehir susuz. Helikopter bekliyor — uçuyoruz!",
    "thanks": "Yüz sipariş! Sen Hazar'ın efsanesisin.",
+   "theme": "marble"
+  },
+  {
+   "name": "Sarnıç bekçisi",
+   "place": "Sultanahmet, Yerebatan Sarnıcı",
+   "complaint": "Sarnıç dolu, meydandaki çeşmeler sessiz. Eski pompa — yardım et!",
+   "thanks": "Medusa gülümsüyor! Sen iki denizin ustasısın.",
    "theme": "marble"
   }
  ],
@@ -889,6 +909,78 @@
    "complaint": "Vardiyadan sonra duş dondu, adamlar mazot içinde.",
    "thanks": "Sen denizi bile kaynak yapardın!",
    "theme": "parquet"
+  },
+  {
+   "id": "i01",
+   "name": "Ayşe teyze",
+   "place": "Balat, renkli ev",
+   "complaint": "Su ikinci kata çıkmıyor, çamaşırlar bekliyor.",
+   "thanks": "Bir börek ye, sonra git!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "i02",
+   "name": "Çaycı Mehmet usta",
+   "place": "Karaköy, iskele yanı",
+   "complaint": "Çaydanlıklar boş, vapur da gelmek üzere.",
+   "thanks": "Sana çay ömür boyu bedava.",
+   "theme": "cafe"
+  },
+  {
+   "id": "i03",
+   "name": "Eski hamam",
+   "place": "Galata, hamam",
+   "complaint": "Kurnalar kuru, misafirler peştemalla bekliyor.",
+   "thanks": "Sana hamam sırasız.",
+   "theme": "marble"
+  },
+  {
+   "id": "i04",
+   "name": "Simitçi Hasan",
+   "place": "Eminönü, fırın",
+   "complaint": "Simit hamuru yoğrulmuyor — su yok.",
+   "thanks": "İlk sıcak simit senin.",
+   "theme": "kitchen"
+  },
+  {
+   "id": "i05",
+   "name": "Balıkçı Kemal",
+   "place": "Galata köprüsü, tekne",
+   "complaint": "Balık-ekmek teknesinde musluk öksürüyor.",
+   "thanks": "Balık-ekmek bizden!",
+   "theme": "garage"
+  },
+  {
+   "id": "i06",
+   "name": "Halıcı Ozan",
+   "place": "Kapalıçarşı, dükkân",
+   "complaint": "Düğün halıları yıkanmıyor — basınç yok.",
+   "thanks": "Sana yüz lira indirim! Şaka, iki yüz.",
+   "theme": "carpet"
+  },
+  {
+   "id": "i07",
+   "name": "Barista Deniz",
+   "place": "Kadıköy, kahveci",
+   "complaint": "Kahve makinesi susuz — sıra sokağa kadar.",
+   "thanks": "Türk kahvesi — üstüne fal!",
+   "theme": "parquet"
+  },
+  {
+   "id": "i08",
+   "name": "Selim Bey",
+   "place": "Üsküdar, yalı",
+   "complaint": "Boğaz kıyısında güller kuruyor, pompa yoruldu.",
+   "thanks": "Boğaz manzarası — her akşam gel.",
+   "theme": "garden"
+  },
+  {
+   "id": "i09",
+   "name": "Öğretmen Elya",
+   "place": "Beyoğlu, okul",
+   "complaint": "Okulda damla yok, öğleden sonra konser var.",
+   "thanks": "Çocuklar sana üç dilde şarkı söyleyecek!",
+   "theme": "school"
   }
  ]
 }

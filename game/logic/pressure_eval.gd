@@ -6,6 +6,10 @@
 ## 3. Проход через трубу: −1; поворот внутри клетки: ещё −1;
 ##    в клетке n > 2 соединённых концов: ещё −(n − 2).
 ## 4. Напор на кране = лучший путь (Дейкстра по состояниям «клетка + сторона входа»).
+## 5. Насос (1.0.13): вода, прошедшая через клетку-насос, получает +lv.boost.
+##    Чтобы не было отрицательных рёбер, состояние ещё хранит k — сколько насосов
+##    пройдено (0..число насосов); напор = H_эфф + boost·k − стоимость пути.
+##    Кольцо через насос стоит ≥ 10, а boost = 3, поэтому «накрутить» напор нельзя.
 ## Победа: каждый кран подключён и его напор ≥ требования.
 extends RefCounted
 
@@ -87,13 +91,16 @@ static func evaluate(lv, m: PackedByteArray) -> Dictionary:
 	var leaks: int = wl[1]
 	var heff: int = lv.H - lv.L * leaks
 
+	var npump: int = lv.pumps.size()
+	var layers := npump + 1
+	var nn := n * 4  ## состояний в одном слое k
 	var best := PackedInt32Array()
-	best.resize(n * 4)
+	best.resize(nn * layers)
 	best.fill(-1)
 	var junc := PackedInt32Array()
 	junc.resize(n)
 	junc.fill(-1)
-	var tap_cost := {}
+	var tap_val := {}  ## кран -> лучший напор
 	var buckets: Array[PackedInt32Array] = []
 
 	var src: int = lv.src
@@ -104,7 +111,7 @@ static func evaluate(lv, m: PackedByteArray) -> Dictionary:
 		if q < 0:
 			continue
 		if lv.kinds[q] == Pieces.TAP:
-			tap_cost[q] = 0
+			tap_val[q] = heff
 		elif lv.kinds[q] >= Pieces.STRAIGHT and accepts(lv, m, q, Dir.opp(d)):
 			_push(buckets, 0, q * 4 + Dir.opp(d))
 
@@ -118,10 +125,15 @@ static func evaluate(lv, m: PackedByteArray) -> Dictionary:
 			if best[s] != -1:
 				continue
 			best[s] = dist
-			var i := s >> 2
-			var ent := s & 3
+			var layer := s / nn
+			var cs := s % nn
+			var i := cs >> 2
+			var ent := cs & 3
 			if junc[i] < 0:
 				junc[i] = maxi(0, connected_arms(lv, m, i) - 2)
+			var out_layer := layer
+			if npump > 0 and lv.pumps.has(i):
+				out_layer = mini(layer + 1, npump)
 			var mi: int = m[i]
 			for e in 4:
 				if e == ent or not (mi >> e & 1):
@@ -133,10 +145,11 @@ static func evaluate(lv, m: PackedByteArray) -> Dictionary:
 				var nd := dist + cost
 				var kq: int = lv.kinds[q]
 				if kq == Pieces.TAP:
-					if not tap_cost.has(q) or nd < tap_cost[q]:
-						tap_cost[q] = nd
+					var v: int = heff + lv.boost * out_layer - nd
+					if not tap_val.has(q) or v > tap_val[q]:
+						tap_val[q] = v
 				elif kq >= Pieces.STRAIGHT:
-					var ns := q * 4 + Dir.opp(e)
+					var ns := out_layer * nn + q * 4 + Dir.opp(e)
 					if best[ns] == -1:
 						_push(buckets, nd, ns)
 			bucket = buckets[dist]  # массив мог вырасти (стоимости ≥ 1, поэтому не этот)
@@ -146,8 +159,8 @@ static func evaluate(lv, m: PackedByteArray) -> Dictionary:
 	var connected := true
 	var win := true
 	for t in lv.taps:
-		if tap_cost.has(t):
-			var p: int = heff - tap_cost[t]
+		if tap_val.has(t):
+			var p: int = tap_val[t]
 			taps.append(p)
 			if p < int(lv.req[t]):
 				win = false
@@ -158,9 +171,10 @@ static func evaluate(lv, m: PackedByteArray) -> Dictionary:
 	var cell_p := PackedInt32Array()
 	cell_p.resize(n)
 	cell_p.fill(UNREACHED)
-	for s in n * 4:
+	for s in nn * layers:
 		if best[s] >= 0:
-			cell_p[s >> 2] = maxi(cell_p[s >> 2], heff - best[s])
+			var c := (s % nn) >> 2
+			cell_p[c] = maxi(cell_p[c], heff + lv.boost * (s / nn) - best[s])
 	return {
 		"wet": wl[0], "leaks": leaks, "leak_list": wl[2], "heff": heff,
 		"taps": taps, "connected": connected, "win": win, "cell_p": cell_p,

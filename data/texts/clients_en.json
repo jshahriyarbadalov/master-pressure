@@ -426,7 +426,8 @@
    "Bayil",
    "Sabunchu",
    "Shikhov",
-   "Oil Rocks"
+   "Oil Rocks",
+   "Balat"
   ],
   "chapter_title": "Chapter {n} · {name}",
   "chapter_sub": "completed {d} of 10",
@@ -453,7 +454,19 @@
   "btn_cancel": "Cancel",
   "btn_reset_do": "Reset",
   "tour_card": "World tour · {city}",
-  "city_baku": "Baku"
+  "city_baku": "Baku",
+  "city_istanbul": "Istanbul",
+  "city_moscow": "Moscow",
+  "tour_title": "World tour",
+  "tour_ticket": "Ticket: {cost} {coin}",
+  "tour_need": "After {n} orders in Baku",
+  "tour_soon": "soon",
+  "tour_here": "you are here",
+  "tour_go": "Go",
+  "tour_welcome": "Welcome to {city}!\n+{b} pressure after the pump",
+  "tour_bought": "Ticket bought — let's fly!",
+  "coach_pump": "Pump: water after it gets +{b} pressure. Route the network through the pump!",
+  "item_pump": "pump +{b}"
  },
  "secret": {
   "master": {
@@ -540,6 +553,13 @@
    "place": "Oil Rocks, city on stilts",
    "complaint": "A city in the sea with no water. The helicopter is waiting!",
    "thanks": "A hundred orders! You're a Caspian legend.",
+   "theme": "marble"
+  },
+  {
+   "name": "Keeper of the Cistern",
+   "place": "Sultanahmet, Basilica Cistern",
+   "complaint": "The cistern is full, the square's fountains are silent. Old pump — help!",
+   "thanks": "Medusa is smiling! You're the master of two seas.",
    "theme": "marble"
   }
  ],
@@ -889,6 +909,78 @@
    "complaint": "The after-shift shower froze, the guys are in oil.",
    "thanks": "You could weld the sea itself!",
    "theme": "parquet"
+  },
+  {
+   "id": "i01",
+   "name": "Auntie Ayşe",
+   "place": "Balat, painted house",
+   "complaint": "Water won't climb to the second floor. Laundry waits.",
+   "thanks": "Have some börek before you go!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "i02",
+   "name": "Mehmet, tea house",
+   "place": "Karaköy, by the pier",
+   "complaint": "Kettles are empty and the ferry is almost here.",
+   "thanks": "Tea is on the house. For life.",
+   "theme": "cafe"
+  },
+  {
+   "id": "i03",
+   "name": "The old hammam",
+   "place": "Galata, bathhouse",
+   "complaint": "The basins are dry and guests are in towels.",
+   "thanks": "Steam for you, no queue.",
+   "theme": "marble"
+  },
+  {
+   "id": "i04",
+   "name": "Hasan the baker",
+   "place": "Eminönü, bakery",
+   "complaint": "No water to knead the simit dough.",
+   "thanks": "The first hot simit is yours.",
+   "theme": "kitchen"
+  },
+  {
+   "id": "i05",
+   "name": "Kemal the fisherman",
+   "place": "Galata Bridge, boat",
+   "complaint": "The tap on my fish-sandwich boat is coughing.",
+   "thanks": "Fish sandwich on the house!",
+   "theme": "garage"
+  },
+  {
+   "id": "i06",
+   "name": "Ozan, carpet seller",
+   "place": "Grand Bazaar, shop",
+   "complaint": "Can't wash the wedding rugs — no pressure.",
+   "thanks": "A hundred lira off for you! Kidding, two.",
+   "theme": "carpet"
+  },
+  {
+   "id": "i07",
+   "name": "Deniz the barista",
+   "place": "Kadıköy, coffee shop",
+   "complaint": "The coffee machine is dry. Queue to the street.",
+   "thanks": "Turkish coffee, and I'll read your cup!",
+   "theme": "parquet"
+  },
+  {
+   "id": "i08",
+   "name": "Selim Bey",
+   "place": "Üsküdar, waterside villa",
+   "complaint": "Roses by the Bosphorus wilt. The pump is tired.",
+   "thanks": "Come watch the Bosphorus any evening.",
+   "theme": "garden"
+  },
+  {
+   "id": "i09",
+   "name": "Miss Elya",
+   "place": "Beyoğlu, school",
+   "complaint": "Not a drop at school, and a concert after lunch.",
+   "thanks": "The kids will sing for you in three languages!",
+   "theme": "school"
   }
  ]
 }
