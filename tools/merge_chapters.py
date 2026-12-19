@@ -2,6 +2,10 @@
 
     python3 tools/merge_chapters.py /tmp/ch8.json /tmp/ch9.json /tmp/ch10.json
 
+Город Мирового тура (1.0.13) — глава N после Баку, по возрастанию сложности, босс последний;
+заказы до неё не трогаются, повторный запуск заменяет только эту главу:
+    python3 tools/merge_chapters.py --city 11 /tmp/ch11.json
+
 Первые 70 заказов не трогаются; позиции 71–100 заменяются (повторный запуск — то же самое).
 Формат как у JsonIo.write в Godot: отступ в один пробел.
 
@@ -25,7 +29,7 @@ def score(d):
 def shape(ch_no, levels):
     normal, boss = levels[:9], levels[9:]
     srt = sorted(normal, key=score)
-    if ch_no == 8:
+    if ch_no == 8 or ch_no >= 11:
         normal = srt
     elif ch_no == 9:
         normal = [srt[k] for k in WAVE]
@@ -44,9 +48,22 @@ PACK = "levels/packs/proto.json"
 KEEP = 70
 
 pack = json.load(open(PACK, encoding="utf-8"))
-levels = pack["levels"][:KEEP]
-assert len(levels) == KEEP, f"в паке {len(levels)} заказов, нужно {KEEP}"
-for n, path in enumerate(sys.argv[1:]):
+if sys.argv[1] == "--city":
+    city_ch = int(sys.argv[2])
+    keep = (city_ch - 1) * 10
+    levels = pack["levels"][:keep]
+    assert len(levels) == keep, f"в паке {len(levels)} заказов, нужно {keep}"
+    ch = json.load(open(sys.argv[3], encoding="utf-8"))
+    assert len(ch) == 10, sys.argv[3]
+    ch = shape(city_ch, ch)
+    print(sys.argv[3], " ".join("%.1f" % score(d) for d in ch))
+    levels += ch
+    inputs = []
+else:
+    levels = pack["levels"][:KEEP]
+    assert len(levels) == KEEP, f"в паке {len(levels)} заказов, нужно {KEEP}"
+    inputs = sys.argv[1:]
+for n, path in enumerate(inputs):
     ch = json.load(open(path, encoding="utf-8"))
     assert len(ch) == 10, path
     ch = shape(8 + n, ch)

@@ -22,7 +22,7 @@ func test_pack_follows_schema() -> bool:
 		schema.append([c[0], c[1], c[2], c[3], c[4], c[5], 99])
 	# главы 8–10 (T-70) переставлены внутри главы ради кривой сложности — их проверяет test_chapters_8_10
 	var n_ch := 0
-	for ch in [8, 9, 10]:
+	for ch in [8, 9, 10, 11]:  # 11 — Стамбул (1.0.13)
 		n_ch += Chapters.CHAPTERS[ch].size()
 	check_eq(levels.size(), schema.size() + n_ch, "уровней столько, сколько позиций в схемах")
 	for i in mini(levels.size(), schema.size()):
@@ -109,7 +109,7 @@ func test_pack_stores_winners() -> bool:
 ## с двойной оплатой и вентилем на пустой клетке.
 func test_bosses() -> bool:
 	var levels := _levels()
-	check_eq(levels.size(), 100, "100 заказов — 10 глав")
+	check_eq(levels.size(), 110, "110 заказов — 10 глав Баку + Стамбул (1.0.13)")
 	for i in levels.size():
 		var o: Dictionary = levels[i]["order"]
 		var is_boss := (i + 1) % 10 == 0
@@ -186,5 +186,5 @@ func test_chapters_8_10() -> bool:
 			vals.append(sc.call(i))
 		vals.sort()
 		check(sc.call(c * 10 + 9) >= vals[4], "глава %d: босс не легче середины" % (c + 1))
-	check_eq(T.ui_list("chapters").size(), 10, "10 названий глав")
+	check_eq(T.ui_list("chapters").size(), 11, "11 названий глав: 10 в Баку + Стамбул (1.0.13)")
 	return ok()

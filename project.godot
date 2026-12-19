@@ -4,7 +4,8 @@ config_version=5
 config/name="Pipe Pressure"
 config/name_localized={
 "az": "Təzyiq",
-"ru": "Давление"
+"ru": "Давление",
+"tr": "Basınç"
 }
 config/features=PackedStringArray("4.7", "GL Compatibility")
 run/main_scene="res://game/ui/main.tscn"

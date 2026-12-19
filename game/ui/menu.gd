@@ -11,6 +11,8 @@ const GameTheme = preload("res://game/ui/game_theme.gd")
 const Themes = preload("res://game/ui/themes.gd")
 const GlassPipe = preload("res://game/ui/glass_pipe.gd")
 const OrderTexts = preload("res://game/logic/order_texts.gd")
+const Tour = preload("res://game/logic/tour.gd")
+const CityView = preload("res://game/ui/city_view.gd")
 
 const TILE := 112.0
 const COLS := 5
@@ -73,7 +75,8 @@ func _input(e: InputEvent) -> void:
 
 
 func swipe_chapter(step: int) -> void:
-	var c := clampi(chapter + step, 0, chapters_count() - 1)
+	var cr := city_chapters()
+	var c := clampi(chapter + step, cr.x, cr.y - 1)
 	if c != chapter:
 		chapter = c
 		_rebuild()
@@ -139,6 +142,8 @@ func _rebuild() -> void:
 		"challenge": _build_challenge()
 		"winter_orders": _build_winter()
 		"reset": _build_reset()
+		"tour": _build_tour()
+		"lang": _build_lang()
 	queue_redraw()
 
 
@@ -149,6 +154,7 @@ func _rebuild() -> void:
 ## ряд квадратных иконок с подписями под ними: Мастерская, Вызов, Заказы.
 const HOME_PAD := 14.0
 var home_card: Button = null   ## карточка тура (для тестов и отрисовки)
+var home_city_rect := Rect2()  ## пустое место между карточкой тура и «Продолжить» — картинка города (1.0.13)
 var home_gear: Button = null
 var home_icons: Array[Button] = []  ## нижний ряд: подпись — в meta "caption"
 
@@ -207,7 +213,7 @@ func _build_home() -> void:
 		b.size = Vector2(tw, tile_h)
 	# карточка «Мировой тур»: рисуется поверх своей кнопки (_draw_card)
 	y += tile_h + pad
-	home_card = _button("", func(): open("orders"), false, "card")
+	home_card = _button("", func(): open("tour"), false, "card")
 	home_card.position = Vector2(pad, y)
 	home_card.size = Vector2(W - 2 * pad, 128)
 	home_card.draw.connect(_draw_card.bind(home_card))
@@ -229,6 +235,8 @@ func _build_home() -> void:
 	cont.remove_meta("fit_key")
 	cont.position = Vector2(pad, by - pad - 8 - cont_h)
 	cont.size = Vector2(W - 2 * pad, cont_h)
+	var city_top := home_card.position.y + home_card.size.y + pad
+	home_city_rect = Rect2(pad, city_top, W - 2 * pad, cont.position.y - pad - city_top)
 	cont.draw.connect(_draw_play_mark.bind(cont))
 	cont.set_meta("live", true)  # T-60: живая вода — только в главной кнопке и полоске тура
 
@@ -254,13 +262,18 @@ func _draw_card(b: Button) -> void:
 	var w := b.size.x
 	var ch: int = game.next_unsolved() / 10
 	var names: Array = game.texts.ui_list("chapters")
-	var head := _t("tour_card", {"city": _t("city_baku")})
+	var head := _t("tour_card", {"city": _t("city_" + String(game.city))})
+	var cr := city_chapters()
+	var sp := Tour.span(game.city, game.levels.size())
 	b.draw_texture_rect(_ui_icon("map", PixelArt.C["text"]), Rect2(22, 16, 36, 36), false)
 	b.draw_string(font, Vector2(70, 44), head, HORIZONTAL_ALIGNMENT_LEFT, w - 120, 28, PixelArt.C["text"])
 	b.draw_string(font, Vector2(w - 44, 46), "›", HORIZONTAL_ALIGNMENT_LEFT, -1, 40, PixelArt.C["text_dim"])
-	var sub := _t("chapter_title", {"n": ch + 1, "name": names[ch] if ch < names.size() else ""})
-	var d: int = game.solved_count()
-	var n: int = game.levels.size()
+	var sub := _t("chapter_title", {"n": ch - cr.x + 1, "name": names[ch] if ch < names.size() else ""})
+	var d := 0
+	for k in game.done:
+		if int(k) >= sp.x and int(k) < sp.y:
+			d += 1
+	var n: int = sp.y - sp.x
 	var right := "%d/%d" % [d, n]
 	var rw := font.get_string_size(right, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 	b.draw_string(font, Vector2(24, 84), sub, HORIZONTAL_ALIGNMENT_LEFT, w - rw - 64, 24, PixelArt.C["text_dim"])
@@ -429,11 +442,16 @@ func chapters_count() -> int:
 	return ceili(float(game.levels.size()) / 10.0)
 
 
+## Главы текущего города тура: [первая, после последней) (1.0.13).
+func city_chapters() -> Vector2i:
+	return Tour.chapters(String(game.city), game.levels.size())
+
+
 func _build_orders() -> void:
 	var n: int = game.levels.size()
-	var unlocked: int = game.unlocked_count()
-	if chapter < 0 or chapter >= chapters_count():
-		chapter = clampi(mini(game.next_unsolved(), n - 1) / 10, 0, chapters_count() - 1)
+	var cr := city_chapters()
+	if chapter < cr.x or chapter >= cr.y:
+		chapter = clampi(mini(game.next_unsolved(), n - 1) / 10, cr.x, cr.y - 1)
 	_tile_idx.clear()
 	# T-69: заказы — трубопровод. Плитки змейкой по 3 (0→2, ниже 5←3…), между ними
 	# стеклянные трубы; босс — широкая плитка в конце трубы. Вода течёт до последнего выполненного.
@@ -473,7 +491,7 @@ func _build_orders() -> void:
 		# кнопка только ловит касание; плитку рисует _draw_tiles
 		for st in ["normal", "hover", "pressed", "disabled", "focus"]:
 			b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
-		b.disabled = i >= unlocked
+		b.disabled = i >= 0 and not game.is_open(i)
 		if i < 0:
 			b.pressed.connect(func(): game.start_tutorial())
 		else:
@@ -489,14 +507,14 @@ func _build_orders() -> void:
 	_flow_t0 = Time.get_ticks_msec() / 1000.0
 	_seen_wet[chapter] = wet
 	var prev := _button("◀", func():
-		chapter = maxi(0, chapter - 1)
+		chapter = maxi(cr.x, chapter - 1)
 		_rebuild())
 	var back := _button(_t("btn_back"), func(): open("home"))
 	var nxt := _button("▶", func():
-		chapter = mini(chapters_count() - 1, chapter + 1)
+		chapter = mini(cr.y - 1, chapter + 1)
 		_rebuild())
-	prev.disabled = chapter == 0
-	nxt.disabled = chapter >= chapters_count() - 1
+	prev.disabled = chapter <= cr.x
+	nxt.disabled = chapter >= cr.y - 1
 	_stack([[prev, back, nxt]])
 
 
@@ -597,7 +615,7 @@ func _build_challenge() -> void:
 
 func _build_settings() -> void:
 	var s: Dictionary = game.settings
-	var lang := _button(_t("set_lang", {"v": _t("lang_name")}), _next_lang)
+	var lang := _button(_t("set_lang", {"v": _t("lang_name")}), func(): open("lang"))
 	var snd := _button(_t("set_sound", {"v": _t("on" if s["sound"] else "off")}), func(): _toggle("sound"))
 	var vib := _button(_t("set_vibration", {"v": _t("on" if s["vibration"] else "off")}), func(): _toggle("vibration"))
 	var hand := _button(_t("set_hand", {"v": _t("hand_left" if s["left_hand"] else "hand_right")}), func(): _toggle("left_hand"))
@@ -627,12 +645,31 @@ func _t(key: String, args: Dictionary = {}) -> String:
 	return game.texts.ui(key, args)
 
 
-## Язык по кругу: русский → азербайджанский → английский.
-func _next_lang() -> void:
-	game.set_lang(game.texts.next_lang(game.texts.lang))
-	game.save_progress()
-	settings_changed.emit()
-	_rebuild()
+## Выбор языка списком (1.0.13, просьба владельца): языков стало четыре, по кругу неудобно.
+## Каждый язык подписан на самом себе; текущий — с галочкой и подсвечен.
+var lang_buttons: Array[Button] = []
+
+
+func _build_lang() -> void:
+	lang_buttons.clear()
+	var rows := []
+	for l in OrderTexts.LANGS:
+		var own: String = OrderTexts.new(l).ui("lang_name")
+		var cur: bool = l == game.texts.lang
+		var b := _button(("✓ " if cur else "") + own, _pick_lang.bind(l), cur)
+		b.set_meta("lang", l)
+		lang_buttons.append(b)
+		rows.append(b)
+	rows.append(_button(_t("btn_back"), func(): open("settings")))
+	_stack(rows)
+
+
+func _pick_lang(l: String) -> void:
+	if l != game.texts.lang:
+		game.set_lang(l)
+		game.save_progress()
+		settings_changed.emit()
+	open("settings")
 
 
 func _toggle(key: String) -> void:
@@ -662,6 +699,7 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	match screen:
 		"home":
+			CityView.draw(self, home_city_rect, String(game.city), Time.get_ticks_msec() / 1000.0)
 			_draw_title(font)
 			if _winter_on():
 				_draw_snow()
@@ -673,7 +711,7 @@ func _draw() -> void:
 			for i in _tile_idx:
 				if game.done.has(i):
 					cd += 1
-			_draw_header(font, _t("chapter_title", {"n": chapter + 1, "name": names[chapter] if chapter < names.size() else ""}), _t("chapter_sub", {"d": cd}))
+			_draw_header(font, _t("chapter_title", {"n": chapter - city_chapters().x + 1, "name": names[chapter] if chapter < names.size() else ""}), _t("chapter_sub", {"d": cd}))
 			_draw_pipeline()
 			_draw_tiles(font)
 			_draw_chapter_drops()
@@ -693,6 +731,12 @@ func _draw() -> void:
 			_draw_header(font, _t("btn_shop"), "")
 			_draw_wallet(font)
 			_draw_shop(font)
+		"lang":
+			_draw_header(font, _t("lang_title"), "")
+		"tour":
+			_draw_header(font, _t("tour_title"), "")
+			_draw_wallet(font)
+			_draw_tour_route()
 
 
 func _draw_header(font: Font, title: String, sub: String) -> void:
@@ -937,13 +981,14 @@ func _glass_seg(a: Vector2, b: Vector2, amt: float, water: Color, t: float) -> v
 
 ## Капли глав над кнопками: залитая — глава закрыта, обведённая — открытая сейчас.
 func _draw_chapter_drops() -> void:
-	var n := chapters_count()
+	var cr := city_chapters()
+	var n := cr.y - cr.x
 	var step := 44.0
 	var y := size.y - 14.0 - 88.0 - 34.0
 	var x0 := size.x / 2.0 - step * (n - 1) / 2.0
 	var water := PixelArt.water_color(0.85, String(game.look.get("water", "")))
-	for c in n:
-		var p := Vector2(x0 + c * step, y)
+	for c in range(cr.x, cr.y):
+		var p := Vector2(x0 + (c - cr.x) * step, y)
 		var pts := PackedVector2Array()
 		for a in 24:  # капля: круг с острием вверх
 			var ang := TAU * a / 24.0
@@ -996,3 +1041,116 @@ func _draw_howto(font: Font) -> void:
 		var tx := 176.0 if pic != "tank_pipe_gauge" else 176.0
 		draw_multiline_string(font, Vector2(tx, y + 50), String(lines[k]), HORIZONTAL_ALIGNMENT_LEFT, size.x - tx - 32, 28, 3, PixelArt.C["text"])
 		y += row
+
+
+## Мировой тур (1.0.13): карта-маршрут сверху вниз. Город — карточка, между ними
+## стеклянная труба; вода течёт до текущего города. Тап: открытый город — его заказы;
+## закрытый — купить билет за монеты (если в Баку выполнено достаточно); «скоро» — ничего.
+var tour_cards: Array[Button] = []
+var _tour_rects: Array[Rect2] = []
+
+
+func _build_tour() -> void:
+	tour_cards.clear()
+	_tour_rects.clear()
+	var pad := 32.0
+	var y := 150.0
+	var h := 132.0
+	var gap := 54.0
+	for c in Tour.CITIES:
+		var id := String(c["id"])
+		var b := _button("", _tour_tap.bind(id), false, "card")
+		b.position = Vector2(pad, y)
+		b.size = Vector2(size.x - 2 * pad, h)
+		b.set_meta("no_clamps", true)
+		b.set_meta("city", id)
+		b.disabled = c.get("soon", false) or int(c.get("first", 0)) >= game.levels.size()
+		b.draw.connect(_draw_tour_card.bind(b, id))
+		tour_cards.append(b)
+		_tour_rects.append(Rect2(b.position, b.size))
+		y += h + gap
+	_stack([_button(_t("btn_back"), func(): open("home"))])
+
+
+func _tour_tap(id: String) -> void:
+	if not game.has_ticket(id):
+		var res: String = game.buy_ticket(id)
+		if res == "need":
+			game.show_toast(_t("tour_need", {"n": Tour.need(id)}))
+			return
+		if res != "bought":
+			return
+	game.set_city(id)
+	chapter = -1
+	open("orders")
+
+
+## Состояние карточки города: "here" / "open" / "buy" / "need" / "soon".
+func tour_state(id: String) -> String:
+	var c := Tour.get_city(id)
+	if c.get("soon", false) or int(c.get("first", 0)) >= game.levels.size():
+		return "soon"
+	if game.has_ticket(id):
+		return "here" if String(game.city) == id else "open"
+	return "buy" if game.baku_done() >= Tour.need(id) else "need"
+
+
+func _draw_tour_card(b: Button, id: String) -> void:
+	if not is_instance_valid(b):
+		return
+	var font := get_theme_default_font()
+	var w := b.size.x
+	var st := tour_state(id)
+	var dim := st == "soon" or st == "need"
+	var col: Color = PixelArt.C["text_dim"] if dim else PixelArt.C["text"]
+	b.draw_texture_rect(_ui_icon("map", col), Rect2(24, 24, 40, 40), false)
+	b.draw_string(font, Vector2(80, 58), _t("city_" + id), HORIZONTAL_ALIGNMENT_LEFT, w - 120, 38, col)
+	var sub := ""
+	var right := ""
+	match st:
+		"here", "open":
+			var sp := Tour.span(id, game.levels.size())
+			var d := 0
+			for k in game.done:
+				if int(k) >= sp.x and int(k) < sp.y:
+					d += 1
+			right = "%d/%d" % [d, sp.y - sp.x]
+			sub = _t("tour_here") if st == "here" else _t("tour_go")
+		"buy":
+			sub = _t("tour_ticket", {"cost": Tour.price(id)})
+		"need":
+			sub = _t("tour_need", {"n": Tour.need(id)}) + " · " + _t("tour_ticket", {"cost": Tour.price(id)})
+		"soon":
+			sub = _t("tour_soon")
+	var rw := font.get_string_size(right, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
+	b.draw_string(font, Vector2(w - rw - 28, 58), right, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, PixelArt.C["text_dim"])
+	var sub_col: Color = GameTheme.c("gold") if st == "buy" else (GameTheme.c("success") if st == "here" else PixelArt.C["text_dim"])
+	b.draw_string(font, Vector2(80, 102), sub, HORIZONTAL_ALIGNMENT_LEFT, w - 104, 24, sub_col)
+	if st == "need" or st == "soon":
+		var lc: Color = PixelArt.C["text_dim"]  # замочек: дужка и корпус
+		b.draw_arc(Vector2(w - 44, 34), 10.0, PI, TAU, 12, lc, 4.0)
+		b.draw_line(Vector2(w - 54, 34), Vector2(w - 54, 42), lc, 4.0)
+		b.draw_line(Vector2(w - 34, 34), Vector2(w - 34, 42), lc, 4.0)
+		b.draw_rect(Rect2(w - 60, 42, 32, 24), lc)
+
+
+## Труба-маршрут между карточками: вода налита до текущего города.
+func _draw_tour_route() -> void:
+	if _tour_rects.size() < 2:
+		return
+	var here := 0
+	for k in Tour.CITIES.size():
+		if String(Tour.CITIES[k]["id"]) == String(game.city):
+			here = k
+	var water := PixelArt.water_color(0.85, String(game.look.get("water", "")))
+	for k in _tour_rects.size() - 1:
+		var a: Rect2 = _tour_rects[k]
+		var b: Rect2 = _tour_rects[k + 1]
+		var x := a.position.x + 72.0
+		var p0 := Vector2(x, a.end.y)
+		var p1 := Vector2(x, b.position.y)
+		draw_line(p0, p1, GameTheme.g("outline"), 22.0)
+		var opened: bool = tour_state(String(Tour.CITIES[k + 1]["id"])) in ["here", "open"]
+		draw_line(p0, p1, water if (opened or k < here) else GameTheme.g("glass_dry"), 14.0)
+		for yy in [p0.y + 6.0, p1.y - 6.0]:
+			draw_rect(Rect2(x - 15, yy - 4, 30, 8), GameTheme.g("copper"))

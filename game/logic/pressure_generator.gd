@@ -44,6 +44,7 @@ const DEFAULTS := {
 	"order_max_winners": 16, ## в режиме заказа решений может быть больше — их отсекает условие
 	"order_want": "",        ## нужное условие (кампания T-29): "" любое, "none" без условия, иначе тип
 	"moves_floor": -1,       ## минимум касаний от старта; -1 — по Order.moves_floor
+	"pumps": 0,              ## 1.0.13: насосов на прямых задуманной сети (Стамбул)
 }
 
 var params := {}
@@ -191,7 +192,32 @@ func _try(rng):
 	for t in taps:
 		lv.taps.append(t)
 		lv.req[t] = 0
+	# --- 3б. насосы (1.0.13): только на прямой задуманной сети, через которую вода идёт к крану.
+	# Напор (шаг 4) считается уже с насосом, поэтому без него требования не выполнить.
 	lv.H = 0
+	if int(params["pumps"]) > 0:
+		var base := PressureEval.evaluate(lv, lv.masks_for(lv.solution))
+		var cand := []
+		for i in n:
+			if net[i] == 1 and kinds[i] == Pieces.STRAIGHT:
+				cand.append(i)
+		rng.shuffle(cand)
+		for c in cand:
+			if lv.pumps.size() >= int(params["pumps"]):
+				break
+			lv.pumps.append(c)
+			var rp := PressureEval.evaluate(lv, lv.masks_for(lv.solution))
+			var helps := false
+			for j in taps.size():
+				if base["taps"][j] != null and rp["taps"][j] != null and int(rp["taps"][j]) > int(base["taps"][j]):
+					helps = true
+			if helps:
+				base = rp
+			else:
+				lv.pumps.remove_at(lv.pumps.size() - 1)
+		if lv.pumps.size() < int(params["pumps"]):
+			_reject("некуда поставить насос")
+			return null
 	var r0 := PressureEval.evaluate(lv, lv.masks_for(lv.solution))
 	if not r0["connected"]:
 		_reject("задуманная сеть не соединена")
@@ -209,6 +235,14 @@ func _try(rng):
 	if not r2["win"]:
 		_reject("задуманная сеть не выигрывает")
 		return null
+	if not lv.pumps.is_empty():  # насос должен быть нужен: без него задуманная сеть не проходит
+		var kept: PackedInt32Array = lv.pumps.duplicate()
+		lv.pumps = PackedInt32Array()
+		var r_np := PressureEval.evaluate(lv, lv.masks_for(lv.solution))
+		lv.pumps = kept
+		if r_np["win"]:
+			_reject("насос не нужен")
+			return null
 
 	# --- 5. проверка решателем и фильтры ---
 	var order_mode: bool = params["order"]
