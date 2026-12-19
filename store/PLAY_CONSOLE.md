@@ -28,9 +28,9 @@ Play Console → Create app: имя «Pipe Pressure», язык по умолч�
 | Category | Игры → Головоломки; контакты из `listing.md` |
 
 ## 4. Страница магазина
-Тексты и графика — `store/ru-RU/listing.md`.
+Тексты и графика — `store/ru-RU/listing.md`. Турецкий (1.0.12): Play Console → Store presence → Main store listing → Manage translations → Turkish – tr-TR, тексты из `store/tr-TR/listing.md`.
 
-**Графика (обновлено 17.12, T-71, стиль «Стекло и медь»)** — по папке на язык `store/ru-RU`, `store/az-AZ`, `store/en-US`:
+**Графика (обновлено 17.12, T-71, стиль «Стекло и медь»)** — по папке на язык `store/ru-RU`, `store/az-AZ`, `store/tr-TR` (с 1.0.12, T-73), `store/en-US`:
 | Поле в Play Console | Файл | Размер |
 |---|---|---|
 | Значок приложения | `store/icon_512.png` (один на все языки) | 512×512, PNG с альфой |

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Сырые кадры для скриншотов Google Play (T-71): 6 экранов × 3 языка × 3 формата.
-#   sh tools/store_shots.sh <папка> [phone|tab7|tab10]
+#   sh tools/store_shots.sh <папка> [phone|tab7|tab10]   (только часть языков: LANGS="tr" sh …)
 # Внутренняя область кадра — одинаковое соотношение ~0.595 (логически 720×1210), разное разрешение:
 #   phone 900×1513 (в кадре 1080×1920), tab7 960×1614 (1200×1920), tab10 1280×2152 (1600×2560).
 # Подписи и рамку добавляет tools/make_store_screens.py.
@@ -23,7 +23,7 @@ for spec in "phone 900 1513" "tab7 960 1614" "tab10 1280 2152"; do
 	set -- $spec
 	f=$1; w=$2; h=$3
 	[ -n "$ONLY" ] && [ "$ONLY" != "$f" ] && continue
-	for l in ru az en; do
+	for l in ${LANGS:-ru az tr en}; do
 		shot $f $w $h $l 1_game --level 34 --solve 19 --done 34 --money 340 --frames 2 --every 40
 		last "$OUT/${f}_${l}_1_game"
 		shot $f $w $h $l 2_orders --menu orders --done 15 --chapter 1 --money 340

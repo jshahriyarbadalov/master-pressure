@@ -33,7 +33,7 @@ Hər səviyyə həlledici ilə yoxlanılıb: həll həmişə var, minimum fırla
 • Öz hekayəsi olan çoxlu sifariş və müştəri, bossları olan fəsillər
 • Günün sifarişi və dosta çağırış
 • Piksel qrafika, səs və titrəmə
-• Üç dil: azərbaycan, rus, ingilis
+• Dörd dil: azərbaycan, rus, türk, ingilis
 • Bir əllə oyun: bütün düymələr aşağıdadır, solaxaylar üçün rejim var
 • Reklam yoxdur, internet lazım deyil, məlumat toplanmır
 

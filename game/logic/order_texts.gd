@@ -6,7 +6,7 @@ extends RefCounted
 const JsonIo = preload("res://addons/master_core/level/json_io.gd")
 
 ## Языки игры в порядке переключения в настройках.
-const LANGS := ["ru", "az", "en"]
+const LANGS := ["ru", "az", "tr", "en"]  ## tr — 1.0.12 (T-73)
 
 ## Золотая монета — валюта игры (1.0.7). Знак U+E000 из assets/fonts/coin.ttf
 ## (fallback основного шрифта, tools/make_coin_font.py), в текстах — «{coin}».

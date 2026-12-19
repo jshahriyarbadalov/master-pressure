@@ -635,7 +635,7 @@ func test_buttons_game_style() -> bool:
 	var UiStyle = load("res://game/ui/ui_style.gd")
 	var Daily = load("res://game/logic/daily.gd")
 	var m := _make()
-	for lang in ["ru", "az", "en"]:
+	for lang in ["ru", "az", "tr", "en"]:
 		m.set_lang(lang)
 		m.daily[Daily.today_key()] = {"moves": 5, "min": 5, "bonus": true, "hint": false}  # длинная надпись «Заказ дня №… — готово · серия …»
 		m.menu.open("home")
@@ -732,7 +732,7 @@ func test_home_layout() -> bool:
 	var m := _make()
 	for ev in [-1, 1]:
 		Winter.force = ev
-		for lang in ["ru", "az", "en"]:
+		for lang in ["ru", "az", "tr", "en"]:
 			m.set_lang(lang)
 			m.menu.open("home")
 			var menu = m.menu
