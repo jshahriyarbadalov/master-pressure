@@ -124,7 +124,7 @@ func summary() -> Dictionary:
 func _bound_ok() -> bool:
 	if not use_bound:
 		return true
-	var heff: int = lv.H - lv.L * _leaks
+	var heff: int = lv.H - lv.L * _leaks + lv.boost * lv.pumps.size()  # насосы могут добавить
 	for j in lv.taps.size():
 		if heff - _dmin[j] < int(lv.req[lv.taps[j]]):
 			return false

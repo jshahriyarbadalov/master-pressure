@@ -24,6 +24,7 @@ const OrderCard = preload("res://game/ui/order_card.gd")
 const Sfx = preload("res://game/ui/sfx.gd")
 const Menu = preload("res://game/ui/menu.gd")
 const StudioIntro = preload("res://game/ui/studio_intro.gd")
+const Tour = preload("res://game/logic/tour.gd")
 
 ## Высота нижней панели. Экран — 720 px по ширине, на телефоне это ≈ 411 dp,
 ## так что 1 px ≈ 0,57 dp и кнопка 84 px ≈ 48 dp (минимум для пальца).
@@ -69,6 +70,8 @@ var popup_delay := 0.9   ## пауза перед окном, чтобы уви�
 var last_stars := 0
 var valves := []           ## найденные золотые вентили (номера боссов 0–5)
 var chapters_done := []    ## главы, за которые выдана награда
+var tickets := []          ## Мировой тур (1.0.13): купленные билеты в города (Баку открыт всегда)
+var city := "baku"         ## текущий город тура: «Продолжить» и экран заказов
 var _boss_seen := {}       ## заставка босса показана в этой сессии
 const VALVE_PRIZE := 50
 const CHAPTER_PRIZE := 100
@@ -321,6 +324,10 @@ func _load_progress(n: int) -> int:
 		seen_coach = Array(d.get("seen_coach", []))
 		valves = Array(d.get("valves", [])).map(func(v): return int(v))
 		chapters_done = Array(d.get("chapters_done", [])).map(func(v): return int(v))
+		tickets = Array(d.get("tickets", [])).map(func(v): return String(v))
+		city = String(d.get("city", "baku"))
+		if not has_ticket(city):
+			city = "baku"
 		var lk: Dictionary = d.get("look", {})
 		for k in look:
 			if lk.has(k) and owned.has(lk[k]):
@@ -434,7 +441,7 @@ func save_progress() -> void:
 	var dd := {}
 	for k in done:
 		dd[str(k)] = done[k]
-	JsonIo.write(save_path, {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold, "owned": owned, "look": look, "seen_coach": seen_coach, "valves": valves, "chapters_done": chapters_done})
+	JsonIo.write(save_path, {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold, "owned": owned, "look": look, "seen_coach": seen_coach, "valves": valves, "chapters_done": chapters_done, "tickets": tickets, "city": city})
 
 
 ## --- для меню ---
@@ -454,11 +461,70 @@ func unlocked_count() -> int:
 	return mini(levels.size(), hi + 2)
 
 
+## Заказ открыт (1.0.13): город доступен и внутри города открыт по очереди —
+## выполненные и следующий за последним выполненным в этом городе.
+func is_open(i: int) -> bool:
+	if i < 0 or i >= levels.size():
+		return false
+	var c := Tour.city_of(i)
+	if not has_ticket(c):
+		return false
+	var sp := Tour.span(c, levels.size())
+	var hi := sp.x - 1
+	for k in done:
+		if int(k) >= sp.x and int(k) < sp.y:
+			hi = maxi(hi, int(k))
+	return i <= hi + 1
+
+
+## Первый невыполненный открытый заказ текущего города.
 func next_unsolved() -> int:
-	for i in unlocked_count():
-		if not done.has(i):
+	var sp := Tour.span(city, levels.size())
+	for i in range(sp.x, sp.y):
+		if not done.has(i) and is_open(i):
 			return i
-	return clampi(index, 0, levels.size() - 1)
+	if Tour.city_of(index) == city:
+		return clampi(index, sp.x, maxi(sp.x, sp.y - 1))
+	return clampi(sp.x, 0, levels.size() - 1)
+
+
+func has_ticket(id: String) -> bool:
+	return id == "baku" or tickets.has(id)
+
+
+## Выполнено заказов в Баку — от этого зависит продажа билета.
+func baku_done() -> int:
+	var c := 0
+	for k in done:
+		if int(k) < Tour.get_city("baku")["end"]:
+			c += 1
+	return c
+
+
+## Купить билет и переехать. "bought" / "need" (мало заказов в Баку) / "short" (мало монет).
+func buy_ticket(id: String) -> String:
+	if has_ticket(id):
+		set_city(id)
+		return "bought"
+	if baku_done() < Tour.need(id):
+		return "need"
+	var price := Tour.price(id)
+	if money < price:
+		show_toast(texts.ui("not_enough", {"n": price - money}))
+		return "short"
+	money -= price
+	tickets.append(id)
+	play("coin")
+	set_city(id)
+	show_toast(texts.ui("tour_welcome", {"city": texts.ui("city_" + id), "b": 3}))
+	return "bought"
+
+
+func set_city(id: String) -> void:
+	if not has_ticket(id):
+		return
+	city = id
+	save_progress()
 
 
 func room_of(i: int) -> String:
@@ -479,6 +545,8 @@ func reset_progress() -> void:
 	done = {}
 	money = 0
 	index = 0
+	tickets = []
+	city = "baku"
 	save_progress()
 	_load_current()
 
@@ -503,6 +571,8 @@ func _on_play_requested(i: int) -> void:
 	menu.close()
 	daily_key = ""
 	index = clampi(i, 0, levels.size() - 1)
+	if has_ticket(Tour.city_of(index)):
+		city = Tour.city_of(index)
 	_load_current()
 	_contextual_coach.call_deferred()
 
@@ -605,7 +675,7 @@ func _coach_advance() -> void:
 				finish_tutorial()
 		return
 	var st: Dictionary = tut_steps[tut_step]
-	var args := {"have": _tap_have(), "need": _tap_need(), "h": level.H,
+	var args := {"have": _tap_have(), "need": _tap_need(), "h": level.H, "b": level.boost,
 		"n": int(level.order.get("bonus", {}).get("n", 0))}
 	coach.show_step(_target_rect(String(st["target"])), texts.ui(String(st["text"]), args),
 		String(st.get("wait", "")) == "win", texts.ui("coach_next"), texts.ui("coach_skip") if tut_lesson >= 0 else "")
@@ -661,7 +731,11 @@ func _contextual_coach() -> void:
 	var target := ""
 	var key := ""
 	var hard: Dictionary = level.order.get("hard", {})
-	if not hard.is_empty() and not seen_coach.has(String(hard["type"])):
+	if not level.pumps.is_empty() and not seen_coach.has("pump"):
+		id = "pump"
+		target = "cell:%d" % level.pumps[0]
+		key = "coach_pump"
+	elif not hard.is_empty() and not seen_coach.has(String(hard["type"])):
 		id = String(hard["type"])
 		target = "plate"
 		key = "coach_hard"
@@ -1153,9 +1227,10 @@ func next_level() -> void:
 		save_progress()
 		open_menu()
 		return
-	if index + 1 >= levels.size():
-		save_progress()
+	if index + 1 >= levels.size() or Tour.city_of(index + 1) != Tour.city_of(index):
+		save_progress()  # конец города: дальше — карта тура
 		open_menu()
+		menu.open("tour")
 		return
 	index += 1
 	save_progress()

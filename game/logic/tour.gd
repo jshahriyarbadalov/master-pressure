@@ -1,0 +1,53 @@
+## Мировой тур (1.0.13, T-48): города — отрезки одного пака кампании.
+## Баку — заказы 1–100 (главы 1–10), Стамбул — 101–110 (глава 11, насос).
+## В новый город переезжают за золотые монеты (решение владельца 18.12):
+## билет продаётся, когда в Баку выполнено need заказов. Москва — «скоро».
+## Внутри города заказы открываются по очереди, как раньше; города друг друга не держат:
+## купивший билет может играть Стамбул, не дойдя до конца Баку.
+extends RefCounted
+
+const CITIES := [
+	{"id": "baku", "first": 0, "end": 100},
+	{"id": "istanbul", "first": 100, "end": 110, "price": 1000, "need": 30},
+	{"id": "moscow", "soon": true},
+]
+
+
+static func get_city(id: String) -> Dictionary:
+	for c in CITIES:
+		if c["id"] == id:
+			return c
+	return CITIES[0]
+
+
+## Города, у которых есть заказы в паке (n — число заказов в паке).
+static func playable(n: int) -> Array:
+	return CITIES.filter(func(c): return not c.get("soon", false) and int(c["first"]) < n)
+
+
+## Город заказа i.
+static func city_of(i: int) -> String:
+	for c in CITIES:
+		if not c.get("soon", false) and i >= int(c["first"]) and i < int(c["end"]):
+			return String(c["id"])
+	return "baku"
+
+
+## Заказы города в паке: [first, end).
+static func span(id: String, n: int) -> Vector2i:
+	var c := get_city(id)
+	return Vector2i(mini(int(c["first"]), n), mini(int(c["end"]), n))
+
+
+## Главы города: [первая, после последней).
+static func chapters(id: String, n: int) -> Vector2i:
+	var s := span(id, n)
+	return Vector2i(s.x / 10, ceili(s.y / 10.0))
+
+
+static func price(id: String) -> int:
+	return int(get_city(id).get("price", 0))
+
+
+static func need(id: String) -> int:
+	return int(get_city(id).get("need", 0))

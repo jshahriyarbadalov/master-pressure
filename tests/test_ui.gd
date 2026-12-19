@@ -110,8 +110,8 @@ func test_undo_and_reset() -> bool:
 func test_pack_and_progress() -> bool:
 	var m := _make()
 	m.save_path = "user://test_progress.json"
-	check_eq(m.levels.size(), 100, "загружен пак: 10 глав по 10 заказов")
-	check_eq(m.boss_count(), 10, "10 боссов — 10 золотых вентилей")
+	check_eq(m.levels.size(), 110, "загружен пак: 10 глав Баку + Стамбул")
+	check_eq(m.boss_count(), 11, "11 боссов — 11 золотых вентилей")
 	# размеры не убывают; босс (каждый 10-й) может быть больше следующих заказов
 	var last := 0
 	for i in mini(m.levels.size(), 70):  # 71–100: поле уже максимальное, порядок задаёт кривую сложности (T-70)
@@ -772,7 +772,7 @@ func test_home_layout() -> bool:
 func menu_flow_home_nav(m) -> void:
 	m.menu.open("home")
 	m.menu.home_card.pressed.emit()
-	check_eq(m.menu.screen, "orders", "карточка прогресса открывает заказы")
+	check_eq(m.menu.screen, "tour", "карточка «Мировой тур» открывает карту тура (1.0.13)")
 	m.menu.open("home")
 	m.menu.home_gear.pressed.emit()
 	check_eq(m.menu.screen, "settings", "шестерёнка открывает настройки")

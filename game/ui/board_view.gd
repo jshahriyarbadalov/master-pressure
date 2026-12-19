@@ -288,6 +288,8 @@ func _draw_cell(i: int) -> void:
 		var wa := wet_amount(i)
 		GlassPipe.draw(self, Vector2.ZERO, cell, m, wa, _water(i) if wa > 0.0 else GameTheme.g("glass"), _flow_out(i, m), t)
 		draw_set_transform(Vector2.ZERO, 0.0)
+		if level.is_pump(i):
+			_draw_pump(i, r, wa > 0.0, t)
 		if level.is_iced(i):
 			draw_texture_rect(PixelArt.ice(), r, false)
 		elif _thaw_start.has(i):
@@ -305,6 +307,28 @@ func _draw_cell(i: int) -> void:
 			draw_texture_rect(star, Rect2(r.position + Vector2(cell * 0.70, cell * 0.02), Vector2.ONE * cell * 0.28), false)
 		_draw_gauge(i, r, state, t)
 		_draw_tap_label(i, r.get_center())
+
+
+## Насос (1.0.13): медный корпус на трубе, крыльчатка крутится, когда через него идёт вода;
+## «+3» — сколько напора он добавляет.
+func _draw_pump(_i: int, r: Rect2, wet: bool, t: float) -> void:
+	var c := r.get_center()
+	var rad := cell * 0.26
+	draw_circle(c, rad + maxf(2.0, cell * 0.04), GameTheme.g("outline"))
+	draw_circle(c, rad, GameTheme.g("copper"))
+	draw_circle(c, rad * 0.72, GameTheme.g("glass_dark"))
+	var spin := t * 6.0 if wet else 0.0
+	for k in 3:
+		var a := spin + TAU * k / 3.0
+		draw_line(c, c + Vector2(cos(a), sin(a)) * rad * 0.62, GameTheme.g("copper_hi"), maxf(2.0, cell * 0.05))
+	draw_circle(c, rad * 0.16, GameTheme.g("copper_hi"))
+	var font := get_theme_default_font()
+	var txt := "+%d" % level.boost
+	var fs := int(cell * 0.27)
+	var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var p := r.position + Vector2(r.size.x - tw - cell * 0.06, fs * 1.0)
+	draw_string_outline(font, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(2, int(cell * 0.04)), GameTheme.g("outline"))
+	draw_string(font, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, GameTheme.g("copper_hi"))
 
 
 ## Бак: стеклянная колба с водой и пузырьками, выходы — стеклянные трубы.
