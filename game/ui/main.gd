@@ -23,6 +23,7 @@ const Themes = preload("res://game/ui/themes.gd")
 const OrderCard = preload("res://game/ui/order_card.gd")
 const Sfx = preload("res://game/ui/sfx.gd")
 const Menu = preload("res://game/ui/menu.gd")
+const StudioIntro = preload("res://game/ui/studio_intro.gd")
 
 ## Высота нижней панели. Экран — 720 px по ширине, на телефоне это ≈ 411 dp,
 ## так что 1 px ≈ 0,57 dp и кнопка 84 px ≈ 48 dp (минимум для пальца).
@@ -166,6 +167,17 @@ func _ready() -> void:
 	menu.play_requested.connect(_on_play_requested)
 	menu.open("home")
 	_maybe_tutorial.call_deferred()
+	# Заставка студии — только при настоящем запуске игры. Тесты и tools/screenshot.gd
+	# кладут сцену в дерево сами (current_scene у них пустой) и заставку не ждут.
+	if is_inside_tree() and get_tree().current_scene == self:
+		show_intro()
+
+
+## Заставка «Active Dream Studio» поверх всего (1.0.11). Касание пропускает.
+func show_intro() -> Control:
+	var intro: Control = StudioIntro.new()
+	add_child(intro)
+	return intro
 
 
 ## Кнопка нижней панели: пиксельная иконка сверху, короткая подпись снизу.
