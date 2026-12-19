@@ -466,7 +466,8 @@
   "tour_welcome": "Welcome to {city}!\n+{b} pressure after the pump",
   "tour_bought": "Ticket bought — let's fly!",
   "coach_pump": "Pump: water after it gets +{b} pressure. Route the network through the pump!",
-  "item_pump": "pump +{b}"
+  "item_pump": "pump +{b}",
+  "lang_title": "Language"
  },
  "secret": {
   "master": {

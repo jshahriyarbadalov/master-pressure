@@ -466,7 +466,8 @@
   "tour_welcome": "Hoş geldin: {city}!\nPompadan sonra basınç +{b}",
   "tour_bought": "Bilet alındı — uçuyoruz!",
   "coach_pump": "Pompa: ondan sonra suyun basıncı +{b} artar. Tesisatı pompadan geçir!",
-  "item_pump": "pompa +{b}"
+  "item_pump": "pompa +{b}",
+  "lang_title": "Dil"
  },
  "secret": {
   "master": {
