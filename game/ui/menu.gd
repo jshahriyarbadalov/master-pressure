@@ -12,6 +12,7 @@ const Themes = preload("res://game/ui/themes.gd")
 const GlassPipe = preload("res://game/ui/glass_pipe.gd")
 const OrderTexts = preload("res://game/logic/order_texts.gd")
 const Tour = preload("res://game/logic/tour.gd")
+const CityView = preload("res://game/ui/city_view.gd")
 
 const TILE := 112.0
 const COLS := 5
@@ -152,6 +153,7 @@ func _rebuild() -> void:
 ## ряд квадратных иконок с подписями под ними: Мастерская, Вызов, Заказы.
 const HOME_PAD := 14.0
 var home_card: Button = null   ## карточка тура (для тестов и отрисовки)
+var home_city_rect := Rect2()  ## пустое место между карточкой тура и «Продолжить» — картинка города (1.0.13)
 var home_gear: Button = null
 var home_icons: Array[Button] = []  ## нижний ряд: подпись — в meta "caption"
 
@@ -232,6 +234,8 @@ func _build_home() -> void:
 	cont.remove_meta("fit_key")
 	cont.position = Vector2(pad, by - pad - 8 - cont_h)
 	cont.size = Vector2(W - 2 * pad, cont_h)
+	var city_top := home_card.position.y + home_card.size.y + pad
+	home_city_rect = Rect2(pad, city_top, W - 2 * pad, cont.position.y - pad - city_top)
 	cont.draw.connect(_draw_play_mark.bind(cont))
 	cont.set_meta("live", true)  # T-60: живая вода — только в главной кнопке и полоске тура
 
@@ -675,6 +679,7 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	match screen:
 		"home":
+			CityView.draw(self, home_city_rect, String(game.city), Time.get_ticks_msec() / 1000.0)
 			_draw_title(font)
 			if _winter_on():
 				_draw_snow()

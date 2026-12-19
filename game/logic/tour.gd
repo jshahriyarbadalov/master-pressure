@@ -35,8 +35,8 @@ static func city_of(i: int) -> String:
 
 ## Заказы города в паке: [first, end).
 static func span(id: String, n: int) -> Vector2i:
-	var c := get_city(id)
-	return Vector2i(mini(int(c["first"]), n), mini(int(c["end"]), n))
+	var c := get_city(id)  # у города «скоро» заказов ещё нет — пустой отрезок в конце пака
+	return Vector2i(mini(int(c.get("first", n)), n), mini(int(c.get("end", n)), n))
 
 
 ## Главы города: [первая, после последней).
