@@ -65,7 +65,8 @@ static func _sea(ci: CanvasItem, r: Rect2, t: float, id: String) -> void:
 		ci.draw_line(Vector2(bx, by), Vector2(bx + 22.0, by), GameTheme.c("water_hi", 0.45), 2.0)
 	if id == "istanbul":
 		var fx := r.position.x + fposmod(t * 22.0, r.size.x + 160.0) - 80.0
-		_ferry(ci, Vector2(fx, r.position.y + r.size.y * 0.42))
+		if fx - 42.0 >= r.position.x and fx + 42.0 <= r.end.x:  # не вылезать за картинку (плитки тура)
+			_ferry(ci, Vector2(fx, r.position.y + r.size.y * 0.42))
 
 
 static func _ferry(ci: CanvasItem, p: Vector2) -> void:
