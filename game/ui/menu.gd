@@ -44,6 +44,10 @@ func close() -> void:
 func _process(_d: float) -> void:
 	if visible and (screen == "home" or screen == "orders" or (screen == "winter_orders" and _winter_on())):
 		queue_redraw()  # вода в трубе заголовка течёт, идёт снег
+	if visible and screen == "tour":
+		for b in tour_cards:
+			if is_instance_valid(b):
+				b.queue_redraw()  # в плитках городов огни, паром, часы
 
 
 ## Свайп влево/вправо на экране заказов — соседняя глава. Ловим в _input, до кнопок-плиток:
@@ -736,7 +740,6 @@ func _draw() -> void:
 		"tour":
 			_draw_header(font, _t("tour_title"), "")
 			_draw_wallet(font)
-			_draw_tour_route()
 
 
 func _draw_header(font: Font, title: String, sub: String) -> void:
@@ -1043,32 +1046,31 @@ func _draw_howto(font: Font) -> void:
 		y += row
 
 
-## Мировой тур (1.0.13): карта-маршрут сверху вниз. Город — карточка, между ними
-## стеклянная труба; вода течёт до текущего города. Тап: открытый город — его заказы;
-## закрытый — купить билет за монеты (если в Баку выполнено достаточно); «скоро» — ничего.
+## Мировой тур: сетка квадратных плиток-городов (1.0.12, просьба владельца 20.12 — «как грид»).
+## В плитке — картинка города (CityView: Пламенные башни, Айя-София, Кремль), снизу название и
+## состояние. Тап: открытый город — переезд и его заказы; закрытый — купить билет за монеты
+## (если в Баку выполнено достаточно); «скоро» — не нажать.
 var tour_cards: Array[Button] = []
-var _tour_rects: Array[Rect2] = []
+const TOUR_COLS := 2
 
 
 func _build_tour() -> void:
 	tour_cards.clear()
-	_tour_rects.clear()
 	var pad := 32.0
-	var y := 150.0
-	var h := 132.0
-	var gap := 54.0
-	for c in Tour.CITIES:
+	var gap := 24.0
+	var side := floorf((size.x - 2 * pad - gap * (TOUR_COLS - 1)) / TOUR_COLS)
+	var top := 150.0
+	for k in Tour.CITIES.size():
+		var c: Dictionary = Tour.CITIES[k]
 		var id := String(c["id"])
 		var b := _button("", _tour_tap.bind(id), false, "card")
-		b.position = Vector2(pad, y)
-		b.size = Vector2(size.x - 2 * pad, h)
+		b.position = Vector2(pad + (k % TOUR_COLS) * (side + gap), top + (k / TOUR_COLS) * (side + gap))
+		b.size = Vector2(side, side)
 		b.set_meta("no_clamps", true)
 		b.set_meta("city", id)
 		b.disabled = c.get("soon", false) or int(c.get("first", 0)) >= game.levels.size()
 		b.draw.connect(_draw_tour_card.bind(b, id))
 		tour_cards.append(b)
-		_tour_rects.append(Rect2(b.position, b.size))
-		y += h + gap
 	_stack([_button(_t("btn_back"), func(): open("home"))])
 
 
@@ -1100,13 +1102,21 @@ func _draw_tour_card(b: Button, id: String) -> void:
 		return
 	var font := get_theme_default_font()
 	var w := b.size.x
+	var h := b.size.y
 	var st := tour_state(id)
 	var dim := st == "soon" or st == "need"
+	# картинка города в верхней части плитки
+	var pic := Rect2(10, 10, w - 20, h - 96)
+	b.draw_rect(pic, GameTheme.c("bg"))
+	CityView.draw(b, pic, id, Time.get_ticks_msec() / 1000.0)
+	if dim:
+		b.draw_rect(pic, GameTheme.c("bg", 0.62))  # закрытый город — в тени
+	b.draw_rect(pic, GameTheme.g("outline"), false, 3.0)
+	# название и состояние
 	var col: Color = PixelArt.C["text_dim"] if dim else PixelArt.C["text"]
-	b.draw_texture_rect(_ui_icon("map", col), Rect2(24, 24, 40, 40), false)
-	b.draw_string(font, Vector2(80, 58), _t("city_" + id), HORIZONTAL_ALIGNMENT_LEFT, w - 120, 38, col)
+	b.draw_string(font, Vector2(16, h - 52), _t("city_" + id), HORIZONTAL_ALIGNMENT_LEFT, w - 32, 32, col)
 	var sub := ""
-	var right := ""
+	var sub_col: Color = PixelArt.C["text_dim"]
 	match st:
 		"here", "open":
 			var sp := Tour.span(id, game.levels.size())
@@ -1114,43 +1124,23 @@ func _draw_tour_card(b: Button, id: String) -> void:
 			for k in game.done:
 				if int(k) >= sp.x and int(k) < sp.y:
 					d += 1
-			right = "%d/%d" % [d, sp.y - sp.x]
-			sub = _t("tour_here") if st == "here" else _t("tour_go")
+			sub = "%s · %d/%d" % [_t("tour_here") if st == "here" else _t("tour_go"), d, sp.y - sp.x]
+			sub_col = GameTheme.c("success") if st == "here" else PixelArt.C["text"]
 		"buy":
 			sub = _t("tour_ticket", {"cost": Tour.price(id)})
+			sub_col = GameTheme.c("gold")
 		"need":
-			sub = _t("tour_need", {"n": Tour.need(id)}) + " · " + _t("tour_ticket", {"cost": Tour.price(id)})
+			sub = _t("tour_need", {"n": Tour.need(id)})
 		"soon":
 			sub = _t("tour_soon")
-	var rw := font.get_string_size(right, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
-	b.draw_string(font, Vector2(w - rw - 28, 58), right, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, PixelArt.C["text_dim"])
-	var sub_col: Color = GameTheme.c("gold") if st == "buy" else (GameTheme.c("success") if st == "here" else PixelArt.C["text_dim"])
-	b.draw_string(font, Vector2(80, 102), sub, HORIZONTAL_ALIGNMENT_LEFT, w - 104, 24, sub_col)
-	if st == "need" or st == "soon":
-		var lc: Color = PixelArt.C["text_dim"]  # замочек: дужка и корпус
-		b.draw_arc(Vector2(w - 44, 34), 10.0, PI, TAU, 12, lc, 4.0)
-		b.draw_line(Vector2(w - 54, 34), Vector2(w - 54, 42), lc, 4.0)
-		b.draw_line(Vector2(w - 34, 34), Vector2(w - 34, 42), lc, 4.0)
-		b.draw_rect(Rect2(w - 60, 42, 32, 24), lc)
-
-
-## Труба-маршрут между карточками: вода налита до текущего города.
-func _draw_tour_route() -> void:
-	if _tour_rects.size() < 2:
-		return
-	var here := 0
-	for k in Tour.CITIES.size():
-		if String(Tour.CITIES[k]["id"]) == String(game.city):
-			here = k
-	var water := PixelArt.water_color(0.85, String(game.look.get("water", "")))
-	for k in _tour_rects.size() - 1:
-		var a: Rect2 = _tour_rects[k]
-		var b: Rect2 = _tour_rects[k + 1]
-		var x := a.position.x + 72.0
-		var p0 := Vector2(x, a.end.y)
-		var p1 := Vector2(x, b.position.y)
-		draw_line(p0, p1, GameTheme.g("outline"), 22.0)
-		var opened: bool = tour_state(String(Tour.CITIES[k + 1]["id"])) in ["here", "open"]
-		draw_line(p0, p1, water if (opened or k < here) else GameTheme.g("glass_dry"), 14.0)
-		for yy in [p0.y + 6.0, p1.y - 6.0]:
-			draw_rect(Rect2(x - 15, yy - 4, 30, 8), GameTheme.g("copper"))
+	b.draw_string(font, Vector2(16, h - 18), sub, HORIZONTAL_ALIGNMENT_LEFT, w - 32, 22, sub_col)
+	# текущий город — зелёная рамка; закрытый — замочек в углу картинки
+	if st == "here":
+		b.draw_rect(Rect2(3, 3, w - 6, h - 6), GameTheme.c("success"), false, 5.0)
+	if dim:
+		var lc: Color = PixelArt.C["text"]
+		var cc := Vector2(pic.end.x - 40, pic.position.y + 30)
+		b.draw_arc(cc + Vector2(0, -12), 16.0, PI, TAU, 14, lc, 6.0)
+		b.draw_line(cc + Vector2(-16, -12), cc + Vector2(-16, 0), lc, 6.0)
+		b.draw_line(cc + Vector2(16, -12), cc + Vector2(16, 0), lc, 6.0)
+		b.draw_rect(Rect2(cc.x - 26, cc.y, 52, 38), lc)
