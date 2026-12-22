@@ -484,7 +484,8 @@
    "max_tees": "{v} T parçası var, en fazla {n} olabilir. Fazlasını kullanma.",
    "max_pipes": "{v} boru var, en fazla {n} olabilir. Fazla kolu kaldır ya da daha kısa bir yol bul.",
    "tap_min": "Yıldızlı muslukta {v} var, müşteriye {n} gerekiyor. Bu musluğa daha kısa bir yol ver."
-  }
+  },
+  "lang_auto": "Telefondaki gibi"
  },
  "secret": {
   "master": {
