@@ -100,6 +100,11 @@ func is_one(v: int) -> bool:
 	return false
 
 
+## Совет мастера (T-61): ui.advice[key] с подстановками.
+func advice(a: Dictionary) -> String:
+	return coins(String(data["ui"]["advice"][a["key"]]).format(a["args"]))
+
+
 func ui(key: String, args: Dictionary = {}) -> String:
 	return coins(String(data["ui"][key]).format(args))
 
