@@ -333,8 +333,8 @@
   "btn_next": "Next",
   "status": "Pressure {h} − leaks {l}×{L} = {e} · taps {ok}/{t}",
   "bonus_chip": "≤ {n} moves ×1.5",
-  "btn_hint": "Hint\n{cost} {coin}",
-  "bonus_lost": "hint: no bonus",
+  "btn_hint": "Hint",
+  "bonus_lost": "the Master helped: no bonus",
   "btn_daily": "Daily order #{n}",
   "btn_daily_done": "Daily order #{n} — done · streak {s}",
   "btn_share": "Share",
@@ -378,7 +378,7 @@
   "tut_tap": "This is the client's tap. Get the water here.",
   "tut_rotate": "Tap the pipe to rotate it.",
   "tut_gauge": "Water's here! A tap shows «have / need»: {have} arrived, {need} needed. Green means enough pressure.",
-  "tut_leak": "Red drops mean a leak: water escapes and the whole network loses 2 pressure.",
+  "tut_leak": "Drops mean a leak: water escapes and the whole network loses 2 pressure.",
   "tut_fix": "Rotate the pipe to close the leak.",
   "tut_loss": "Every pipe costs 1 pressure: {h} in the tank, {have} at the tap. Bends and junctions cost too.",
   "coach_bonus": "Finish in {n} moves to earn a ×1.5 bonus.",
@@ -467,7 +467,24 @@
   "tour_bought": "Ticket bought — let's fly!",
   "coach_pump": "Pump: water after it gets +{b} pressure. Route the network through the pump!",
   "item_pump": "pump +{b}",
-  "lang_title": "Language"
+  "lang_title": "Language",
+  "helper_name": "The Master",
+  "helper_move": "You do it · {cost} {coin}",
+  "helper_note": "No bonus after the Master's move",
+  "advice": {
+   "start": "Start at the tank: water comes out here. Turn this pipe to meet it.",
+   "reach": "Water hasn't reached this tap. The nearest open end is here. Lead the water on from it.",
+   "deadend": "Water has hit a dead end. Turn this pipe and lead the water to the tap.",
+   "reach_tap": "Water hasn't reached this tap. Lead a pipe to it.",
+   "ice": "This pipe is frozen. The first tap breaks the ice, then you can turn it.",
+   "low_leak": "The tap has {have} of {need}. And there's a leak here: each one takes {l} from every tap. Close the end.",
+   "low_pump": "The tap has {have} of {need}. Run the water through the pump: it adds {b}.",
+   "low_path": "The tap has {have} of {need}. Every pipe and bend costs pressure. Find a shorter way.",
+   "no_leaks": "There's enough water, but the client asked for no leaks. Close the open end.",
+   "max_tees": "There are {v} junctions and only {n} allowed. Do without the extra one.",
+   "max_pipes": "There are {v} pipes and only {n} allowed. Drop a spare branch or find a shorter way.",
+   "tap_min": "The starred tap has {v}, and the client needs {n}. Give this tap a shorter way."
+  }
  },
  "secret": {
   "master": {

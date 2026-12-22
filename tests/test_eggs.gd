@@ -123,8 +123,11 @@ func test_boss_valve_and_chapter() -> bool:
 	m.valves = []
 	m.chapters_done = []
 	m._boss_seen = {}
+	m.menu.open("home")
 	m.load_pack(m.levels, 9)
 	check(m.level.order.has("boss"), "10-й заказ — босс")
+	check(not m.popup.visible, "поверх главной окно босса не открывается (1.0.13)")
+	m._on_play_requested(9)
 	check(m.popup.visible and m.popup.kind == "boss", "заставка «БОСС-ЗАКАЗ»")
 	m._on_popup("fix")
 	check(m.card.data["boss"], "карточка босса (золотая рамка)")

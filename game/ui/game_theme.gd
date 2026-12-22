@@ -80,6 +80,24 @@ const GLASS := {
 }
 
 
+## Лица персонажей (T-61, 1.0.13): кожа, волосы, ткань. Рисует game/ui/face.gd.
+const FACE := {
+	"skin0": "f6d3b5", "skin1": "ecbd95", "skin2": "d9a077", "skin3": "b97c52",
+	"black": "2c2430", "brown": "5b3a29", "chestnut": "8b4a2c", "grey": "9aa3ad", "white": "eceff1",
+	"blond": "e2b765", "red": "b8532d",
+	"c_red": "d2503f", "c_blue": "3a78c2", "c_navy": "2b3f63", "c_green": "4b9a5f", "c_teal": "2f9c9a",
+	"c_purple": "8a62b8", "c_pink": "e08aa6", "c_yellow": "efb83f", "c_orange": "e8863a", "c_white": "f4f1ea",
+	"c_brown": "8a6342", "c_grey": "76808f", "c_lime": "9dbb4a", "c_black": "343a46",
+	"line": "241a22", "blush": "e8806a", "lips": "b5483f", "mouth": "6b2430",
+}
+
+
+static func f(name: String, alpha := 1.0) -> Color:
+	var col := Color(FACE[name])
+	col.a = alpha
+	return col
+
+
 static func g(name: String, alpha := 1.0) -> Color:
 	var col := Color(GLASS[name])
 	col.a = alpha

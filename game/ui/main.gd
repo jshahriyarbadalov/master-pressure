@@ -21,6 +21,9 @@ const TUTORIAL := "res://levels/tutorial/lessons.json"
 const PixelArt = preload("res://game/ui/pixel_art.gd")
 const Themes = preload("res://game/ui/themes.gd")
 const OrderCard = preload("res://game/ui/order_card.gd")
+const Face = preload("res://game/ui/face.gd")
+const HelperPanel = preload("res://game/ui/helper_panel.gd")
+const Advice = preload("res://game/logic/advice.gd")
 const Sfx = preload("res://game/ui/sfx.gd")
 const Menu = preload("res://game/ui/menu.gd")
 const StudioIntro = preload("res://game/ui/studio_intro.gd")
@@ -97,6 +100,7 @@ var board: BoardView
 var info: Label
 var debug: Label
 var card: OrderCard
+var helper: HelperPanel  ## мастер-помощник (T-61): совет бесплатно, ход — за монеты
 var bg: ColorRect
 var btn_undo: Button
 var btn_reset: Button
@@ -145,6 +149,10 @@ func _ready() -> void:
 	btn_undo = _icon_button("undo", undo)
 	btn_reset = _icon_button("restart", reset)
 	btn_next = _icon_button("hint", _next_or_hint)
+	helper = HelperPanel.new()
+	add_child(helper)
+	helper.setup(_button("", func(): board.marks = []), _button("", func(): pass))
+	helper.move_pressed.connect(hint)
 	_apply_lang_texts()
 	resized.connect(_layout)
 	_layout()
@@ -194,7 +202,7 @@ func _icon_button(icon_name: String, cb: Callable) -> Button:
 
 
 ## Кнопка «иконка с контуром над подписью» — один вид у нижней полосы и у кнопок окон.
-## Если у кнопки meta "badge" (цена подсказки), в углу рисуется ценник.
+## Если у кнопки meta "badge" (цена), в углу рисуется ценник.
 func dress_icon_button(b: Button, icon_name: String, kind: String, font: int) -> void:
 	b.add_theme_font_size_override("font_size", font)
 	b.add_theme_constant_override("h_separation", 2)
@@ -210,13 +218,6 @@ func dress_icon_button(b: Button, icon_name: String, kind: String, font: int) ->
 	if not b.has_meta("badge_hooked"):
 		b.set_meta("badge_hooked", true)
 		b.draw.connect(func(): _draw_bar_extras(b))
-
-
-## Текст подсказки: «Подсказка» на кнопке, «20 🪙» — в ценник.
-func hint_label(b: Button) -> void:
-	var ht: String = texts.ui("btn_hint", {"cost": HINT_COST})
-	b.text = ht.get_slice("\n", 0)
-	b.set_meta("badge", ht.get_slice("\n", 1))
 
 
 func _set_icon(b: Button, icon_name: String) -> void:
@@ -238,8 +239,10 @@ func _style(b: Button, kind: String) -> void:
 		for k in ["normal", "hover", "pressed", "disabled", "focus"]:
 			var sb = b.get_theme_stylebox(k)
 			if sb is StyleBoxFlat:
-				sb.content_margin_top = 50  # место под иконку (10..50)
-				sb.content_margin_bottom = 4
+				# место под иконку (7..45); снизу 11 — толстый контур стекла: до 1.0.13 было 4,
+				# и он срезал низ подписи («Заново», хвостики у «р», «щ»)
+				sb.content_margin_top = 43
+				sb.content_margin_bottom = 11
 
 
 ## Ценник подсказки «20 🪙» — значок в углу кнопки, чтобы слово «Подсказка» было крупным.
@@ -247,7 +250,7 @@ func _draw_bar_extras(b: Button) -> void:
 	var tex: Texture2D = b.get_meta("top_icon", null)
 	if tex != null:
 		var a := 0.3 if b.disabled else 1.0
-		b.draw_texture(tex, Vector2(roundf((b.size.x - tex.get_width()) / 2.0), 10), GameTheme.c("light", a))
+		b.draw_texture(tex, Vector2(roundf((b.size.x - tex.get_width()) / 2.0), 7), GameTheme.c("light", a))
 	var price := String(b.get_meta("badge", ""))
 	if price == "":
 		return
@@ -363,7 +366,7 @@ func _apply_lang_texts() -> void:
 	_update_next_button()
 
 
-## Правая кнопка: пока заказ не выполнен — «Подсказка · 20 🪙», потом — «Дальше».
+## Правая кнопка: пока заказ не выполнен — «Подсказка» (позвать мастера, бесплатно), потом — «Дальше».
 func _update_next_button() -> void:
 	if btn_next == null:
 		return
@@ -374,8 +377,8 @@ func _update_next_button() -> void:
 		btn_next.text = texts.ui("btn_next")
 		btn_next.disabled = true
 	elif hint_mode:
-		hint_label(btn_next)  # «20 🪙» — в ценнике
-		btn_next.disabled = money < HINT_COST
+		btn_next.text = texts.ui("btn_hint")  # совет мастера бесплатный — без ценника (T-61)
+		btn_next.disabled = false
 		icon = "hint"
 		kind = "hint"
 	elif is_shareable() and won:
@@ -387,8 +390,7 @@ func _update_next_button() -> void:
 		btn_next.text = texts.ui("btn_next")
 		btn_next.disabled = not won
 		kind = "primary" if won else "normal"
-	if not hint_mode or tut_lesson >= 0:
-		btn_next.set_meta("badge", "")
+	btn_next.set_meta("badge", "")
 	btn_next.add_theme_font_size_override("font_size", BAR_FONT)
 	if btn_next.get_meta("icon_name", "") != icon:
 		btn_next.set_meta("icon_name", icon)
@@ -403,11 +405,33 @@ func _next_or_hint() -> void:
 		share_daily()
 	elif won:
 		next_level()
+	elif helper.visible:
+		close_helper()
 	else:
-		hint()
+		ask_master()
 
 
-## Подсказка мастера: за HINT_COST монет одна труба встаёт как в ближайшем решении,
+## Первый уровень подсказки (T-61): мастер говорит, что не так, и показывает место.
+## Трубы не крутит, денег не берёт, премию не отнимает.
+func ask_master() -> bool:
+	if level == null or won or level.order.is_empty() or tut_lesson >= 0 or (coach != null and coach.visible):
+		return false
+	var a := Advice.advise(level, level.order, result)
+	if a.is_empty():
+		return false
+	board.marks = a["cells"]
+	helper.open(texts.ui("helper_name"), texts.advice(a), texts.ui("btn_ok"),
+		texts.ui("helper_move", {"cost": HINT_COST}), texts.ui("helper_note"), money >= HINT_COST)
+	play("plink")
+	return true
+
+
+func close_helper() -> void:
+	helper.close()
+	board.marks = []
+
+
+## Второй уровень — ход мастера: за HINT_COST монет одна труба встаёт как в ближайшем решении,
 ## выполняющем условие клиента. Премия за этот заказ после подсказки не даётся.
 func hint() -> bool:
 	if level == null or won or level.order.is_empty() or money < HINT_COST or tut_lesson >= 0:
@@ -557,6 +581,7 @@ func reset_progress() -> void:
 func open_menu() -> void:
 	if popup != null:
 		popup.close()
+	close_helper()
 	if tut_lesson >= 0 or coach.visible:
 		# выход в меню посреди обучения = «пропустить»
 		coach.hide_coach()
@@ -850,7 +875,7 @@ func _show_win(first: bool) -> void:
 		buttons = [[texts.ui("btn_to_menu"), "menu", "primary"]]
 	else:
 		buttons = [[texts.ui("btn_again"), "again", "normal", "restart"], [texts.ui("btn_next"), "next", "primary"]]
-	popup.open("win", {"title": texts.ui("win_title"), "line": "«%s»" % c["thanks"], "stars": last_stars,
+	popup.open("win", {"title": texts.ui("win_title"), "line": "«%s»" % c["thanks"], "stars": last_stars, "face": face_key(),
 		"rows": rows, "total": total, "coin_target": target}, buttons)
 
 
@@ -859,9 +884,13 @@ func _show_almost() -> void:
 		return
 	var meas: Dictionary = Order.measure(level, level.order, result)
 	var buttons := [[texts.ui("btn_fix"), "fix", "primary"], [texts.ui("btn_restart"), "restart", "normal", "restart"]]
-	if money >= HINT_COST:
-		buttons.append([texts.ui("btn_hint", {"cost": HINT_COST}).replace("\n", " "), "hint", "hint"])
-	popup.open("almost", {"title": texts.ui("almost_title"), "line": texts.fail_text(meas)}, buttons)
+	buttons.append([texts.ui("btn_hint"), "hint", "hint"])  # совет бесплатный — кнопка есть всегда
+	popup.open("almost", {"title": texts.ui("almost_title"), "line": texts.fail_text(meas), "face": face_key()}, buttons)
+
+
+## Чьё лицо у текущего заказа (T-61).
+func face_key() -> String:
+	return Face.key_of(level.order, texts.client(level.order))
 
 
 ## Заставка босса: важный клиент, оплата ×2, «Принять вызов».
@@ -869,7 +898,7 @@ func _show_boss() -> void:
 	if level == null or not level.order.has("boss"):
 		return
 	var c: Dictionary = texts.client(level.order)
-	popup.open("boss", {"title": texts.ui("boss_title"), "line": "%s\n«%s»\n%s" % [c["name"], c["complaint"], texts.ui("boss_pay")]},
+	popup.open("boss", {"title": texts.ui("boss_title"), "line": "%s\n«%s»\n%s" % [c["name"], c["complaint"], texts.ui("boss_pay")], "face": face_key()},
 		[[texts.ui("btn_accept"), "fix", "primary"]])
 
 
@@ -949,7 +978,7 @@ func _on_popup(act: String) -> void:
 			reset()
 		"hint":
 			popup.close()
-			hint()
+			ask_master()
 
 
 ## ---------- Вызов другу (T-40) ----------
@@ -1080,9 +1109,13 @@ func _layout() -> void:
 		top = maxf(top, floorf(card.needed_height(level.order.has("hard")) + 4 + st))
 	info.position = Vector2(24, 20 + st)
 	info.size = Vector2(size.x - 48, top - 52 - st)
+	card.base_y = st  # «въезд» карточки кончается здесь, а не под вырезом камеры
 	card.position = Vector2(0, st)  # карточка заказа — под камерой, не за ней
 	card.size = Vector2(size.x, top - 4 - st)
 	card.relayout()
+	if helper != null:  # мастер встаёт на место карточки, поле остаётся видно
+		helper.position = card.position
+		helper.size = card.size
 	debug.position = Vector2(24, top + 2)
 	debug.size = Vector2(size.x - 48, 24)
 	board.position = Vector2(0, top)
@@ -1159,12 +1192,20 @@ func _load_current() -> void:
 	_layout()  # высота карточки зависит от того, есть ли условие клиента
 	# Подсказку про лёд — только когда заказ на экране. При запуске игры текущий заказ
 	# грузится под меню, и подсказка всплывала на главной (1.0.11), а в заказе её уже не было.
-	if not start_ice.is_empty() and not settings.get("seen_ice", false) and not (menu != null and menu.visible):
+	if not start_ice.is_empty() and not settings.get("seen_ice", false) and order_on_screen():
 		settings["seen_ice"] = true  # T-52: один раз объяснить лёд
 		show_toast(texts.ui("ice_tip"))
-	if level.order.has("boss") and daily_key == "" and not _boss_seen.has(index):
+	# Окно босса — тоже только когда заказ на экране: до 1.0.13 оно открывалось поверх главной,
+	# если игра запускалась на заказе босса.
+	if level.order.has("boss") and daily_key == "" and not _boss_seen.has(index) and order_on_screen():
 		_boss_seen[index] = true
 		_after(0.3 if popup_delay > 0.0 else 0.0, _show_boss)
+
+
+## Игрок видит заказ, а не меню. При запуске заказ грузится ещё до создания меню
+## (menu == null) — это тоже «не видит»: из-за этого подсказка про лёд всплывала на главной.
+func order_on_screen() -> bool:
+	return menu != null and not menu.visible
 
 
 ## Касание клетки: повернуть, если это поворачиваемый участок и уровень не решён.
@@ -1248,6 +1289,7 @@ func _on_cell_tapped(i: int) -> void:
 
 
 func _refresh() -> void:
+	close_helper()  # поле изменилось — прежний совет устарел
 	result = PressureEval.evaluate(level, level.masks())
 	if level.order.is_empty():
 		order_state = {}
@@ -1339,7 +1381,7 @@ func _update_info() -> void:
 			said = texts.fail_text(meas)
 			err = true
 		card.show_order({
-			"theme": c.get("theme", ""), "name": c["name"], "place": c["place"],
+			"face": face_key(), "theme": c.get("theme", ""), "name": c["name"], "place": c["place"],
 			"said": said, "said_is_error": err, "hard": hard_story,
 			"cond": texts.cond_text(o), "cond_state": _cond_state(meas),
 			"taps_ok": _count_ok(), "taps_total": level.taps.size(), "goal_ok": bool(result["win"]),

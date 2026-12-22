@@ -9,6 +9,7 @@ extends Control
 const Themes = preload("res://game/ui/themes.gd")
 const GameTheme = preload("res://game/ui/game_theme.gd")
 const UiStyle = preload("res://game/ui/ui_style.gd")
+const Face = preload("res://game/ui/face.gd")
 
 const PAPER := Color(GameTheme.C["paper"])
 const PAPER_EDGE := Color(GameTheme.C["paper_edge"])
@@ -44,6 +45,8 @@ var hard_lines := 1
 var _rows := []      ## [{"label": Label, "cnt": Label, "state": "wait|ok|fail"}]
 var _pulse := {}     ## счётчик → время изменения: вспышка вокруг счётчика (≈0,5 с)
 var _prev_cnt := {}
+var base_y := 0.0    ## где карточка стоит: под вырезом камеры (задаёт main)
+var _blink := false  ## лицо моргает: перерисовка только при смене, а не каждый кадр
 var _shown_at := 0.0 ## карточка «въезжает» при новом заказе
 
 
@@ -98,7 +101,7 @@ func show_order(d: Dictionary) -> void:
 			modulate.a = 0.0
 			var tw := create_tween().set_parallel()
 			tw.tween_property(self, "modulate:a", 1.0, 0.25)
-			tw.tween_method(func(v: float): position.y = v, -24.0, 0.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.tween_method(func(v: float): position.y = base_y + v, -24.0, 0.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	name_l.text = d.get("name", "")
 	place_l.text = d.get("place", "")
 	said_l.text = "«%s»" % d.get("said", "")
@@ -145,6 +148,10 @@ func _process(_d: float) -> void:
 		return
 	var t := _now()
 	var active := t - _shown_at < 0.5
+	var bl := Face.blinking(String(data.get("face", "")), t)
+	if bl != _blink:
+		_blink = bl
+		active = true
 	for k in _pulse:
 		active = active or t - float(_pulse[k]) < 0.6
 	if active or data.get("done", false):
@@ -196,8 +203,8 @@ func _layout() -> void:
 	var w := size.x
 	if w < 100:
 		return
-	_place(name_l, Vector2(96, 18), w - 96 - 200, 36)
-	_place(place_l, Vector2(96, 54), w - 96 - 200, 24)
+	_place(name_l, Vector2(108, 18), w - 108 - 200, 36)
+	_place(place_l, Vector2(108, 54), w - 108 - 200, 24)
 	_place(pay_l, Vector2(w - 220, 16), 196, 36)  # «50 🪙»: монета — знак шрифта
 	_place(wallet_l, Vector2(w - 260, 56), 236, 22)
 	_place(said_l, Vector2(44, HEAD_H + 22), w - 88)
@@ -252,12 +259,14 @@ func _draw() -> void:
 		draw_rect(Rect2(card.position + Vector2(10, HEAD_H + 2), Vector2(card.size.x - 20, 2)), Color(UiStyle.col("card_border"), 0.5))
 	else:
 		draw_rect(Rect2(card.position + Vector2(18, 4), Vector2(card.size.x - 36, 3)), Color(accent, 0.9))
-	# аватар: круг с иконкой помещения, слегка «дышит»
-	var ac := Vector2(58, 48)
-	var breathe := 1.0 + 0.03 * sin(t * 2.2)
-	draw_circle(ac, 30 * breathe, GameTheme.c("light") if cartoon else UiStyle.col("bubble"))
-	draw_arc(ac, 30 * breathe, 0, TAU, 32, UiStyle.col("card_border") if not cartoon else GameTheme.c("shade", 0.35), 3.0, true)
-	draw_texture_rect(Themes.icon(data.get("theme", "")), Rect2(ac - Vector2(20, 20), Vector2(40, 40)), false)
+	# аватар: лицо клиента (T-61), в углу — значок помещения
+	var ac := Vector2(66, 50)
+	if Face.has(String(data.get("face", ""))):
+		Face.draw(self, ac, 34, data["face"], mood(), t, accent.lightened(0.55), GameTheme.g("outline"))
+	else:
+		draw_circle(ac, 30, GameTheme.c("light") if cartoon else UiStyle.col("bubble"))
+		draw_arc(ac, 30, 0, TAU, 32, UiStyle.col("card_border") if not cartoon else GameTheme.c("shade", 0.35), 3.0, true)
+		draw_texture_rect(Themes.icon(data.get("theme", "")), Rect2(ac - Vector2(20, 20), Vector2(40, 40)), false)
 	if data.get("night", false):
 		_stamp(Vector2(w * 0.55, 66), texts.ui("night_stamp"), GameTheme.c("night"), 15, -0.06)
 	elif data.get("boss", false):
@@ -299,6 +308,13 @@ func _draw() -> void:
 	if data.get("done", false):
 		var wob := 0.03 * sin(t * 3.0)
 		_stamp(Vector2(w * 0.7, HEAD_H + 12 + BUBBLE_LINES * LINE_H * 0.6), texts.ui("stamp_done") + ("  ★" if data.get("bonus_ok", false) else ""), Color(GREEN, 0.9), 34, -0.12 + wob)
+
+
+## Настроение клиента: ждёт воду — встревожен, условие нарушено — недоволен, выполнено — рад.
+func mood() -> String:
+	if data.get("done", false):
+		return "happy"
+	return "upset" if data.get("said_is_error", false) else "worried"
 
 
 ## Кружок состояния задачи: пустой — ждёт, зелёный с галочкой — готово, красный с крестом — провал.

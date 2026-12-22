@@ -43,6 +43,7 @@ var _win_start := -100.0
 const THAW_TIME := 0.35     ## T-52: осколки льда разлетаются, секунды
 const HINT_TIME := 1.6      ## золотая рамка вокруг клетки из подсказки
 var _hint_cell := -1
+var marks := []  ## T-61: клетки, на которые показывает мастер; первая — главная
 var valve := -1  ## пасхалка босса: клетка «золотого вентиля» (-1 — нет или найден)
 
 var _hint_start := -100.0
@@ -89,13 +90,14 @@ static func back_out(t: float) -> float:
 
 func _process(_delta: float) -> void:
 	# вода течёт и капли летят всегда, когда есть мокрая сеть
-	if level != null and (not result.is_empty() or not _rot_start.is_empty() or not _thaw_start.is_empty() or now() - _hint_start < HINT_TIME):
+	if level != null and (not result.is_empty() or not _rot_start.is_empty() or not _thaw_start.is_empty() or not marks.is_empty() or now() - _hint_start < HINT_TIME):
 		queue_redraw()
 
 
 func set_level(lv) -> void:
 	level = lv
 	result = {}
+	marks = []
 	_fit()
 	queue_redraw()
 
@@ -204,6 +206,7 @@ func _draw() -> void:
 	_draw_leaks()
 	_draw_win_rings()
 	_draw_hint()
+	_draw_marks()
 	_draw_valve()
 
 
@@ -228,6 +231,31 @@ func _draw_hint() -> void:
 		return
 	var a := (1.0 - t) * (0.6 + 0.4 * sin(t * TAU * 3.0))
 	draw_rect(cell_rect(_hint_cell).grow(-cell * 0.04), GameTheme.c("gold", a), false, maxf(3.0, cell * 0.08))
+
+
+## Совет мастера: золотые рамки пульсируют, пока открыта его панель;
+## на главную клетку сверху показывает стрелка.
+func _draw_marks() -> void:
+	var t := now()
+	for k in marks.size():
+		var r := cell_rect(int(marks[k]))
+		var a := 0.65 + 0.35 * sin(t * 5.0 - k * 0.8)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = GameTheme.c("gold", 0.10 * a)
+		sb.border_color = GameTheme.c("gold", a)
+		sb.set_border_width_all(int(maxf(3.0, cell * (0.07 if k == 0 else 0.045))))
+		sb.set_corner_radius_all(int(cell * 0.16))
+		sb.anti_aliasing = true
+		draw_style_box(sb, r.grow(cell * 0.01))
+	if marks.is_empty():
+		return
+	var m := cell_rect(int(marks[0]))
+	var up: bool = m.position.y - cell * 0.5 >= 0.0  # у верхнего края стрелка встаёт снизу
+	var dir := 1.0 if up else -1.0
+	var tip := Vector2(m.get_center().x, m.position.y if up else m.end.y) - Vector2(0, dir * cell * (0.06 + 0.06 * sin(t * 6.0)))
+	var tri := PackedVector2Array([tip, tip + Vector2(-cell * 0.17, -dir * cell * 0.26), tip + Vector2(cell * 0.17, -dir * cell * 0.26)])
+	draw_colored_polygon(tri, GameTheme.c("gold"))
+	draw_polyline(tri + PackedVector2Array([tri[0], tri[1]]), GameTheme.g("outline"), maxf(2.0, cell * 0.03), true)
 
 
 ## Победа: от каждого крана расходятся кольца воды.
