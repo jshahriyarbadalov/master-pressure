@@ -180,6 +180,9 @@ func _ready() -> void:
 func show_intro() -> Control:
 	var intro: Control = StudioIntro.new()
 	add_child(intro)
+	# Во весь экран: в 1.0.11 якоря ставились без смещений, размер оставался 0×0 —
+	# надпись рисовалась от левого верхнего угла без фона («Dream» и «D I O» поверх меню).
+	intro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return intro
 
 
@@ -1154,7 +1157,9 @@ func _load_current() -> void:
 	board.valve = int(level.order.get("valve", -1)) if level.order.has("boss") and not valves.has(int(level.order["boss"])) else -1
 	_refresh()
 	_layout()  # высота карточки зависит от того, есть ли условие клиента
-	if not start_ice.is_empty() and not settings.get("seen_ice", false):
+	# Подсказку про лёд — только когда заказ на экране. При запуске игры текущий заказ
+	# грузится под меню, и подсказка всплывала на главной (1.0.11), а в заказе её уже не было.
+	if not start_ice.is_empty() and not settings.get("seen_ice", false) and not (menu != null and menu.visible):
 		settings["seen_ice"] = true  # T-52: один раз объяснить лёд
 		show_toast(texts.ui("ice_tip"))
 	if level.order.has("boss") and daily_key == "" and not _boss_seen.has(index):

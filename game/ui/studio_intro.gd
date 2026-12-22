@@ -39,7 +39,7 @@ static func total_time() -> float:
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)  # не set_anchors_preset: тот оставлял размер 0×0
 	mouse_filter = Control.MOUSE_FILTER_STOP  # касания не проходят к меню под заставкой
 	modulate.a = 0.0
 	RenderingServer.frame_post_draw.connect(_on_first_frame, CONNECT_ONE_SHOT)
