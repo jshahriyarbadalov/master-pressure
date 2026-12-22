@@ -22,6 +22,11 @@ var L := 2
 var solution := PackedByteArray()  ## повороты задуманного решения (может быть пустым)
 var meta := {}
 var order := {}  ## заказ клиента (game/logic/order.gd), может быть пустым
+## Насосы (1.0.13, Стамбул): клетки-прямые с насосом. Вода, прошедшая через насос,
+## получает +boost к напору. В JSON: "pumps": [[x, y], …], "boost": 3.
+var pumps := PackedInt32Array()
+var boost := 3
+const PUMP_BOOST := 3
 
 
 func size() -> int:
@@ -73,6 +78,10 @@ func thaw(i: int) -> void:
 		(meta["ice"] as Array).erase(i)
 
 
+func is_pump(i: int) -> bool:
+	return pumps.has(i)
+
+
 func clone():
 	var c = get_script().new()
 	c.w = w
@@ -88,6 +97,8 @@ func clone():
 	c.solution = solution.duplicate()
 	c.meta = meta.duplicate(true)
 	c.order = order.duplicate(true)
+	c.pumps = pumps.duplicate()
+	c.boost = boost
 	return c
 
 
@@ -154,6 +165,12 @@ func to_dict() -> Dictionary:
 		d["solution"] = rows_of(solution, false)
 	if not order.is_empty():
 		d["order"] = order
+	if not pumps.is_empty():
+		var pl := []
+		for i in pumps:
+			pl.append([i % w, i / w])
+		d["pumps"] = pl
+		d["boost"] = boost
 	return d
 
 
@@ -170,6 +187,9 @@ static func from_dict(d: Dictionary):
 				lv.solution[y * lv.w + x] = int((d["solution"][y] as String)[x])
 	lv.meta = JsonIo.ints(d.get("meta", {}))
 	lv.order = JsonIo.ints(d.get("order", {}))
+	for xy in d.get("pumps", []):
+		lv.pumps.append(int(xy[1]) * lv.w + int(xy[0]))
+	lv.boost = int(d.get("boost", PUMP_BOOST))
 	return lv
 
 

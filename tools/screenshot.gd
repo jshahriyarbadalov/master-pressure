@@ -1,6 +1,6 @@
 ## Скриншот экрана игры (нужен дисплей, например xvfb-run):
 ##   xvfb-run -s "-screen 0 720x1280x24" godot --rendering-driver opengl3 --resolution 720x1280 -s tools/screenshot.gd -- --out shot.png [--level N] [--solve K]
-##   [--winter 0|K] [--money N] [--toast ключ_строки] [--lang ru|az|en] [--win 1] [--almost 1] [--menu экран]
+##   [--winter 0|K] [--money N] [--city istanbul] [--toast ключ_строки] [--lang ru|az|en] [--win 1] [--almost 1] [--menu экран]
 ## --solve K — докрутить первые K поворачиваемых клеток до решения (показать воду).
 extends SceneTree
 
@@ -63,6 +63,9 @@ func _initialize() -> void:
 		main.start_tutorial()
 	if a.has("daily"):  # заказ дня
 		main.play_daily(load("res://game/logic/daily.gd").today_key())
+	if a.has("city"):  # --city istanbul: билет куплен, текущий город (1.0.13)
+		main.tickets = [String(a["city"])]
+		main.city = String(a["city"])
 	if a.has("money"):  # кошелёк для кадра (подсказка активна при ≥ 20)
 		main.money = int(a["money"])
 		main._update_info()

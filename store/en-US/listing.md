@@ -34,7 +34,7 @@ Every level is checked by a solver: a solution always exists, and the minimum nu
 • Daily order and friend challenge
 • Pixel art, sound and vibration
 • One-handed play: all buttons at the bottom, left-handed mode
-• Three languages: English, Azerbaijani, Russian
+• Four languages: English, Azerbaijani, Russian, Turkish
 • No ads, no internet, no data collection
 
 ## Graphics

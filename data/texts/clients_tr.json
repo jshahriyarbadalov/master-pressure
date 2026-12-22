@@ -1,0 +1,987 @@
+{
+ "version": 1,
+ "lang": "tr",
+ "clients": [
+  {
+   "id": "c01",
+   "name": "Sevinç teyze",
+   "place": "Yasamal, 3. kat",
+   "complaint": "Mutfakta su zor damlıyor, misafirler saat yedide geliyor!",
+   "thanks": "Ellerin dert görmesin! Otur, bari bir çay iç.",
+   "theme": "kitchen"
+  },
+  {
+   "id": "c02",
+   "name": "Reşad hoca",
+   "place": "Nesimi, 6 No'lu okul",
+   "complaint": "Öğretmenler odasında musluk fısıldıyor. Toplantı bir saate.",
+   "thanks": "Sana beş. Hem de artısıyla.",
+   "theme": "school"
+  },
+  {
+   "id": "c03",
+   "name": "Anna Petrovna",
+   "place": "Sebail, eski bina",
+   "complaint": "Borular yüz yaşında, basınç çaydanlık gibi.",
+   "thanks": "Bina devrimden kalma, su ise pırıl pırıl!",
+   "theme": "parquet"
+  },
+  {
+   "id": "c04",
+   "name": "“Bulvar” kafe",
+   "place": "Sahil bulvarı",
+   "complaint": "Bulaşık makinesi durdu, salon ise tıklım tıklım.",
+   "thanks": "Kahve her zaman bizden.",
+   "theme": "cafe"
+  },
+  {
+   "id": "c05",
+   "name": "Elçin",
+   "place": "Hatayi, yeni bina",
+   "complaint": "Yeni taşındık, duştan su ip gibi akıyor.",
+   "thanks": "Kardeşim, imdadıma yetiştin. Ev yemeği seninle!",
+   "theme": "bathroom"
+  },
+  {
+   "id": "c06",
+   "name": "Gülşen nine",
+   "place": "Bineqedi, bahçeli ev",
+   "complaint": "Bostanı sulayacak su yok, domatesler küstü.",
+   "thanks": "Domates al. Yok, çok al.",
+   "theme": "garden"
+  },
+  {
+   "id": "c07",
+   "name": "Teymur",
+   "place": "Nerimanov, kayıt stüdyosu",
+   "complaint": "Stüdyoda musluk öyle uğulduyor ki sesi kayda giriyor.",
+   "thanks": "Sessizlik. Harika. Kayıttayız!",
+   "theme": "carpet"
+  },
+  {
+   "id": "c08",
+   "name": "Aliyev ailesi",
+   "place": "Nizami, 9. kat",
+   "complaint": "Dokuzuncu kata su çıkmıyor. Hiç.",
+   "thanks": "Dokuzuncu katta su — bayram gibi!",
+   "theme": "kitchen"
+  },
+  {
+   "id": "c09",
+   "name": "“Leyla” kuaförü",
+   "place": "Nesimi, Torgovı",
+   "complaint": "Müşterilerin saçını yıkayacak su yok, sıra uzuyor.",
+   "thanks": "Sana saç kesimi — sırasız.",
+   "theme": "marble"
+  },
+  {
+   "id": "c10",
+   "name": "Memmed amca",
+   "place": "Suraxanı, garaj",
+   "complaint": "Araba yıkama hortumu zor nefes alıyor. Araba bekliyor.",
+   "thanks": "Araba parlıyor, sen de aferin.",
+   "theme": "garage"
+  },
+  {
+   "id": "c11",
+   "name": "Nergiz",
+   "place": "Hazar, deniz kenarında yazlık",
+   "complaint": "Bahçedeki yaz duşu çalışmıyor, sıcak ise kırk derece.",
+   "thanks": "Deniz yakın, ama insanın kendi duşu daha iyi!",
+   "theme": "garden"
+  },
+  {
+   "id": "c12",
+   "name": "“Güneş” anaokulu",
+   "place": "Yasamal",
+   "complaint": "Minikler el yıkayacak su bulamıyor, öğle yemeği de yakın.",
+   "thanks": "Çocuklar sana kartpostal çizdi.",
+   "theme": "school"
+  },
+  {
+   "id": "c13",
+   "name": "Profesör Hasanov",
+   "place": "Sebail, üniversitenin yanı",
+   "complaint": "Laboratuvarda lavabo su çekmiyor. Deney bozuluyor.",
+   "thanks": "Deney tuttu. Tamir de.",
+   "theme": "bathroom"
+  },
+  {
+   "id": "c14",
+   "name": "İrina",
+   "place": "Hatayi, 5. kat",
+   "complaint": "Çamaşır makinesi “su yok” yazıyor. Ben ona inanıyorum.",
+   "thanks": "Çamaşır makinesi memnun. Ben de.",
+   "theme": "bathroom"
+  },
+  {
+   "id": "c15",
+   "name": "“Samed” çay evi",
+   "place": "İçerişehir",
+   "complaint": "Semaverleri dolduracak su yok, misafirler çaysız kaldı.",
+   "thanks": "Kekik çayının ilki senin.",
+   "theme": "courtyard"
+  },
+  {
+   "id": "c16",
+   "name": "Ferid",
+   "place": "Bineqedi, spor salonu",
+   "complaint": "Antrenmandan sonra duştan dakikada bir damla geliyor.",
+   "thanks": "Basınç şampiyon gibi!",
+   "theme": "carpet"
+  },
+  {
+   "id": "c17",
+   "name": "Zerife teyze",
+   "place": "Nizami, incirli avlu",
+   "complaint": "İncire verecek su yok, o da avlunun baş sakini.",
+   "thanks": "Sonbaharda gel — incir senin.",
+   "theme": "courtyard"
+  },
+  {
+   "id": "c18",
+   "name": "“Tandır” fırını",
+   "place": "Nerimanov",
+   "complaint": "Hamur yoğuracak su yok, sabah da yakın.",
+   "thanks": "Her gün sıcak ekmek — gel.",
+   "theme": "kitchen"
+  },
+  {
+   "id": "c19",
+   "name": "Vagif",
+   "place": "Suraxanı, atölye",
+   "complaint": "Tezgâhı soğutacak su yok, iş durdu.",
+   "thanks": "Ustanın kıymetini usta bilir.",
+   "theme": "garage"
+  },
+  {
+   "id": "c20",
+   "name": "“Hazar” oteli",
+   "place": "Sebail, sahil",
+   "complaint": "Üst katlarda misafirler duştan şikâyetçi.",
+   "thanks": "Yorumlar — beş yıldız. Sağ ol!",
+   "theme": "marble"
+  },
+  {
+   "id": "c21",
+   "name": "Lale ve Orhan",
+   "place": "Yasamal, düğüne bir hafta var",
+   "complaint": "Düğün için tadilat yapıyoruz, banyoda ise su sızıyor.",
+   "thanks": "Düğüne gel — onur konuğumuz olacaksın!",
+   "theme": "bathroom"
+  },
+  {
+   "id": "c22",
+   "name": "Aslan dede",
+   "place": "Hazar, Merdekan",
+   "complaint": "Bahçe susuz kaldı, güller soluyor.",
+   "thanks": "Güller yeniden canlandı. Ben de onlarla.",
+   "theme": "garden"
+  },
+  {
+   "id": "c23",
+   "name": "Müzik okulu",
+   "place": "Nesimi",
+   "complaint": "Koridordaki borular “la” notasında uluyor.",
+   "thanks": "Artık sadece kemanlar çalıyor.",
+   "theme": "carpet"
+  },
+  {
+   "id": "c24",
+   "name": "Samire",
+   "place": "Hatayi, mutfak-salon",
+   "complaint": "Batarya yepyeni, su ise yine yok.",
+   "thanks": "Hem güzel, hem çalışıyor. Böylesi olmaz ki!",
+   "theme": "kitchen"
+  },
+  {
+   "id": "c25",
+   "name": "“Parıltı” oto yıkama",
+   "place": "Nizami, otoyolun yanı",
+   "complaint": "Basınç yok — arabalar kavşağa kadar sırada.",
+   "thanks": "Sana yıkama ömür boyu bedava.",
+   "theme": "garage"
+  },
+  {
+   "id": "c26",
+   "name": "Ofelya teyze",
+   "place": "Sebail, ortak daire",
+   "complaint": "Üç aile, bir boru ve bitmeyen kavga: önce kim.",
+   "thanks": "Komşular bir yıldır ilk kez kavga etmiyor.",
+   "theme": "parquet"
+  },
+  {
+   "id": "c27",
+   "name": "“Nar” restoranı",
+   "place": "İçerişehir",
+   "complaint": "Mutfakta ziyafet var, lavabo ise fısıldıyor.",
+   "thanks": "Kestaneli pilav seni bekliyor.",
+   "theme": "cafe"
+  },
+  {
+   "id": "c28",
+   "name": "Kamran",
+   "place": "Bineqedi, akvaryum dükkânı",
+   "complaint": "Akvaryumların suyunu değiştirecek su yok, balıklar sinirli.",
+   "thanks": "Balıklar sakin. Ben de.",
+   "theme": "parquet"
+  },
+  {
+   "id": "c29",
+   "name": "3 No'lu poliklinik",
+   "place": "Nerimanov",
+   "complaint": "Tedavi odasında musluk zor çalışıyor.",
+   "thanks": "Bütün bölümden teşekkürler.",
+   "theme": "school"
+  },
+  {
+   "id": "c30",
+   "name": "Bakü avlusu",
+   "place": "Yasamal, ortak avlu",
+   "complaint": "Avludaki ortak musluk sustu. Bütün avlu bekliyor.",
+   "thanks": "Bütün avlu diyor ki: bizim usta!",
+   "theme": "courtyard"
+  }
+ ],
+ "hard": {
+  "no_leaks": [
+   "Su birikintisi olmasın — parke yeni.",
+   "Bir damla bile dışarı gitmesin! Alt komşular zaten geldi.",
+   "Sızıntı olmasın — bu günlerde denetim var.",
+   "Temiz çalış, tek bir sızıntı bile olmasın."
+  ],
+  "max_tees": [
+   "En fazla {n} T parçası — pahalı.",
+   "En fazla {n} kol, bana labirent kurma.",
+   "En fazla {n} T parçası, yoksa sonra ben bile anlamam.",
+   "Fazla T parçası koyma: en fazla {n}."
+  ],
+  "tap_min": [
+   "Yıldızlı muslukta basınç en az {n} olsun — asıl mesele bu.",
+   "Yıldız neredeyse mutfak orada: oraya en az {n} ver.",
+   "Yıldızlı musluk benim gözdem. En az {n}, lütfen.",
+   "İşaretli musluk en önemlisi: basınç en az {n}."
+  ],
+  "max_pipes": [
+   "En fazla {n} boru — malzeme şimdi pahalı.",
+   "En fazla {n} parça, fazlasını çekme.",
+   "En fazla {n} boru — her birinin parasını ben veriyorum.",
+   "İdareli: tesisatta en fazla {n} parça."
+  ]
+ },
+ "bonus": [
+  "{n} hamlede bitirirsen — üstüne veririm.",
+  "{n} hamleye sığarsan — fazladan veririm.",
+  "{n} hamlede mi? O zaman fazla öderim.",
+  "Çabuk ol, {n} hamlede — ödül var."
+ ],
+ "ui": {
+  "pay": "{pay} {coin}",
+  "bonus_suffix": "×1,5",
+  "done": "Sipariş tamam! {pay} {coin} kazandın.",
+  "done_bonus": "Çabuk bitirdin! {pay} {coin} kazandın (ödüllü).",
+  "hard_failed": "Su ulaştı, ama müşterinin şartı yerine gelmedi.",
+  "wallet": "cüzdan {money} {coin}",
+  "call": "ÇAĞRI #{n}",
+  "stamp_done": "TAMAM",
+  "moves": "hamle {moves}/{limit}",
+  "hard_failed_detail": "Su ulaştı, ama {what}. Boruları değiştir.",
+  "measure": {
+   "no_leaks": "sızıntı {v}",
+   "max_tees": "T {v}/{n}",
+   "max_pipes": "boru {v}/{n}",
+   "tap_min": "basınç {v}/{n}"
+  },
+  "fail_what": {
+   "no_leaks": "{v} yerden sızıyor — müşteri sızıntısız istedi",
+   "no_leaks_one": "{v} yerden sızıyor — müşteri sızıntısız istedi",
+   "max_tees": "{v} T parçası var, en fazla {n} olabilir",
+   "max_pipes": "{v} boru var, en fazla {n} olabilir",
+   "tap_min": "işaretli muslukta {v} var, {n} gerekiyor"
+  },
+  "lang_name": "Türkçe",
+  "app_title": "BASINÇ",
+  "app_subtitle": "çağrıya gelen usta",
+  "settings_stats": "Sipariş: {d} / {n} · yıldız: {s}",
+  "btn_continue": "Devam et",
+  "btn_orders": "Siparişler",
+  "btn_settings": "Ayarlar",
+  "btn_back": "Geri",
+  "set_sound": "Ses: {v}",
+  "set_vibration": "Titreşim: {v}",
+  "set_hand": "El: {v}",
+  "set_lang": "Dil: {v}",
+  "on": "açık",
+  "off": "kapalı",
+  "hand_left": "sol",
+  "hand_right": "sağ",
+  "btn_howto": "Nasıl oynanır",
+  "btn_reset_progress": "İlerlemeyi sıfırla",
+  "reset_confirm": "Gerçekten sıfırlansın mı? Tekrar bas",
+  "btn_ok": "Anladım",
+  "orders_sub": "{n} siparişten {d} tamam",
+  "home_done": "tamamlanan siparişler: {d} / {n}",
+  "howto": [
+   "Boruya dokunup döndür — suyu depodan bütün musluklara ulaştır.",
+   "Her boru basınçtan 1 götürür, suyun her dirseği 1 daha, her T parçası 1 daha.",
+   "Muslukta “var / gerekli” yazar. Yeşil — basınç yeterli, turuncu — az.",
+   "Sızıntı bütün tesisatın basıncını 2 düşürür. Boruların açık uçlarını kapat.",
+   "Müşterinin şartını yerine getir, hamle sınırına sığ — ödül kazan."
+  ],
+  "btn_undo": "Geri al",
+  "btn_restart": "Baştan",
+  "btn_next": "Sonraki",
+  "status": "Basınç {h} − sızıntı {l}×{L} = {e} · musluklar {ok}/{t}",
+  "bonus_chip": "≤ {n} hamle ×1,5",
+  "btn_hint": "İpucu\n{cost} {coin}",
+  "bonus_lost": "ipucu: ödül yok",
+  "btn_daily": "Günün siparişi #{n}",
+  "btn_daily_done": "Günün siparişi #{n} — tamam · seri {s}",
+  "btn_share": "Paylaş",
+  "copied": "Kopyalandı — sohbete yapıştır",
+  "share_title": "Pipe Pressure — günün siparişi #{n} 🔧",
+  "share_moves": "💧 hamle: {m} (en iyi yol — {min})",
+  "share_bonus": "⭐ ödüllü",
+  "share_hint": "💡 ipucuyla",
+  "share_streak": "🔥 seri: {n} gün",
+  "night_line": "Gece saat üç, sen çağrıda mısın? İki katını öderim.",
+  "night_stamp": "GECE MESAİSİ ×2",
+  "gold_unlocked": "Usta seni fark etti: altın borular!",
+  "btn_shop": "Atölye",
+  "shop_pipes": "Borular",
+  "shop_water": "Su",
+  "shop_selected": "seçili",
+  "shop_owned": "alındı",
+  "not_enough": "{n} {coin} eksik — siparişleri tamamla",
+  "bought": "Alındı!",
+  "shop_egg": "sır",
+  "items": {
+   "copper": "Bakır",
+   "pvc": "Plastik",
+   "brass": "Pirinç",
+   "chrome": "Krom",
+   "enamel": "Emaye",
+   "iron": "Döküm",
+   "patina": "Patina",
+   "gold": "Altın",
+   "blue": "Mavi",
+   "mint": "Nane",
+   "hot": "Sıcak",
+   "violet": "Mor",
+   "lemon": "Limon",
+   "pink": "Pembe",
+   "lime": "Misket",
+   "goldwater": "Altın sarısı",
+   "frost": "Ayaz"
+  },
+  "tut_tank": "Bu depo. Su buradan geliyor.",
+  "tut_tap": "Bu müşterinin musluğu. Suyu buraya ulaştırmak gerekiyor.",
+  "tut_rotate": "Boruya dokun — döner.",
+  "tut_gauge": "Su ulaştı! Muslukta “var / gerekli”: {have} geldi, {need} gerekiyor. Yeşil — basınç yeterli.",
+  "tut_leak": "Kırmızı damlalar — sızıntı: su akıp gidiyor, bütün tesisatın basıncı 2 düşüyor.",
+  "tut_fix": "Sızıntıyı kapatmak için boruyu döndür.",
+  "tut_loss": "Her boru basınçtan 1 götürür: depoda {h}, muslukta {have}. Dirsekler ve T parçaları da götürür.",
+  "coach_bonus": "{n} hamleye sığ — ×1,5 ödül kazan.",
+  "coach_hard": "Müşterinin şartı. Sağdaki sayaç yeşil olmalı, yoksa sipariş sayılmaz.",
+  "coach_next": "Anladım",
+  "coach_skip": "Eğitimi geç",
+  "btn_tutorial": "Eğitim",
+  "btn_challenge": "Arkadaşa meydan oku",
+  "challenge_title": "Arkadaşa meydan oku",
+  "challenge_sub": "Sende ve arkadaşında aynı sipariş. Kim daha az hamle yapacak?",
+  "challenge_new": "Yeni meydan okuma",
+  "challenge_play": "Kodla oyna",
+  "challenge_hint": "Arkadaşının kodu, örneğin PP-7K3F2QX",
+  "challenge_bad": "Kodda hata var — harfleri kontrol et",
+  "challenge_wait": "Sipariş hazırlanıyor…",
+  "challenge_share": "Pipe Pressure — meydan okuma {code} 🔧\n💧 sonucum: {m} hamle (en iyi yol — {min})\nDaha hızlısını yapabilir misin? Kodu “Arkadaşa meydan oku”ya yaz.",
+  "challenge_stamp": "MEYDAN OKUMA {code}",
+  "goal": "Su bütün musluklara",
+  "goal_cnt": "musluklar {ok}/{t}",
+  "bonus_row": "×1,5 ödül: en fazla {n} hamle",
+  "moves_cnt": "{moves}/{limit}",
+  "cond": {
+   "no_leaks": "Sızıntı olmasın",
+   "max_tees": "En fazla {n} T parçası",
+   "max_pipes": "En fazla {n} boru",
+   "tap_min": "★ muslukta basınç en az {n}"
+  },
+  "btn_menu": "Menü",
+  "win_title": "Sipariş tamam!",
+  "almost_title": "Az kaldı!",
+  "row_pay": "Ödeme",
+  "row_bonus": "Ödül ×1,5",
+  "row_night": "Gece mesaisi ×2",
+  "row_repeat": "Tekrar — ücretsiz",
+  "btn_again": "Tekrar",
+  "btn_to_menu": "Menü",
+  "btn_fix": "Düzeltirim",
+  "chapters": [
+   "Yasamal",
+   "İçerişehir",
+   "Bulvar",
+   "Nizami",
+   "Hazar",
+   "Alev Kuleleri",
+   "Bayıl",
+   "Sabunçu",
+   "Şıhov",
+   "Neft Taşları",
+   "Balat"
+  ],
+  "chapter_title": "Bölüm {n} · {name}",
+  "chapter_sub": "10'dan {d} tamam",
+  "boss_title": "PATRON SİPARİŞİ",
+  "boss_pay": "Ödeme ×2",
+  "btn_accept": "Kabul et",
+  "valve_found": "Altın vana {k}/{n}! +50 {coin}",
+  "valve_line": "Usta: “Gözün keskin. Böylelerini ekibe alırım.”",
+  "valves_all": "{n} altın vananın hepsi! Atölyede altın su açıldı.",
+  "chapter_done": "“{name}” bölümü bitti! +100 {coin}",
+  "boss_stamp": "PATRON",
+  "btn_winter": "Yeni yıl · {n}/7",
+  "winter_title": "Yeni yıl siparişleri",
+  "winter_sub": "7'sini de tamamla — “Ayaz” suyu Atölyede",
+  "winter_done": "Bütün yeni yıl siparişleri! “Ayaz” suyu — Atölyede",
+  "ice_tip": "Boru buz tuttu!\nİlk dokunuş buzu kırar",
+  "winter_tile": "Sipariş {n}",
+  "tile_daily_new": "yeni sipariş",
+  "tile_daily_done": "tamam · seri {s}",
+  "tile_winter": "Yeni yıl",
+  "icon_challenge": "Meydan oku",
+  "reset_title": "İlerleme sıfırlansın mı?",
+  "reset_text": "Bütün siparişler, yıldızlar, altınlar ve satın alımlar silinecek. Bu geri alınamaz.",
+  "btn_cancel": "Vazgeç",
+  "btn_reset_do": "Sıfırla",
+  "tour_card": "Dünya turu · {city}",
+  "city_baku": "Bakü",
+  "city_istanbul": "İstanbul",
+  "city_moscow": "Moskova",
+  "tour_title": "Dünya turu",
+  "tour_ticket": "Bilet: {cost} {coin}",
+  "tour_need": "Bakü'de {n} siparişten sonra",
+  "tour_soon": "yakında",
+  "tour_here": "buradasın",
+  "tour_go": "Git",
+  "tour_welcome": "Hoş geldin: {city}!\nPompadan sonra basınç +{b}",
+  "tour_bought": "Bilet alındı — uçuyoruz!",
+  "coach_pump": "Pompa: ondan sonra suyun basıncı +{b} artar. Tesisatı pompadan geçir!",
+  "item_pump": "pompa +{b}",
+  "lang_title": "Dil"
+ },
+ "secret": {
+  "master": {
+   "name": "Üstat Mahir",
+   "place": "atölye, bodrum",
+   "complaint": "Bakalım ne öğrenmişsin. Adımın ilk harfini suyla çiz.",
+   "thanks": "Ne çizgi ama! Artık sen de üstatsın.",
+   "theme": "garage"
+  },
+  "mentor": {
+   "name": "Hoca usta",
+   "place": "eğitim çağrısı",
+   "complaint": "Temelleri göstereyim — bir dakika sürer.",
+   "thanks": "Harika! Gerçek çağrılara hazırsın.",
+   "theme": "garage"
+  }
+ },
+ "bosses": [
+  {
+   "name": "“Caspian Plaza” müdürü",
+   "place": "Yasamal, iş merkezi",
+   "complaint": "Bütün merkez susuz, bir saate heyet geliyor.",
+   "thanks": "Misafirler memnun. İtibarımı kurtardın!",
+   "theme": "marble"
+  },
+  {
+   "name": "Kervansaray sahibi",
+   "place": "İçerişehir, eski kervansaray",
+   "complaint": "Borular iki yüz yaşında. Duvarlara dokunmadan düzelt.",
+   "thanks": "Eski zamanlardaki gibi — ama daha iyi.",
+   "theme": "courtyard"
+  },
+  {
+   "name": "Yat kulübünün kaptanı",
+   "place": "Bulvar, yat kulübü",
+   "complaint": "Yarıştan önce fıskiyeler çalışmıyor. Bütün bulvar izliyor.",
+   "thanks": "Fıskiyeler fışkırıyor — yarış başlıyor!",
+   "theme": "cafe"
+  },
+  {
+   "name": "İlçe yönetimi başkanı",
+   "place": "Nizami, ilçe yönetimi",
+   "complaint": "Yarın komisyon geliyor, binada su yok. Acil.",
+   "thanks": "Komisyon “pekiyi” verdi. Sana da.",
+   "theme": "school"
+  },
+  {
+   "name": "Bahçelerin bekçisi",
+   "place": "Hazar, Merdekan arboretumu",
+   "complaint": "Nadir bitkiler kuruyor, pompa uzak tarhlara yetişmiyor.",
+   "thanks": "Bahçe çiçek açtı. İlkbaharda gel, gör.",
+   "theme": "garden"
+  },
+  {
+   "name": "Alev Kuleleri müdürü",
+   "place": "Alev Kuleleri, 30. kat",
+   "complaint": "Kulenin tepesi susuz. Yapabilirsen — Bakü'nün en iyisisin.",
+   "thanks": "Sen Bakü'nün en iyi ustasısın. Resmen.",
+   "theme": "marble"
+  },
+  {
+   "name": "“Hezri” buz pisti müdürü",
+   "place": "Bayıl, deniz kenarında buz pisti",
+   "complaint": "Hezri boruları dondurdu, akşam açılış var. Su yoksa buz da yok!",
+   "thanks": "Pist zamanında açıldı. İlk tur senin!",
+   "theme": "marble"
+  },
+  {
+   "name": "Sabunçu garının şefi",
+   "place": "Sabunçu, eski gar",
+   "complaint": "Trenler geliyor, garda su yok. Yolcular çay bekliyor!",
+   "thanks": "Tren zamanında kalkıyor. Sağ ol, usta!",
+   "theme": "marble"
+  },
+  {
+   "name": "“Şıhov” sanatoryumu müdürü",
+   "place": "Şıhov, deniz kenarında sanatoryum",
+   "complaint": "Havuz buz tuttu, yarın misafirler geliyor.",
+   "thanks": "Misafirler hayran. Tatil senden yana!",
+   "theme": "marble"
+  },
+  {
+   "name": "Neft Taşları şefi",
+   "place": "Neft Taşları, kazıklar üstünde şehir",
+   "complaint": "Denizdeki şehir susuz. Helikopter bekliyor — uçuyoruz!",
+   "thanks": "Yüz sipariş! Sen Hazar'ın efsanesisin.",
+   "theme": "marble"
+  },
+  {
+   "name": "Sarnıç bekçisi",
+   "place": "Sultanahmet, Yerebatan Sarnıcı",
+   "complaint": "Sarnıç dolu, meydandaki çeşmeler sessiz. Eski pompa — yardım et!",
+   "thanks": "Medusa gülümsüyor! Sen iki denizin ustasısın.",
+   "theme": "marble"
+  }
+ ],
+ "winter": [
+  {
+   "id": "w1",
+   "name": "Noel Baba",
+   "place": "Hediye atölyesi",
+   "complaint": "Hediyeleri paketliyorum, atölyede borular dondu — tek damla yok!",
+   "thanks": "İşte usta! Sana sırasız hediye.",
+   "theme": "garage"
+  },
+  {
+   "id": "w2",
+   "name": "Kar Kızı",
+   "place": "Çam ağaçlı avlu",
+   "complaint": "Avludaki çamı sulamak gerek, musluk ise buz tuttu.",
+   "thanks": "Sağ ol! Çam Bakü'nün en yeşili olacak.",
+   "theme": "courtyard"
+  },
+  {
+   "id": "w3",
+   "name": "Gültekin nine",
+   "place": "İçerişehir, 2. kat",
+   "complaint": "Yılbaşı için yirmi kişilik pilav, mutfakta ise su yok!",
+   "thanks": "Altın eller! Pilava gel, sana yer ayırırım.",
+   "theme": "kitchen"
+  },
+  {
+   "id": "w4",
+   "name": "Bulvarda buz pisti",
+   "place": "Sahil bulvarı",
+   "complaint": "Buzu dolduracak su yok — kendi borularımız buz tuttu!",
+   "thanks": "Pist açık! Gel bedava kay.",
+   "theme": "garden"
+  },
+  {
+   "id": "w5",
+   "name": "6 No'lu okul",
+   "place": "Toplantı salonu, yılbaşı şenliği",
+   "complaint": "Şenlik saat onda, çocuklar kostümlü, salon ise buz gibi.",
+   "thanks": "Çocuklar sana şarkı söyledi. Sağ ol!",
+   "theme": "school"
+  },
+  {
+   "id": "w6",
+   "name": "Torgovı'da kafe",
+   "place": "Nizami cad., “Kış akşamı”",
+   "complaint": "Misafirler saat sekizde, bulaşık makinesi ise susuz. Yılbaşı bu!",
+   "thanks": "Bayramımızı kurtardın. Baklavalı çay — bizden.",
+   "theme": "cafe"
+  },
+  {
+   "id": "w7",
+   "name": "“Şahdağ” pansiyonu",
+   "place": "Dağlar, dize kadar kar",
+   "complaint": "Kayakçılar duşa girmek istiyor, bizde donabilecek ne varsa dondu. Yardım et!",
+   "thanks": "Artık bütün odalarda sıcak su var. Yeni yılın kutlu olsun, usta!",
+   "theme": "bathroom"
+  }
+ ],
+ "clients_more": [
+  {
+   "id": "b01",
+   "name": "Ramiz amca",
+   "place": "Bayıl, 5. kat",
+   "complaint": "Hezri bütün gece esti — balkondaki borular dondu!",
+   "thanks": "Sağ ol, oğlum! Al, bu da ayva reçeli.",
+   "theme": "kitchen"
+  },
+  {
+   "id": "b02",
+   "name": "Leyla hanım",
+   "place": "Bayıl, “Leyla” kuaförü",
+   "complaint": "Saç yıkama yerinde su yok, saat dokuzda gelin geliyor!",
+   "thanks": "Gel, saçını bedava keseyim.",
+   "theme": "bathroom"
+  },
+  {
+   "id": "b03",
+   "name": "Çaycı Akil",
+   "place": "Bayıl, deniz kenarında çay evi",
+   "complaint": "Semaverler boş, avludaki borular buz tuttu.",
+   "thanks": "Sana çay her zaman bedava.",
+   "theme": "cafe"
+  },
+  {
+   "id": "b04",
+   "name": "Huraman nine",
+   "place": "Bayıl, eski avlu",
+   "complaint": "Avludaki musluk dondu, çamaşır yıkanmıyor.",
+   "thanks": "Allah sana sağlık versin, oğlum!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "b05",
+   "name": "Kaptan Murad",
+   "place": "Bayıl, tekne garajı",
+   "complaint": "Garajdaki borular dondu, tekneyi yıkayamıyorum.",
+   "thanks": "Yazın seni körfezde gezdiririm!",
+   "theme": "garage"
+  },
+  {
+   "id": "b06",
+   "name": "Çiçekçi Nergiz",
+   "place": "Bayıl, sera",
+   "complaint": "Sera susuz — laleler Nevruz'a yetişmeyecek.",
+   "thanks": "Baharın ilk demeti senin.",
+   "theme": "garden"
+  },
+  {
+   "id": "b07",
+   "name": "Gülşen teyze",
+   "place": "Bayıl, halı atölyesi",
+   "complaint": "İp boyası hazırlanamıyor — su buz tuttu.",
+   "thanks": "Sana küçük bir halı dokuyacağım.",
+   "theme": "carpet"
+  },
+  {
+   "id": "b08",
+   "name": "Sevda öğretmen",
+   "place": "Bayıl, sanat okulu",
+   "complaint": "Çocukların fırçaları yıkayacak suyu yok: musluk dondu.",
+   "thanks": "Çocuklar seni iş tulumuyla çizecek!",
+   "theme": "school"
+  },
+  {
+   "id": "b09",
+   "name": "Antrenör Elçin",
+   "place": "Bayıl, boks kulübü",
+   "complaint": "Duşta borular buz tuttu, çocuklar antrenmandan çıkıyor.",
+   "thanks": "Temiz galibiyet, usta!",
+   "theme": "bathroom"
+  },
+  {
+   "id": "b10",
+   "name": "Hasan amca",
+   "place": "Sabunçu, eski ev",
+   "complaint": "Eski evde musluk pas öksürüyor.",
+   "thanks": "Sağ ol, evlat! Dolmaya gel.",
+   "theme": "kitchen"
+  },
+  {
+   "id": "b11",
+   "name": "Hemşire Ayten",
+   "place": "Sabunçu, poliklinik",
+   "complaint": "Tedavi odasında su yok, sıra kapıya kadar.",
+   "thanks": "Sağlıkla kal, usta!",
+   "theme": "bathroom"
+  },
+  {
+   "id": "b12",
+   "name": "Fırıncı Rövşen",
+   "place": "Sabunçu, tandır",
+   "complaint": "Hamur yoğuracak su yok.",
+   "thanks": "Sıcak ekmek — önce sana.",
+   "theme": "cafe"
+  },
+  {
+   "id": "b13",
+   "name": "Sondajcı Vahid",
+   "place": "Sabunçu, petrol sahası",
+   "complaint": "Sondajcıların odasında su yok, vardiya bir saate.",
+   "thanks": "Kuyularımız gibi çalışıyorsun — durmadan!",
+   "theme": "garage"
+  },
+  {
+   "id": "b14",
+   "name": "Züleyha nine",
+   "place": "Sabunçu, incirli avlu",
+   "complaint": "Avluda musluk ıslık çalıyor, su gelmiyor.",
+   "thanks": "Bir kavanoz incir reçeli al!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "b15",
+   "name": "Öğrenci Lale",
+   "place": "Sabunçu, yurt",
+   "complaint": "Yurtta bir damla su yok, sabah sınav var.",
+   "thanks": "Beş alırsam, senin de payın var!",
+   "theme": "school"
+  },
+  {
+   "id": "b16",
+   "name": "Bahçıvan Fikret",
+   "place": "Sabunçu, park",
+   "complaint": "Parktaki fıskiye kurudu, çocuklar üzgün.",
+   "thanks": "Fıskiye yine şarkı söylüyor!",
+   "theme": "garden"
+  },
+  {
+   "id": "b17",
+   "name": "Halıcı Sebine",
+   "place": "Sabunçu, halı imalathanesi",
+   "complaint": "Halıları yıkayacak su yok, düğün siparişi var.",
+   "thanks": "Bu desene senin adını vereceğim.",
+   "theme": "carpet"
+  },
+  {
+   "id": "b18",
+   "name": "Eldar, “Gar” kafe",
+   "place": "Sabunçu, garın yanında",
+   "complaint": "Bulaşık makinesi durdu, trenden gelenler aç.",
+   "thanks": "Öğle yemeği bizden!",
+   "theme": "parquet"
+  },
+  {
+   "id": "b19",
+   "name": "Cankurtaran Teymur",
+   "place": "Şıhov, plaj",
+   "complaint": "Hezri plajdaki duşları dondurdu.",
+   "thanks": "Sağ ol, usta, cankurtaranı kurtardın!",
+   "theme": "garage"
+  },
+  {
+   "id": "b20",
+   "name": "Mehriban hanım",
+   "place": "Şıhov, yazlık ev",
+   "complaint": "Bahçede borular buz tuttu, misafirler yolda.",
+   "thanks": "Pilava kal!",
+   "theme": "kitchen"
+  },
+  {
+   "id": "b21",
+   "name": "Balıkçı Ayaz",
+   "place": "Şıhov, iskele",
+   "complaint": "İskelede musluk dondu, balık yıkanmıyor.",
+   "thanks": "Taze kefal — sana.",
+   "theme": "courtyard"
+  },
+  {
+   "id": "b22",
+   "name": "Aşçı Sona",
+   "place": "Şıhov, sanatoryum mutfağı",
+   "complaint": "Mutfakta borular buzlu, öğle yemeği saat birde.",
+   "thanks": "Bugünkü çorbaya senin adını vereceğim.",
+   "theme": "cafe"
+  },
+  {
+   "id": "b23",
+   "name": "Antrenör Rauf",
+   "place": "Şıhov, yüzme okulu",
+   "complaint": "Havuz boş — borular dondu.",
+   "thanks": "Yüzmeden beş yıldız — sana!",
+   "theme": "bathroom"
+  },
+  {
+   "id": "b24",
+   "name": "Bahçıvan Günay",
+   "place": "Şıhov, sahil",
+   "complaint": "Palmiyeleri sulayacak su yok — borularda buz.",
+   "thanks": "Palmiyeler ilkbaharda teşekkür edecek.",
+   "theme": "garden"
+  },
+  {
+   "id": "b25",
+   "name": "Dokumacı Turane",
+   "place": "Şıhov, deniz kenarında atölye",
+   "complaint": "Yün kazanı boş, borular dondu.",
+   "thanks": "Sıcak çoraplar — senin!",
+   "theme": "carpet"
+  },
+  {
+   "id": "b26",
+   "name": "Fener bekçisi İlkar",
+   "place": "Şıhov, deniz feneri",
+   "complaint": "Fenerde musluk buz tuttu, çay ısıtılamıyor.",
+   "thanks": "Fener senin için de yanıyor.",
+   "theme": "parquet"
+  },
+  {
+   "id": "b27",
+   "name": "Müdür Naile",
+   "place": "Şıhov, 1 No'lu okul",
+   "complaint": "Okulda bir damla su yok — borular dondu.",
+   "thanks": "Çocuklar sana kartpostal çizdi!",
+   "theme": "school"
+  },
+  {
+   "id": "b28",
+   "name": "Operatör Samir",
+   "place": "Neft Taşları, platform yolu",
+   "complaint": "Platform yolunda borular buzlu, pompalar durdu.",
+   "thanks": "Hazar seni unutmayacak.",
+   "theme": "garage"
+  },
+  {
+   "id": "b29",
+   "name": "Aşçı Nurlan",
+   "place": "Neft Taşları, yemekhane",
+   "complaint": "Kazıklar üstündeki yemekhane susuz, vardiya aç.",
+   "thanks": "Çift porsiyon — sana.",
+   "theme": "cafe"
+  },
+  {
+   "id": "b30",
+   "name": "Doktor Gülnare",
+   "place": "Neft Taşları, revir",
+   "complaint": "Revirde su yok, rüzgâr dinmiyor.",
+   "thanks": "Denizde kendine iyi bak!",
+   "theme": "bathroom"
+  },
+  {
+   "id": "b31",
+   "name": "Eğitmen Kamran",
+   "place": "Neft Taşları, eğitim merkezi",
+   "complaint": "Sınıfta musluk dondu, kursiyerler bekliyor.",
+   "thanks": "Tesisattan pekiyi — sana!",
+   "theme": "school"
+  },
+  {
+   "id": "b32",
+   "name": "Kaptan Oktay",
+   "place": "Neft Taşları, römorkör iskelesi",
+   "complaint": "İskeledeki yangın musluğu buz tuttu!",
+   "thanks": "Tam yol ileri, usta!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "b33",
+   "name": "Kütüphaneci Ülviye",
+   "place": "Neft Taşları, kütüphane",
+   "complaint": "Kütüphanede çaydanlık boş — borular dondu.",
+   "thanks": "Neft Taşları hakkında bir kitap — sana.",
+   "theme": "carpet"
+  },
+  {
+   "id": "b34",
+   "name": "Bahçıvan Hikmet",
+   "place": "Neft Taşları, denizde bahçe",
+   "complaint": "Denizdeki tek bahçe susuz.",
+   "thanks": "Bu kavak senin şerefine.",
+   "theme": "garden"
+  },
+  {
+   "id": "b35",
+   "name": "Aşçı Şirin",
+   "place": "Neft Taşları, yatakhane",
+   "complaint": "Nöbetçilerde musluk buzlu, akşam yemeği soğuyor.",
+   "thanks": "Sıcak hingel — sana.",
+   "theme": "kitchen"
+  },
+  {
+   "id": "b36",
+   "name": "Kaynakçı Elvin",
+   "place": "Neft Taşları, soyunma odası",
+   "complaint": "Vardiyadan sonra duş dondu, adamlar mazot içinde.",
+   "thanks": "Sen denizi bile kaynak yapardın!",
+   "theme": "parquet"
+  },
+  {
+   "id": "i01",
+   "name": "Ayşe teyze",
+   "place": "Balat, renkli ev",
+   "complaint": "Su ikinci kata çıkmıyor, çamaşırlar bekliyor.",
+   "thanks": "Bir börek ye, sonra git!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "i02",
+   "name": "Çaycı Mehmet usta",
+   "place": "Karaköy, iskele yanı",
+   "complaint": "Çaydanlıklar boş, vapur da gelmek üzere.",
+   "thanks": "Sana çay ömür boyu bedava.",
+   "theme": "cafe"
+  },
+  {
+   "id": "i03",
+   "name": "Eski hamam",
+   "place": "Galata, hamam",
+   "complaint": "Kurnalar kuru, misafirler peştemalla bekliyor.",
+   "thanks": "Sana hamam sırasız.",
+   "theme": "marble"
+  },
+  {
+   "id": "i04",
+   "name": "Simitçi Hasan",
+   "place": "Eminönü, fırın",
+   "complaint": "Simit hamuru yoğrulmuyor — su yok.",
+   "thanks": "İlk sıcak simit senin.",
+   "theme": "kitchen"
+  },
+  {
+   "id": "i05",
+   "name": "Balıkçı Kemal",
+   "place": "Galata köprüsü, tekne",
+   "complaint": "Balık-ekmek teknesinde musluk öksürüyor.",
+   "thanks": "Balık-ekmek bizden!",
+   "theme": "garage"
+  },
+  {
+   "id": "i06",
+   "name": "Halıcı Ozan",
+   "place": "Kapalıçarşı, dükkân",
+   "complaint": "Düğün halıları yıkanmıyor — basınç yok.",
+   "thanks": "Sana yüz lira indirim! Şaka, iki yüz.",
+   "theme": "carpet"
+  },
+  {
+   "id": "i07",
+   "name": "Barista Deniz",
+   "place": "Kadıköy, kahveci",
+   "complaint": "Kahve makinesi susuz — sıra sokağa kadar.",
+   "thanks": "Türk kahvesi — üstüne fal!",
+   "theme": "parquet"
+  },
+  {
+   "id": "i08",
+   "name": "Selim Bey",
+   "place": "Üsküdar, yalı",
+   "complaint": "Boğaz kıyısında güller kuruyor, pompa yoruldu.",
+   "thanks": "Boğaz manzarası — her akşam gel.",
+   "theme": "garden"
+  },
+  {
+   "id": "i09",
+   "name": "Öğretmen Elya",
+   "place": "Beyoğlu, okul",
+   "complaint": "Okulda damla yok, öğleden sonra konser var.",
+   "thanks": "Çocuklar sana üç dilde şarkı söyleyecek!",
+   "theme": "school"
+  }
+ ]
+}

@@ -3,6 +3,9 @@
 ## Пишет 10 уровней главы в --out (массив). Склейка в pack — tools/merge_chapters.py,
 ## по порядку глав; первые 70 заказов (уже у игроков или в 1.0.9) не трогаются.
 ## Алгоритм тот же, что в make_chapter7.gd: лёд — только на трубах, которые надо поворачивать.
+## 1.0.13: глава 11 — Стамбул (первый город Мирового тура после Баку), насосы вместо льда:
+##   godot --headless -s tools/make_chapter.gd -- --chapter 11 --out /tmp/ch11.json
+## Склейка: python3 tools/merge_chapters.py --city 11 /tmp/ch11.json (первые 100 не трогаются).
 extends SceneTree
 
 const JsonIo = preload("res://addons/master_core/level/json_io.gd")
@@ -51,7 +54,22 @@ const CHAPTERS := {
 		[7, 9, 4, "", 34.0, 13, 6],
 		[7, 9, 4, "", 36.0, 14, 6, true],
 	],
+	# 11 «Стамбул» — насос: первые заказы маленькие, чтобы понять деталь, дальше рост.
+	11: [
+		[6, 7, 2, "none", 14.0, 6, 0],
+		[6, 7, 2, "", 17.0, 7, 0],
+		[6, 8, 3, "", 20.0, 8, 0],
+		[7, 8, 3, "", 22.0, 9, 0],
+		[7, 8, 3, "", 24.0, 9, 0],
+		[7, 9, 3, "", 26.0, 10, 0],
+		[7, 9, 4, "", 28.0, 11, 0],
+		[7, 9, 4, "", 30.0, 11, 0],
+		[7, 9, 4, "", 31.0, 12, 0],
+		[7, 9, 4, "", 33.0, 12, 0, true],
+	],
 }
+## Насосов в заказе по главам (1.0.13); у остальных глав — 0.
+const PUMPS := {11: [1, 1, 1, 1, 1, 1, 2, 1, 2, 2]}
 var FIRST := 0
 var BOSS := 0
 var CH := 0
@@ -70,7 +88,7 @@ func _init() -> void:
 		if args[j] == "--out" and j + 1 < args.size():
 			out = args[j + 1]
 	if not CHAPTERS.has(CH) or out == "":
-		push_error("нужно --chapter 8|9|10 --out файл")
+		push_error("нужно --chapter 8|9|10|11 --out файл")
 		quit(1)
 		return
 	SCHEMA = CHAPTERS[CH]
@@ -84,9 +102,9 @@ func _init() -> void:
 			quit(1)
 			return
 		res.append(d)
-		print("%3d  %dx%d  кранов %d  %-9s  оценка %5.2f  льда %d  касаний %d  оплата %d" % [FIRST + k + 1, int(d["w"]), int(d["h"]),
+		print("%3d  %dx%d  кранов %d  %-9s  оценка %5.2f  льда %d  насосов %d  касаний %d  оплата %d" % [FIRST + k + 1, int(d["w"]), int(d["h"]),
 			int(d["meta"]["taps"]), String(d["order"].get("hard", {}).get("type", "—")), float(d["meta"]["difficulty"]["score"]),
-			Array(d["meta"].get("ice", [])).size(), int(d["order"]["min_moves"]), int(d["order"]["pay"])])
+			Array(d["meta"].get("ice", [])).size(), Array(d.get("pumps", [])).size(), int(d["order"]["min_moves"]), int(d["order"]["pay"])])
 	var f := FileAccess.open(out, FileAccess.WRITE)
 	f.store_string(JSON.stringify(JsonIo.ints(res), " "))
 	f.close()
@@ -99,6 +117,8 @@ func _make(k: int) -> Dictionary:
 	var slot := FIRST + k
 	var boss: bool = sc.size() > 7 and sc[7]
 	var p := {"w": sc[0], "h": sc[1], "taps": sc[2], "order": true, "order_want": sc[3], "moves_floor": sc[5]}
+	if PUMPS.has(CH):
+		p["pumps"] = int(PUMPS[CH][k])
 	if boss:
 		p["decoy_prob"] = 0.35
 	var best := {}

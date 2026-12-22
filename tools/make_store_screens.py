@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 RAW, STORE = sys.argv[1], sys.argv[2]
 FONT = "assets/fonts/NotoSans-SemiBold.ttf"
-LANGS = {"ru": "ru-RU", "az": "az-AZ", "en": "en-US"}
+LANGS = {"ru": "ru-RU", "az": "az-AZ", "tr": "tr-TR", "en": "en-US"}
 # формат: (папка, W, H, x, y внутренней области — её размер равен сырому кадру)
 FORMATS = {"phone": ("phone", 1080, 1920, 90, 347), "tab7": ("tablet7", 1200, 1920, 120, 246), "tab10": ("tablet10", 1600, 2560, 160, 328)}
 SHOTS = ["1_game", "2_orders", "3_ice", "4_win", "5_home", "6_shop"]
@@ -18,6 +18,8 @@ CAPTIONS = {
            "Звёзды, монеты и премии", "Новый заказ дня каждый день", "Мастерская: свой цвет воды и труб"],
     "az": ["Boruları fırlat — təzyiqi saxla", "Bakının məhəllələrində 100 sifariş", "Buz, bosslar və müştəri şərtləri",
            "Ulduzlar, sikkələr və mükafatlar", "Hər gün yeni günün sifarişi", "Emalatxana: suyun və boruların rəngi"],
+    "tr": ["Boruları döndür — basıncı koru", "Bakü'nün semtlerinde 100 sipariş", "Buz, patronlar ve müşteri şartları",
+           "Yıldızlar, altınlar ve ödüller", "Her gün yeni bir günün siparişi", "Atölye: suyun ve boruların rengi"],
     "en": ["Rotate pipes — keep the pressure", "100 orders across Baku", "Ice, bosses and picky clients",
            "Stars, coins and bonuses", "A new daily order every day", "Workshop: your own water and pipes"],
 }

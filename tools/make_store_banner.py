@@ -6,8 +6,8 @@ import sys
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 shot, icon_p, out, lang = sys.argv[1:5]
-TITLE = {"ru": "Давление", "az": "Təzyiq", "en": "Pipe Pressure"}[lang]
-LINE = {"ru": "Крути трубы — держи напор", "az": "Boruları fırlat — təzyiqi saxla", "en": "Rotate pipes — keep the pressure"}[lang]
+TITLE = {"ru": "Давление", "az": "Təzyiq", "tr": "Basınç", "en": "Pipe Pressure"}[lang]
+LINE = {"ru": "Крути трубы — держи напор", "az": "Boruları fırlat — təzyiqi saxla", "tr": "Boruları döndür — basıncı koru", "en": "Rotate pipes — keep the pressure"}[lang]
 W, H = 1024, 500
 FONT = "assets/fonts/NotoSans-SemiBold.ttf"
 TEXT, DIM, OUTLINE, COPPER = (255, 243, 220), (169, 196, 224), (13, 20, 32), (208, 138, 72)
