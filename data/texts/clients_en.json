@@ -484,7 +484,8 @@
    "max_tees": "There are {v} junctions and only {n} allowed. Do without the extra one.",
    "max_pipes": "There are {v} pipes and only {n} allowed. Drop a spare branch or find a shorter way.",
    "tap_min": "The starred tap has {v}, and the client needs {n}. Give this tap a shorter way."
-  }
+  },
+  "lang_auto": "Same as phone"
  },
  "secret": {
   "master": {

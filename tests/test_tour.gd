@@ -124,7 +124,7 @@ func test_language_list() -> bool:
 	m.menu.open("settings")
 	m.menu._buttons[0].pressed.emit()
 	check_eq(m.menu.screen, "lang", "кнопка «Язык» открывает список языков")
-	check_eq(m.menu.lang_buttons.size(), 4, "четыре языка в списке")
+	check_eq(m.menu.lang_buttons.size(), 5, "«Как в телефоне» и четыре языка")
 	var names := []
 	for b in m.menu.lang_buttons:
 		names.append(b.text)
@@ -135,6 +135,14 @@ func test_language_list() -> bool:
 			b.pressed.emit()
 	check_eq(m.texts.lang, "tr", "выбран турецкий")
 	check_eq(m.menu.screen, "settings", "после выбора — назад в настройки")
+	# вернуться к языку телефона (1.0.13)
+	m.menu.open("lang")
+	check(not m.menu.lang_buttons[0].text.begins_with("✓"), "язык выбран вручную — «Как в телефоне» без галочки")
+	m.menu.lang_buttons[0].pressed.emit()
+	check_eq(String(m.settings["lang"]), "", "в настройках — «как в телефоне»")
+	check_eq(m.texts.lang, load("res://game/logic/order_texts.gd").detect(OS.get_locale()), "язык снова как у системы")
+	m.menu.open("lang")
+	check(m.menu.lang_buttons[0].text.begins_with("✓"), "галочка на «Как в телефоне»")
 	m.set_lang("ru")
 	m.queue_free()
 	return ok()

@@ -484,7 +484,8 @@
    "max_tees": "Üçlük {v} dənədir, {n} olar. Artığını istifadə etmə.",
    "max_pipes": "Boru {v} dənədir, {n} olar. Artıq qolu yığışdır və ya daha qısa yol tap.",
    "tap_min": "Ulduzlu kranda {v} var, müştəriyə {n} lazımdır. Bu krana daha qısa yol ver."
-  }
+  },
+  "lang_auto": "Telefondakı kimi"
  },
  "secret": {
   "master": {
