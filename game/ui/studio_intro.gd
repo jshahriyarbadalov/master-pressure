@@ -17,7 +17,18 @@ const HOLD := 1.0
 const FADE_OUT := 0.4
 const SKIP_FADE := 0.15  ## исчезание после касания — быстрее обычного
 
-var _tween: Tween
+## 1.0.12: время считается вручную с ограничением шага кадра. На телефоне первые кадры
+## после загрузки идут рывком (сборка меню, шейдеры), и Tween за один такой кадр
+## «проматывал» всю заставку — в проде её не было видно. Теперь кадр не может
+## продвинуть заставку больше чем на MAX_STEP, а отсчёт начинается после первого
+## нарисованного кадра.
+const MAX_STEP := 1.0 / 30.0
+
+var _t := 0.0             ## время заставки (с учётом ограничения шага)
+var _started := false     ## отсчёт идёт после первого нарисованного кадра
+var _leave_at := -1.0     ## когда началось исчезание; -1 — ещё не началось
+var _leave_len := FADE_OUT
+var _frozen := false      ## tools/make_studio_logo.gd: без анимации
 var _leaving := false
 var _done := false
 var clear_bg := false  ## tools/make_studio_logo.gd: прозрачный фон для PNG-логотипа
@@ -31,10 +42,46 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP  # касания не проходят к меню под заставкой
 	modulate.a = 0.0
-	_tween = create_tween()
-	_tween.tween_property(self, "modulate:a", 1.0, FADE_IN)
-	_tween.tween_interval(HOLD)
-	_tween.tween_callback(_leave.bind(FADE_OUT))
+	RenderingServer.frame_post_draw.connect(_on_first_frame, CONNECT_ONE_SHOT)
+
+
+func _on_first_frame() -> void:
+	_started = true
+
+
+func _process(delta: float) -> void:
+	advance(delta)
+
+
+## Шаг заставки. Отдельной функцией — для тестов (рывок в 2 с не проматывает заставку).
+func advance(delta: float) -> void:
+	if _done or _frozen:
+		return
+	if not _started and not Engine.is_editor_hint():
+		if not is_inside_tree() or DisplayServer.get_name() == "headless":
+			_started = true  # без отрисовки (тесты) кадров нет — считаем сразу
+		else:
+			return
+	_t += minf(delta, MAX_STEP)
+	if _leave_at < 0.0:
+		modulate.a = clampf(_t / FADE_IN, 0.0, 1.0)
+		if _t >= FADE_IN + HOLD:
+			_leaving = true
+			_leave_at = _t
+			_leave_len = FADE_OUT
+		return
+	var k := (_t - _leave_at) / _leave_len
+	modulate.a = clampf(1.0 - k, 0.0, 1.0) * _alpha_at_leave
+	if k >= 1.0:
+		_finish()
+
+
+var _alpha_at_leave := 1.0
+
+
+## Сколько заставка уже показана (с учётом ограничения шага).
+func shown_time() -> float:
+	return _t
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -47,27 +94,21 @@ func _gui_input(event: InputEvent) -> void:
 
 ## Остановить анимацию (рисование логотипа в PNG).
 func stop_animation() -> void:
-	if _tween != null:
-		_tween.kill()
+	_frozen = true
 
 
 ## Пропустить заставку (касание). fade = 0 — убрать сразу (тесты).
 func skip(fade := SKIP_FADE) -> void:
-	if _leaving and fade > 0.0:
-		return
-	if _tween != null:
-		_tween.kill()
-	_leave(fade)
-
-
-func _leave(fade: float) -> void:
-	_leaving = true
 	if fade <= 0.0 or not is_inside_tree():
 		_finish()
 		return
-	_tween = create_tween()
-	_tween.tween_property(self, "modulate:a", 0.0, fade)
-	_tween.tween_callback(_finish)
+	if _leaving:
+		return
+	_leaving = true
+	_started = true
+	_alpha_at_leave = modulate.a
+	_leave_at = _t
+	_leave_len = fade
 
 
 func _finish() -> void:

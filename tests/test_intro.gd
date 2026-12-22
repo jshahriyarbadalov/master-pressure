@@ -54,3 +54,36 @@ func test_tap_skips() -> bool:
 	intro.skip(0.0)  # второй пропуск ничего не ломает
 	scene.free()
 	return ok()
+
+
+func test_slow_first_frames_do_not_skip_intro() -> bool:
+	# 1.0.12: на телефоне первые кадры после загрузки идут рывком — заставка не должна
+	# пролететь за один такой кадр (в 1.0.11 Tween проматывал её и её не было видно).
+	var scene := _make()
+	var intro: Control = scene.show_intro()
+	intro.advance(2.0)  # рывок в 2 секунды
+	check(not intro.is_queued_for_deletion(), "после рывка заставка ещё на экране")
+	check(intro.shown_time() <= 0.05, "рывок продвинул заставку не больше чем на кадр")
+	var t := 0.0
+	while not intro.is_queued_for_deletion() and t < 5.0:
+		intro.advance(1.0 / 60.0)
+		t += 1.0 / 60.0
+	check(intro.is_queued_for_deletion(), "заставка закончилась сама")
+	check(t >= StudioIntro.total_time() - 0.1, "на 60 кадрах в секунду видна ~%.1f с" % StudioIntro.total_time())
+	scene.free()
+	return ok()
+
+
+func test_skip_fades_quickly() -> bool:
+	var scene := _make()
+	var intro: Control = scene.show_intro()
+	for k in 30:
+		intro.advance(1.0 / 60.0)
+	intro.skip()
+	var t := 0.0
+	while not intro.is_queued_for_deletion() and t < 2.0:
+		intro.advance(1.0 / 60.0)
+		t += 1.0 / 60.0
+	check(intro.is_queued_for_deletion() and t <= 0.3, "касание убирает заставку за ~0,15 с")
+	scene.free()
+	return ok()
