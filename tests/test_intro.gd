@@ -54,3 +54,71 @@ func test_tap_skips() -> bool:
 	intro.skip(0.0)  # второй пропуск ничего не ломает
 	scene.free()
 	return ok()
+
+
+func test_slow_first_frames_do_not_skip_intro() -> bool:
+	# 1.0.12: на телефоне первые кадры после загрузки идут рывком — заставка не должна
+	# пролететь за один такой кадр (в 1.0.11 Tween проматывал её и её не было видно).
+	var scene := _make()
+	var intro: Control = scene.show_intro()
+	intro.advance(2.0)  # рывок в 2 секунды
+	check(not intro.is_queued_for_deletion(), "после рывка заставка ещё на экране")
+	check(intro.shown_time() <= 0.05, "рывок продвинул заставку не больше чем на кадр")
+	var t := 0.0
+	while not intro.is_queued_for_deletion() and t < 5.0:
+		intro.advance(1.0 / 60.0)
+		t += 1.0 / 60.0
+	check(intro.is_queued_for_deletion(), "заставка закончилась сама")
+	check(t >= StudioIntro.total_time() - 0.1, "на 60 кадрах в секунду видна ~%.1f с" % StudioIntro.total_time())
+	scene.free()
+	return ok()
+
+
+func test_skip_fades_quickly() -> bool:
+	var scene := _make()
+	var intro: Control = scene.show_intro()
+	for k in 30:
+		intro.advance(1.0 / 60.0)
+	intro.skip()
+	var t := 0.0
+	while not intro.is_queued_for_deletion() and t < 2.0:
+		intro.advance(1.0 / 60.0)
+		t += 1.0 / 60.0
+	check(intro.is_queued_for_deletion() and t <= 0.3, "касание убирает заставку за ~0,15 с")
+	scene.free()
+	return ok()
+
+
+func test_intro_covers_whole_screen() -> bool:
+	# 1.0.11: размер заставки был 0×0 — «Dream» и «D I O» в левом верхнем углу поверх меню.
+	var scene := _make()
+	scene.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	scene.size = Vector2(720, 1280)
+	var intro: Control = scene.show_intro()
+	# в тестовом прогоне узлы ещё не в дереве, поэтому проверяем якоря и смещения:
+	# якоря 0..1 и нулевые смещения = во весь родитель (в 1.0.11 смещения были −ширина/−высота)
+	check(intro.anchor_left == 0.0 and intro.anchor_top == 0.0 and intro.anchor_right == 1.0 and intro.anchor_bottom == 1.0, "якоря на весь экран")
+	check(intro.offset_left == 0.0 and intro.offset_top == 0.0 and intro.offset_right == 0.0 and intro.offset_bottom == 0.0, "смещения нулевые — размер не 0×0")
+	scene.free()
+	return ok()
+
+
+func test_ice_tip_not_on_home() -> bool:
+	# 1.0.11: подсказка «Труба замёрзла!» всплывала на главной при запуске,
+	# если текущий заказ — с, льдом, и в самом заказе её уже не было.
+	var scene := _make()
+	scene.settings.erase("seen_ice")
+	var ice_i := -1
+	for i in scene.levels.size():
+		if Array(scene.levels[i].get("meta", {}).get("ice", [])).size() > 0:
+			ice_i = i
+			break
+	check(ice_i >= 0, "в паке есть заказ со льдом")
+	scene.menu.open("home")
+	scene.index = ice_i
+	scene._load_current()
+	check(not scene.settings.get("seen_ice", false), "под меню подсказка про лёд не показана и не потрачена")
+	scene._on_play_requested(ice_i)
+	check(scene.settings.get("seen_ice", false), "в самом заказе подсказка показана")
+	scene.free()
+	return ok()
