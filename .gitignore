@@ -11,3 +11,14 @@ build/
 
 # шаблон Gradle-сборки Android ставится в CI
 android/
+
+# Ключи подписи и секреты: репозиторий публичный, им здесь не место.
+# Ключ загрузки живёт в GitHub Secrets (UPLOAD_KEYSTORE_*) и у владельца вне проекта.
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+keystore.properties
+key.properties
+.env
