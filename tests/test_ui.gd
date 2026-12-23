@@ -423,8 +423,8 @@ func test_hint_solves_order_without_bonus() -> bool:
 	m.load_pack(m.levels, k)
 	m.money = 0
 	m._refresh()
-	check(m.btn_next.disabled, "без денег подсказка недоступна")
-	check(not m.hint(), "без денег подсказки нет")
+	check(not m.btn_next.disabled, "без денег совет мастера доступен — он бесплатный (1.0.13)")
+	check(not m.hint(), "без денег хода мастера нет")
 	m.money = 1000
 	m._refresh()
 	check(not m.btn_next.disabled and m.btn_next.text.begins_with("Подсказка"), "кнопка «Подсказка» вместо «Дальше»")
@@ -568,8 +568,11 @@ func test_gold_coins_in_ui() -> bool:
 	m._update_info()
 	check(m.card.pay_l.text.ends_with(coin), "оплата на карточке: число и монета — " + m.card.pay_l.text)
 	check(m.card.wallet_l.text.contains("120 " + coin), "кошелёк с монетой — " + m.card.wallet_l.text)
-	check(String(m.btn_next.get_meta("badge", "")).contains("20 " + coin), "подсказка: ценник «20 монета» — " + String(m.btn_next.get_meta("badge", "")))
-	check_eq(m.btn_next.text, "Подсказка", "на кнопке крупно одно слово, цена — в ценнике")
+	check_eq(String(m.btn_next.get_meta("badge", "")), "", "совет бесплатный — ценника на «Подсказке» нет (1.0.13)")
+	check_eq(m.btn_next.text, "Подсказка", "на кнопке крупно одно слово")
+	m.ask_master()
+	check(m.helper.btn_move.text.contains("20\u00a0" + coin), "цена хода — на кнопке мастера: " + m.helper.btn_move.text)
+	m.close_helper()
 	m.shop_tap("chrome")  # 300 — не хватает, всплывает подсказка
 	check(m.toast.visible and m.toast.text.contains(coin), "«не хватает» с монетой — " + m.toast.text)
 	var bad := []
@@ -833,7 +836,7 @@ func test_fill_wave() -> bool:
 	return ok()
 
 
-## Нижние кнопки поля: иконка с контуром ниже блика, подпись крупная, ценник только у подсказки.
+## Нижние кнопки поля: иконка с контуром ниже блика, подпись крупная.
 func test_bar_buttons() -> bool:
 	var m := _make()
 	for b in [m.btn_menu, m.btn_undo, m.btn_reset, m.btn_next]:
@@ -843,7 +846,7 @@ func test_bar_buttons() -> bool:
 		check(int(b.get_meta("fit_base", 0)) == m.BAR_FONT, "«%s»: подпись крупнее прежних 17" % b.text)
 	m.money = 0
 	m._update_next_button()
-	check(m.btn_next.disabled and String(m.btn_next.get_meta("badge", "")) != "", "денег нет — ценник виден, кнопка неактивна")
+	check(not m.btn_next.disabled, "денег нет — «Подсказка» всё равно работает: первый уровень бесплатный")
 	m.queue_free()
 	return ok()
 

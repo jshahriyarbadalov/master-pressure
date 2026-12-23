@@ -105,8 +105,13 @@ func test_intro_covers_whole_screen() -> bool:
 
 func test_ice_tip_not_on_home() -> bool:
 	# 1.0.11: подсказка «Труба замёрзла!» всплывала на главной при запуске,
-	# если текущий заказ — с, льдом, и в самом заказе её уже не было.
+	# если текущий заказ — со льдом, и в самом заказе её уже не было.
 	var scene := _make()
+	check(not scene.order_on_screen(), "меню открыто — заказ не на экране")
+	var m2 = scene.menu
+	scene.menu = null  # так при запуске: заказ грузится раньше, чем создано меню (1.0.12 это пропускала)
+	check(not scene.order_on_screen(), "меню ещё нет — заказ тоже не на экране")
+	scene.menu = m2
 	scene.settings.erase("seen_ice")
 	var ice_i := -1
 	for i in scene.levels.size():

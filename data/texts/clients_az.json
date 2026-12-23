@@ -333,8 +333,8 @@
   "btn_next": "Növbəti",
   "status": "Təzyiq {h} − sızma {l}×{L} = {e} · kranlar {ok}/{t}",
   "bonus_chip": "≤ {n} fırlatma ×1,5",
-  "btn_hint": "İpucu\n{cost} {coin}",
-  "bonus_lost": "ipucu: mükafat yox",
+  "btn_hint": "İpucu",
+  "bonus_lost": "usta kömək etdi: mükafat yox",
   "btn_daily": "Günün sifarişi №{n}",
   "btn_daily_done": "Günün sifarişi №{n} — hazır · seriya {s}",
   "btn_share": "Paylaş",
@@ -378,7 +378,7 @@
   "tut_tap": "Bu müştərinin kranıdır. Suyu bura çatdırmaq lazımdır.",
   "tut_rotate": "Boruya toxun — fırlanacaq.",
   "tut_gauge": "Su çatdı! Kranda «var / lazım»: {have} çatıb, {need} lazımdır. Yaşıl — təzyiq bəsdir.",
-  "tut_leak": "Qırmızı damcılar — sızmadır: su axıb gedir, bütün şəbəkənin təzyiqi 2 azalır.",
+  "tut_leak": "Damcılar — sızmadır: su axıb gedir, bütün şəbəkənin təzyiqi 2 azalır.",
   "tut_fix": "Sızmanı bağlamaq üçün borunu fırlat.",
   "tut_loss": "Hər boru təzyiqdən 1 aparır: çəndə {h}, kranda {have}. Döngələr və üçlüklər də aparır.",
   "coach_bonus": "{n} fırlatmaya sığış — ×1,5 mükafat qazan.",
@@ -467,7 +467,25 @@
   "tour_bought": "Bilet alındı — uçuruq!",
   "coach_pump": "Nasos: ondan sonra suyun təzyiqi +{b} artır. Şəbəkəni nasosdan keçir!",
   "item_pump": "nasos +{b}",
-  "lang_title": "Dil"
+  "lang_title": "Dil",
+  "helper_name": "Usta",
+  "helper_move": "Özün et · {cost} {coin}",
+  "helper_note": "Usta özü edəndə mükafat olmur",
+  "advice": {
+   "start": "Çəndən başla: su buraya çıxır. Borunu ona tərəf fırlat.",
+   "reach": "Bu krana su çatmayıb. Ona ən yaxın açıq uc buradadır. Suyu buradan apar.",
+   "deadend": "Su dalana dirənib. Bu borunu fırlat və suyu krana apar.",
+   "reach_tap": "Bu krana su çatmayıb. Borunu ona tərəf apar.",
+   "ice": "Bu boru buz bağlayıb. İlk toxunuş buzu sındırır, sonra onu fırlatmaq olar.",
+   "low_leak": "Kranda {have} var, {need} lazımdır. Burada isə sızma var: hər biri bütün kranlardan {l} aparır. Ucu bağla.",
+   "low_pump": "Kranda {have} var, {need} lazımdır. Suyu nasosdan keçir — {b} əlavə edəcək.",
+   "low_path": "Kranda {have} var, {need} lazımdır. Hər boru və döngə təzyiqi azaldır. Daha qısa yol tap.",
+   "no_leaks": "Su çatır, amma müştəri sızmasız istəyib. Açıq ucu bağla.",
+   "max_tees": "Üçlük {v} dənədir, {n} olar. Artığını istifadə etmə.",
+   "max_pipes": "Boru {v} dənədir, {n} olar. Artıq qolu yığışdır və ya daha qısa yol tap.",
+   "tap_min": "Ulduzlu kranda {v} var, müştəriyə {n} lazımdır. Bu krana daha qısa yol ver."
+  },
+  "lang_auto": "Telefondakı kimi"
  },
  "secret": {
   "master": {

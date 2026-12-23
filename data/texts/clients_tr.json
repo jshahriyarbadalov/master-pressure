@@ -333,8 +333,8 @@
   "btn_next": "Sonraki",
   "status": "Basınç {h} − sızıntı {l}×{L} = {e} · musluklar {ok}/{t}",
   "bonus_chip": "≤ {n} hamle ×1,5",
-  "btn_hint": "İpucu\n{cost} {coin}",
-  "bonus_lost": "ipucu: ödül yok",
+  "btn_hint": "İpucu",
+  "bonus_lost": "usta yardım etti: ödül yok",
   "btn_daily": "Günün siparişi #{n}",
   "btn_daily_done": "Günün siparişi #{n} — tamam · seri {s}",
   "btn_share": "Paylaş",
@@ -378,7 +378,7 @@
   "tut_tap": "Bu müşterinin musluğu. Suyu buraya ulaştırmak gerekiyor.",
   "tut_rotate": "Boruya dokun — döner.",
   "tut_gauge": "Su ulaştı! Muslukta “var / gerekli”: {have} geldi, {need} gerekiyor. Yeşil — basınç yeterli.",
-  "tut_leak": "Kırmızı damlalar — sızıntı: su akıp gidiyor, bütün tesisatın basıncı 2 düşüyor.",
+  "tut_leak": "Damlalar — sızıntı: su akıp gidiyor, bütün tesisatın basıncı 2 düşüyor.",
   "tut_fix": "Sızıntıyı kapatmak için boruyu döndür.",
   "tut_loss": "Her boru basınçtan 1 götürür: depoda {h}, muslukta {have}. Dirsekler ve T parçaları da götürür.",
   "coach_bonus": "{n} hamleye sığ — ×1,5 ödül kazan.",
@@ -467,7 +467,25 @@
   "tour_bought": "Bilet alındı — uçuyoruz!",
   "coach_pump": "Pompa: ondan sonra suyun basıncı +{b} artar. Tesisatı pompadan geçir!",
   "item_pump": "pompa +{b}",
-  "lang_title": "Dil"
+  "lang_title": "Dil",
+  "helper_name": "Usta",
+  "helper_move": "Sen yap · {cost} {coin}",
+  "helper_note": "Usta yaparsa ödül olmaz",
+  "advice": {
+   "start": "Depodan başla: su buraya çıkıyor. Boruyu ona doğru döndür.",
+   "reach": "Bu musluğa su ulaşmadı. Ona en yakın açık uç burada. Suyu buradan götür.",
+   "deadend": "Su çıkmaza girdi. Bu boruyu döndür ve suyu musluğa götür.",
+   "reach_tap": "Bu musluğa su ulaşmadı. Boruyu ona doğru götür.",
+   "ice": "Bu boru buz tuttu. İlk dokunuş buzu kırar, sonra döndürebilirsin.",
+   "low_leak": "Muslukta {have} var, {need} gerekiyor. Burada sızıntı var: her biri bütün musluklardan {l} götürür. Ucu kapat.",
+   "low_pump": "Muslukta {have} var, {need} gerekiyor. Suyu pompadan geçir — {b} ekler.",
+   "low_path": "Muslukta {have} var, {need} gerekiyor. Her boru ve dirsek basıncı düşürür. Daha kısa bir yol bul.",
+   "no_leaks": "Su yetiyor, ama müşteri sızıntısız istedi. Açık ucu kapat.",
+   "max_tees": "{v} T parçası var, en fazla {n} olabilir. Fazlasını kullanma.",
+   "max_pipes": "{v} boru var, en fazla {n} olabilir. Fazla kolu kaldır ya da daha kısa bir yol bul.",
+   "tap_min": "Yıldızlı muslukta {v} var, müşteriye {n} gerekiyor. Bu musluğa daha kısa bir yol ver."
+  },
+  "lang_auto": "Telefondaki gibi"
  },
  "secret": {
   "master": {

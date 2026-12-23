@@ -9,12 +9,14 @@ const GameTheme = preload("res://game/ui/game_theme.gd")
 const Themes = preload("res://game/ui/themes.gd")
 const UiStyle = preload("res://game/ui/ui_style.gd")
 const OrderTexts = preload("res://game/logic/order_texts.gd")
+const Face = preload("res://game/ui/face.gd")
 
 signal action(name: String)
 
 var kind := ""          ## "win" / "almost"
 var title := ""
 var line := ""          ## реплика клиента или что не так
+var face := ""          ## лицо клиента над окном (T-61)
 var stars := 0          ## 1–3
 var rows := []          ## [[подпись, сумма]] — оплата, премия, ночная смена
 var total := 0
@@ -75,6 +77,7 @@ func open(k: String, data: Dictionary, buttons: Array) -> void:
 	kind = k
 	title = data.get("title", "")
 	line = data.get("line", "")
+	face = String(data.get("face", ""))
 	stars = int(data.get("stars", 0))
 	rows = data.get("rows", [])
 	total = int(data.get("total", 0))
@@ -89,8 +92,6 @@ func open(k: String, data: Dictionary, buttons: Array) -> void:
 		b.reparent(self)
 		# T-60: как нижняя полоса — иконка с контуром над подписью, у подсказки ценник
 		var act := String(spec[1])
-		if act == "hint":
-			_main.hint_label(b)
 		_main.dress_icon_button(b, String(ICONS.get(act, "next")), String(spec[2]), 24 if n < 3 else 21)
 		# цвет «Меню» / «Ещё раз» берётся по иконке (menu, restart) — как у spec[3]
 		_buttons.append(b)
@@ -124,6 +125,11 @@ func _draw() -> void:
 	var shadow := UiStyle.panel("card")
 	shadow.bg_color = UiStyle.col("card_shadow")
 	shadow.draw(get_canvas_item(), Rect2(pr.position + Vector2(0, 8), pr.size))
+	# лицо клиента выглядывает из-за верхнего края окна: рад, недоволен или (босс) ждёт
+	if Face.has(face):
+		var fk := clampf((t - 0.12) / 0.35, 0.0, 1.0)
+		var fc := Vector2(pr.get_center().x, pr.position.y - 48.0 + 90.0 * pow(1.0 - fk, 3))
+		Face.draw(self, fc, 68, face, {"win": "happy", "almost": "upset"}.get(kind, "worried"), _now(), GameTheme.g("tile_b").lightened(0.35), GameTheme.g("outline"))
 	var panel := UiStyle.panel("card")
 	panel.set_border_width_all(4)
 	panel.border_color = UiStyle.col("card_border")

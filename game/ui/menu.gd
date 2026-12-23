@@ -657,9 +657,16 @@ var lang_buttons: Array[Button] = []
 func _build_lang() -> void:
 	lang_buttons.clear()
 	var rows := []
+	# «Как в телефоне» — язык системы, а незнакомый — английский. Так и при первом запуске;
+	# пункт нужен, чтобы вернуться к этому после ручного выбора (1.0.13)
+	var chosen := String(game.settings["lang"])
+	var auto := _button(("✓ " if chosen == "" else "") + _t("lang_auto"), _pick_lang.bind(""), chosen == "")
+	auto.set_meta("lang", "")
+	lang_buttons.append(auto)
+	rows.append(auto)
 	for l in OrderTexts.LANGS:
 		var own: String = OrderTexts.new(l).ui("lang_name")
-		var cur: bool = l == game.texts.lang
+		var cur: bool = l == chosen
 		var b := _button(("✓ " if cur else "") + own, _pick_lang.bind(l), cur)
 		b.set_meta("lang", l)
 		lang_buttons.append(b)
@@ -669,7 +676,7 @@ func _build_lang() -> void:
 
 
 func _pick_lang(l: String) -> void:
-	if l != game.texts.lang:
+	if l != String(game.settings["lang"]):
 		game.set_lang(l)
 		game.save_progress()
 		settings_changed.emit()
