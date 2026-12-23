@@ -142,6 +142,9 @@ func _notification(what: int) -> void:
 		flush()  # игру свернули — не ждать паузу
 	elif what == NOTIFICATION_APPLICATION_RESUMED and not _asked:
 		if signed_in:
+			# пока игра была свёрнута, другой телефон мог записать новее: сначала прочитать, потом писать
+			_cloud_known = false
+			_load_at = -RETRY_MS
 			_load()
 		else:
 			_api.isAuthenticated()  # мог войти в приложении Play Games

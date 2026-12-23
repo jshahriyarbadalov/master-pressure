@@ -128,6 +128,33 @@ func test_new_phone_restores_and_never_overwrites() -> bool:
 	return ok()
 
 
+func test_resume_rereads_cloud_before_writing() -> bool:
+	var api := FakeApi.new()
+	var m := _make(api)
+	m.pgs._on_auth(true)
+	m.pgs._on_loaded("null")
+	m.pgs._process(0.1)
+	m.save_progress()
+	m.pgs._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	check_eq([api.calls.count("load"), api.saved.size()], [1, 2], "до сворачивания: одно чтение, две записи")
+	m.pgs._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	check_eq(api.calls.count("load"), 2, "вернулись — облако читаем снова, хотя минуты не прошло")
+	m.done = {1: 1}
+	m.save_progress()
+	m.pgs._process(10.0)
+	m.pgs._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	check_eq(api.saved.size(), 2, "пока ответа нет, в облако не пишем")
+	m.pgs._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	m.pgs._on_loaded(_snapshot({"uid": "phone_b", "rev": 50, "index": 9, "money": 700, "done": {"7": 3}, "daily": {}}))
+	m.pgs._process(10.0)
+	check_eq(api.saved.size(), 3, "прочитали — записали")
+	var up: Dictionary = JSON.parse_string(api.saved[2].get_string_from_utf8())
+	check(up["done"].has("7") and up["done"].has("1"), "в облаке прогресс обоих телефонов")
+	check_eq(m.done, {1: 1, 7: 3}, "и на этом телефоне тоже")
+	m.free()
+	return ok()
+
+
 func test_spent_money_and_reset_stay() -> bool:
 	var api := FakeApi.new()
 	var m := _make(api)

@@ -1,13 +1,13 @@
 ## Архив достижений для Play Console (T-58): картинки 512×512, CSV и ZIP для «Import achievements».
 ##   godot --path . -s tools/make_achievements.gd      (нужен экран: картинки рисует движок)
-## Тексты и очки — store/play_games/texts.json. Основной язык проекта в консоли — русский,
+## Тексты и очки — store/play_games/texts.json. Основной язык проекта в консоли — английский (en-US),
 ## остальные должны быть добавлены там же в Translations до импорта.
 extends SceneTree
 
 const GameTheme = preload("res://game/ui/game_theme.gd")
 const PixelArt = preload("res://game/ui/pixel_art.gd")
 const DIR := "res://store/play_games/"
-const MAIN := "ru-RU"
+const MAIN := "en-US"
 
 var items: Array = []
 var vp: SubViewport
@@ -89,11 +89,11 @@ func _pack() -> void:
 	var icons := ""
 	for i in items.size():
 		var it: Dictionary = items[i]
-		var ru: Array = it[MAIN]
-		meta += "%s,%s,False,,%s,%d,%d\n" % [ru[0], ru[1], "Hidden" if it["hidden"] else "Revealed", int(it["points"]), i + 1]
-		for l in ["en-US", "az-AZ", "tr-TR"]:
-			loc += "%s,%s,%s,%s\n" % [ru[0], it[l][0], it[l][1], l]
-		icons += "%s,%s.png\n" % [ru[0], it["key"]]
+		var main: Array = it[MAIN]
+		meta += "%s,%s,False,,%s,%d,%d\n" % [main[0], main[1], "Hidden" if it["hidden"] else "Revealed", int(it["points"]), i + 1]
+		for l in ["ru-RU", "az-AZ", "tr-TR"]:
+			loc += "%s,%s,%s,%s\n" % [main[0], it[l][0], it[l][1], l]
+		icons += "%s,%s.png\n" % [main[0], it["key"]]
 	var z := ZIPPacker.new()
 	z.open(ProjectSettings.globalize_path(DIR + "achievements.zip"))
 	for f in {"AchievementsMetadata.csv": meta, "AchievementsLocalizations.csv": loc, "AchievementsIconsMappings.csv": icons}.keys():
