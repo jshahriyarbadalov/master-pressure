@@ -627,7 +627,10 @@ func _build_settings() -> void:
 	var how := _button(_t("btn_tutorial"), func(): game.start_tutorial())
 	var reset := _button(_t("btn_reset_progress"), func(): open("reset"))
 	var back := _button(_t("btn_back"), func(): open("home"))
-	_stack([lang, snd, vib, hand, scn, how, reset, back])
+	var learn: Variant = how
+	if game.pgs != null and game.pgs.available():  # Play Games — только в сборке из Google Play
+		learn = [how, _button(_t("pgs_achievements" if game.pgs.signed_in else "pgs_sign_in"), func(): game.pgs.press())]
+	_stack([lang, snd, vib, hand, scn, learn, reset, back])
 
 
 ## «Как играть»: показывается при первом запуске и из настроек.

@@ -486,6 +486,10 @@
    "tap_min": "The starred tap has {v}, and the client needs {n}. Give this tap a shorter way."
   },
   "lang_auto": "Same as phone",
+  "pgs_sign_in": "Sign in to Play Games",
+  "pgs_achievements": "Achievements",
+  "pgs_failed": "Couldn't sign in to Play Games",
+  "pgs_restored": "Progress restored from the cloud",
   "set_scenes": "Scenes: {v}"
  },
  "secret": {

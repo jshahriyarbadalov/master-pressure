@@ -48,3 +48,25 @@ Testing → Closed testing → Create track → Testers: список email (≥
 
 ## 6. Обновления во время теста
 Каждый запуск workflow даёт новый versionCode — загружать в тот же закрытый трек. Тестеров это не сбрасывает.
+
+## 7. Play Games Services (T-55, T-58, версия 1.0.15) — один раз
+Всё в Play Console → игра → **Grow users → Play Games Services → Setup and management**.
+
+1. **Configuration.** «No, my game doesn't use Google APIs» → создать проект. Язык по умолчанию — русский. Скопировать **номер проекта (Game ID, 12 цифр)** — он вверху страницы под названием.
+2. **Configuration → Edit properties.** Название «Pipe Pressure», категория «Головоломки», иконка `store/icon_512.png`, баннер `store/ru-RU/feature_graphic.png`. **Saved Games → ON.** Добавить переводы en-US, az-AZ, tr-TR (до импорта достижений). Включение Saved Games занимает до 24 часов.
+3. **Configuration → Credentials.** Сначала Configure (экран согласия OAuth в Google Cloud: External, области `games` и `games_lite`, затем Publish). Потом Add credential → Android → Create OAuth client: пакет `com.davleniye.app`, SHA-1 — **App signing key certificate** из Test and release → Setup → App signing (не ключ загрузки: игроки получают игру, подписанную ключом Google).
+4. **Achievements → Import achievements** → `store/play_games/achievements.zip`. Затем **Get resources** — скопировать XML с номерами достижений.
+5. **Testers.** Добавить свою почту Google.
+6. Прислать Claude Game ID и XML из шага 4: он впишет их в `data/play_games.json`. Это не секреты, они есть внутри каждой игры.
+7. Собрать AAB, загрузить в **Internal testing**, поставить из Google Play и проверить: вход, достижения, переустановка возвращает прогресс. Сборка мимо Google Play (APK из GitHub) в Play Games не войдёт.
+8. Перед выпуском, в один день с 1.0.15:
+   - **Publishing → Publish** (Play Games);
+   - обновить **Data safety** (ниже);
+   - политика: перенести текст `store/PRIVACY.md` в репозиторий `pipe-pressure-privacy` — в магазине ссылка на него;
+   - в описаниях на 4 языках убрать «без сбора данных»: с Play Games это уже неправда.
+
+### Data safety после включения Play Games
+Google перечисляет, что собирает SDK: https://developer.android.com/games/pgs/data-collection . Ответы для формы (проверить по этой странице перед отправкой):
+- Собирает данные: да. Шифруются при передаче: да. Игрок может удалить данные: да (в профиле Play Games).
+- Идентификаторы пользователя (профиль игрока), действия в приложении (прогресс и достижения), диагностика и производительность приложения.
+- Цели: работа приложения; аналитика (сам Google).

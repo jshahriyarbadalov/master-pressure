@@ -486,6 +486,10 @@
    "tap_min": "Ulduzlu kranda {v} var, müştəriyə {n} lazımdır. Bu krana daha qısa yol ver."
   },
   "lang_auto": "Telefondakı kimi",
+  "pgs_sign_in": "Play Games-ə daxil ol",
+  "pgs_achievements": "Nailiyyətlər",
+  "pgs_failed": "Play Games-ə daxil olmaq alınmadı",
+  "pgs_restored": "İrəliləyiş buluddan bərpa olundu",
   "set_scenes": "Səhnələr: {v}"
  },
  "secret": {

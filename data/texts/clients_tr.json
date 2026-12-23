@@ -486,6 +486,10 @@
    "tap_min": "Yıldızlı muslukta {v} var, müşteriye {n} gerekiyor. Bu musluğa daha kısa bir yol ver."
   },
   "lang_auto": "Telefondaki gibi",
+  "pgs_sign_in": "Play Games'e giriş yap",
+  "pgs_achievements": "Başarılar",
+  "pgs_failed": "Play Games'e giriş yapılamadı",
+  "pgs_restored": "İlerleme buluttan geri yüklendi",
   "set_scenes": "Sahneler: {v}"
  },
  "secret": {
