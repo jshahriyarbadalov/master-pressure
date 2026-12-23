@@ -31,6 +31,7 @@ func _initialize() -> void:
 	if main.board == null:
 		main._ready()
 	main.settings["seen_howto"] = true  # без обучения поверх кадра
+	main.settings["scenes"] = false  # и без сценок: их снимает tools/scene_sheet.gd
 	if a.has("done"):  # --done N: выполнены первые N заказов (звёзды вперемешку); и для меню, и для игры
 		main.done = {}
 		for i in int(a["done"]):

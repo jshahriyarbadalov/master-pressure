@@ -485,7 +485,8 @@
    "max_pipes": "There are {v} pipes and only {n} allowed. Drop a spare branch or find a shorter way.",
    "tap_min": "The starred tap has {v}, and the client needs {n}. Give this tap a shorter way."
   },
-  "lang_auto": "Same as phone"
+  "lang_auto": "Same as phone",
+  "set_scenes": "Scenes: {v}"
  },
  "secret": {
   "master": {
