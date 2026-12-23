@@ -485,7 +485,8 @@
    "max_pipes": "{v} boru var, en fazla {n} olabilir. Fazla kolu kaldır ya da daha kısa bir yol bul.",
    "tap_min": "Yıldızlı muslukta {v} var, müşteriye {n} gerekiyor. Bu musluğa daha kısa bir yol ver."
   },
-  "lang_auto": "Telefondaki gibi"
+  "lang_auto": "Telefondaki gibi",
+  "set_scenes": "Sahneler: {v}"
  },
  "secret": {
   "master": {

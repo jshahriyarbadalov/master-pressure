@@ -22,6 +22,7 @@ func _make() -> Control:
 	scene.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	scene.size = Vector2(720, 1280)
 	scene.save_path = "user://test_progress_eggs.json"
+	scene.settings["scenes"] = false  # сценки проверяет test_scenes.gd
 	scene.set_lang("ru")
 	scene.done = {}
 	scene.daily = {}
@@ -130,6 +131,7 @@ func test_boss_valve_and_chapter() -> bool:
 	m._on_play_requested(9)
 	check(m.popup.visible and m.popup.kind == "boss", "заставка «БОСС-ЗАКАЗ»")
 	m._on_popup("fix")
+	m._drop_coach()  # после окна босса — подсказка про новое условие (1.0.14)
 	check(m.card.data["boss"], "карточка босса (золотая рамка)")
 	var v := int(m.level.order["valve"])
 	check_eq(m.board.valve, v, "вентиль нарисован на поле")

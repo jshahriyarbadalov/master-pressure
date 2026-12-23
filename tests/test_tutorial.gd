@@ -19,6 +19,7 @@ func _make() -> Control:
 	scene.done = {}
 	scene.seen_coach = []
 	scene.settings["seen_howto"] = false
+	scene.settings["scenes"] = false  # сценки проверяет test_scenes.gd
 	scene.coach_delay = 0.0
 	scene.load_pack(scene.levels, 0)
 	return scene
