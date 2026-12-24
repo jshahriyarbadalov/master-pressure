@@ -372,7 +372,11 @@
    "pink": "Pink",
    "lime": "Lime",
    "goldwater": "Golden",
-   "frost": "Frosty"
+   "frost": "Frosty",
+   "steel": "Steel",
+   "sky": "Sky",
+   "sand": "Sand",
+   "night": "Night"
   },
   "tut_tank": "This is the tank. Water comes from here.",
   "tut_tap": "This is the client's tap. Get the water here.",
@@ -486,7 +490,8 @@
    "tap_min": "The starred tap has {v}, and the client needs {n}. Give this tap a shorter way."
   },
   "lang_auto": "Same as phone",
-  "set_scenes": "Scenes: {v}"
+  "set_scenes": "Scenes: {v}",
+  "shop_boards": "Background"
  },
  "secret": {
   "master": {

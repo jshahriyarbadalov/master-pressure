@@ -1,7 +1,8 @@
 ## «Стекло и медь» (T-60, 1.0.11): труба поля — толстая стеклянная трубка с тёмным
-## контуром, вода видна внутри, медные хомуты на стыках клеток. Рисуется кодом
+## контуром и цветным кантом, вода видна внутри, хомуты на стыках клеток. Рисуется кодом
 ## (без текстур), поэтому одна и та же функция работает на поле и в Мастерской.
-## Цвет хомутов — материал труб из Мастерской, цвет воды — вода из Мастерской.
+## Цвет канта и хомутов — материал труб из Мастерской (T-84: кант по всей длине —
+## труба видна на любом фоне, а купленный материал заметен), цвет воды — вода из Мастерской.
 extends RefCounted
 
 const GameTheme = preload("res://game/ui/game_theme.gd")
@@ -13,7 +14,7 @@ const DIRS := [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]
 
 ## Ширины относительно клетки.
 static func widths(cell: float) -> Dictionary:
-	return {"out": cell * 0.42, "glass": cell * 0.33, "water": cell * 0.21, "streak": maxf(2.0, cell * 0.05)}
+	return {"out": cell * 0.44, "rim": cell * 0.39, "glass": cell * 0.30, "water": cell * 0.21, "streak": maxf(2.0, cell * 0.05)}
 
 
 ## Цвета хомута по материалу труб: [тёмный, тело, блик].
@@ -21,6 +22,12 @@ static func clamp_colors(mat: String = "") -> Array:
 	var m := mat if mat != "" else PixelArt.pipe_mat
 	var pal: Array = PixelArt.MATERIALS.get(m, PixelArt.MATERIALS["copper"])
 	return [Color(pal[0]), Color(pal[1]), Color(pal[2])]
+
+
+## Кант вдоль трубы — светлее хомута, чтобы держать контраст и на тёмном фоне «Ночь».
+static func rim_color(mat: String = "") -> Color:
+	var cc := clamp_colors(mat)
+	return (cc[1] as Color).lerp(cc[2], 0.4)
 
 
 ## Нарисовать трубу с концами mask в точке c (в локальных координатах ci).
@@ -36,8 +43,9 @@ static func draw(ci: CanvasItem, c: Vector2, cell: float, mask: int, wet: float,
 	for d in 4:
 		if mask & (1 << d):
 			ends.append(DIRS[d])
-	# контур и стекло: отрезки от центра к краям + круглый стык в центре
-	for layer in [[outline, w["out"]], [glass, w["glass"]]]:
+	var rim := rim_color(mat)
+	# контур, кант и стекло: отрезки от центра к краям + круглый стык в центре
+	for layer in [[outline, w["out"]], [rim, w["rim"]], [glass, w["glass"]]]:
 		for dv in ends:
 			ci.draw_line(c, c + dv * h, layer[0], layer[1])
 		ci.draw_circle(c, layer[1] / 2.0, layer[0])

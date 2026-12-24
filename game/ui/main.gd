@@ -83,8 +83,8 @@ var scene: SceneIntro = null  ## идущая сценка
 const VALVE_PRIZE := 50
 const CHAPTER_PRIZE := 100
 var challenges_made := 0  ## счётчик для новых кодов   ## пауза после победы в уроке (тесты ставят 0)     ## уже показанные подсказки: "bonus", "no_leaks", "max_pipes", …
-var owned := ["copper", "blue"]  ## купленное в Мастерской
-var look := {"pipe": "copper", "water": "blue"}  ## выбранные материал труб и цвет воды
+var owned := ["copper", "blue", "steel", "night"]  ## купленное в Мастерской
+var look := {"pipe": "copper", "water": "blue", "board": "steel"}  ## выбранные материал труб, цвет воды и фон поля
 const GOLD_AFTER := 10
 var order_state := {} ## Order.check для текущего положения
 var texts = null
@@ -331,6 +331,9 @@ func _load_progress(n: int) -> int:
 		perfect = int(d.get("perfect", 0))
 		gold = bool(d.get("gold", false))
 		owned = Array(d.get("owned", owned))
+		for id in Shop.free_ids():  # новое бесплатное (фоны, 1.0.14) — и в старых сохранениях
+			if not owned.has(id):
+				owned.append(id)
 		seen_coach = Array(d.get("seen_coach", []))
 		valves = Array(d.get("valves", [])).map(func(v): return int(v))
 		chapters_done = Array(d.get("chapters_done", [])).map(func(v): return int(v))
@@ -789,10 +792,12 @@ func _contextual_coach() -> void:
 	_coach_advance()
 
 
-## Мастерская: материал труб и цвет воды применяются ко всей игре.
+## Мастерская: материал труб, цвет воды и фон поля применяются ко всей игре.
 func apply_look() -> void:
 	PixelArt.pipe_mat = look["pipe"]
 	PixelArt.water = look["water"]
+	GameTheme.board = String(look.get("board", "steel"))
+	bg.color = GameTheme.b(0).darkened(0.35)  # вокруг карточки и кнопок — тот же тон, темнее
 	if board != null:
 		board.queue_redraw()
 	if menu != null:
@@ -1203,7 +1208,6 @@ func _load_current() -> void:
 	board.target_tap = -1
 	if level.order.get("hard", {}).get("type", "") == "tap_min":
 		board.target_tap = int(level.order["hard"]["tap"])
-	bg.color = Themes.BG.get(th, PixelArt.C["bg"])
 	board.set_level(level)
 	board.valve = int(level.order.get("valve", -1)) if level.order.has("boss") and not valves.has(int(level.order["boss"])) else -1
 	_refresh()

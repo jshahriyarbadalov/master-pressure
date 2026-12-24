@@ -450,9 +450,12 @@ func test_workshop() -> bool:
 	m.look = {"pipe": "copper", "water": "blue"}
 	m.money = 100
 	m.menu.open("shop")
-	check_eq(m.menu._tiles.size(), 17, "17 товаров: 8 материалов и 9 цветов воды (золотая и морозная — не продаются)")
-	for t in m.menu._tiles:
-		check(t.size.x >= 96.0, "плитка ≥ 48 dp")
+	for tab in [["pipe", 8], ["water", 9], ["board", 4]]:
+		m.menu.open_shop_tab(tab[0])
+		check_eq(m.menu._tiles.size(), tab[1], "товаров на вкладке " + tab[0])
+		for t in m.menu._tiles:
+			check(t.size.x >= 96.0, "плитка ≥ 48 dp")
+	m.menu.open_shop_tab("pipe")
 	check_eq(m.shop_tap("chrome"), "short", "на хром (300 монет) не хватает")
 	check_eq(m.money, 100, "деньги не списаны")
 	check_eq(m.shop_tap("pvc"), "bought", "пластик за 80 монет куплен")
@@ -605,6 +608,8 @@ func test_workshop_assortment() -> bool:
 		if it[1] == "pipe":
 			pipes += 1
 			check(PixelArt.MATERIALS.has(id), "палитра материала " + id)
+		elif it[1] == "board":
+			check(load("res://game/ui/game_theme.gd").BOARDS.has(id), "палитра фона " + id)
 		else:
 			waters += 1
 			check(PixelArt.WATERS.has(id), "палитра воды " + id)
@@ -613,16 +618,18 @@ func test_workshop_assortment() -> bool:
 	check(pipes >= 8 and waters >= 8, "по 8 труб и цветов воды: %d и %d" % [pipes, waters])
 	var m := _make()
 	m.menu.open("shop")
-	var back: Button = m.menu._buttons[m.menu._buttons.size() - 1]
 	var view := Rect2(Vector2.ZERO, m.menu.size)
-	var rects := []
-	for t in m.menu._tiles:
-		var r := Rect2(t.position, t.size)
-		check(view.encloses(r), "плитка на экране: %s" % r)
-		check(r.end.y < back.position.y, "плитка выше кнопки «Назад»")
-		for o in rects:
-			check(not r.intersects(o), "плитки не налезают")
-		rects.append(r)
+	for tab in Shop.KINDS:
+		m.menu.open_shop_tab(tab)
+		var back: Button = m.menu._buttons[m.menu._buttons.size() - 1]
+		var rects := [m.menu._shop_preview_rect()]
+		for t in m.menu._buttons.slice(0, Shop.KINDS.size()) + m.menu._tiles:
+			var r := Rect2(t.position, t.size)
+			check(view.encloses(r), "%s: плитка на экране: %s" % [tab, r])
+			check(r.end.y < back.position.y, "%s: плитка выше кнопки «Назад»" % tab)
+			for o in rects:
+				check(not r.intersects(o), "%s: плитки не налезают" % tab)
+			rects.append(r)
 	m.queue_free()
 	return ok()
 
