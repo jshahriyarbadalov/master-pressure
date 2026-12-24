@@ -198,7 +198,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), GameTheme.g("field"))  # T-60: фон «Стекла и меди»
+	draw_rect(Rect2(Vector2.ZERO, size), GameTheme.b(0))  # фон из Мастерской (T-84)
 	if level == null or cell < 8.0:
 		return
 	for i in level.w * level.h:
@@ -218,6 +218,7 @@ func _draw_valve() -> void:
 	var c := r.get_center()
 	var rad := cell * 0.16
 	var col := GameTheme.c("gold", 0.55)
+	draw_arc(c, rad, 0, TAU, 16, GameTheme.g("outline", 0.25), maxf(4.0, cell * 0.08))
 	draw_arc(c, rad, 0, TAU, 16, col, maxf(2.0, cell * 0.04))
 	draw_line(c - Vector2(rad, 0), c + Vector2(rad, 0), col, maxf(2.0, cell * 0.035))
 	draw_line(c - Vector2(0, rad), c + Vector2(0, rad), col, maxf(2.0, cell * 0.035))
@@ -230,7 +231,9 @@ func _draw_hint() -> void:
 	if _hint_cell < 0 or t < 0.0 or t > 1.0:
 		return
 	var a := (1.0 - t) * (0.6 + 0.4 * sin(t * TAU * 3.0))
-	draw_rect(cell_rect(_hint_cell).grow(-cell * 0.04), GameTheme.c("gold", a), false, maxf(3.0, cell * 0.08))
+	var hr := cell_rect(_hint_cell).grow(-cell * 0.04)
+	draw_rect(hr, GameTheme.g("outline", a), false, maxf(5.0, cell * 0.13))  # тёмный кант: золото видно и на светлом фоне
+	draw_rect(hr, GameTheme.c("gold", a), false, maxf(3.0, cell * 0.08))
 
 
 ## Совет мастера: золотые рамки пульсируют, пока открыта его панель;
@@ -239,13 +242,18 @@ func _draw_marks() -> void:
 	var t := now()
 	for k in marks.size():
 		var r := cell_rect(int(marks[k]))
-		var a := 0.65 + 0.35 * sin(t * 5.0 - k * 0.8)
+		var a := 0.82 + 0.18 * sin(t * 5.0 - k * 0.8)  # не гаснет: на светлом фоне бледная рамка терялась
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = GameTheme.c("gold", 0.10 * a)
+		sb.draw_center = false  # трубу под рамкой не мутим
 		sb.border_color = GameTheme.c("gold", a)
 		sb.set_border_width_all(int(maxf(3.0, cell * (0.07 if k == 0 else 0.045))))
 		sb.set_corner_radius_all(int(cell * 0.16))
 		sb.anti_aliasing = true
+		var under: StyleBoxFlat = sb.duplicate()
+		under.draw_center = false
+		under.border_color = GameTheme.g("outline", a)
+		under.set_border_width_all(sb.border_width_left + int(maxf(4.0, cell * 0.05)))
+		draw_style_box(under, r.grow(cell * 0.035))
 		draw_style_box(sb, r.grow(cell * 0.01))
 	if marks.is_empty():
 		return
@@ -277,8 +285,10 @@ func _tile(r: Rect2, i: int, dark := false) -> void:
 	var sb := StyleBoxFlat.new()
 	var x: int = i % level.w
 	var y: int = i / level.w
-	var base := GameTheme.g("tile_a" if (x + y) % 2 == 0 else "tile_b")
-	sb.bg_color = base.lerp(UiStyle.room(room), 0.10).darkened(0.25 if dark else 0.0)
+	var base := GameTheme.b(1 if (x + y) % 2 == 0 else 2)
+	sb.bg_color = base.lerp(UiStyle.room(room), 0.10)
+	if dark:  # пустая клетка уходит в тон фона
+		sb.bg_color = sb.bg_color.lerp(GameTheme.b(0), 0.72)
 	sb.set_corner_radius_all(int(cell * 0.14))
 	sb.anti_aliasing = true
 	draw_style_box(sb, r.grow(-cell * 0.03))
@@ -330,7 +340,9 @@ func _draw_cell(i: int) -> void:
 		if p != null:
 			state = "ok" if int(p) >= int(level.req[i]) else "low"
 		if i == target_tap:
+			draw_arc(r.get_center(), cell * 0.47, 0.0, TAU, 32, GameTheme.g("outline"), cell * 0.12)
 			draw_arc(r.get_center(), cell * 0.47, 0.0, TAU, 32, GameTheme.c("gold"), cell * 0.07)
+			draw_circle(r.position + Vector2(cell * 0.84, cell * 0.16), cell * 0.17, GameTheme.g("outline"))
 			var star: Texture2D = Themes.small("star")
 			draw_texture_rect(star, Rect2(r.position + Vector2(cell * 0.70, cell * 0.02), Vector2.ONE * cell * 0.28), false)
 		_draw_gauge(i, r, state, t)
@@ -355,7 +367,10 @@ func _draw_pump(_i: int, r: Rect2, wet: bool, t: float) -> void:
 	var fs := int(cell * 0.27)
 	var tw := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var p := r.position + Vector2(r.size.x - tw - cell * 0.06, fs * 1.0)
-	draw_string_outline(font, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(2, int(cell * 0.04)), GameTheme.g("outline"))
+	var tag := StyleBoxFlat.new()  # тёмная плашка: «+3» читается на любом фоне
+	tag.bg_color = GameTheme.g("outline")
+	tag.set_corner_radius_all(int(cell * 0.08))
+	draw_style_box(tag, Rect2(p + Vector2(-cell * 0.04, -fs * 0.86), Vector2(tw + cell * 0.08, fs * 1.02)))
 	draw_string(font, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, GameTheme.g("copper_hi"))
 
 

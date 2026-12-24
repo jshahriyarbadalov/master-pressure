@@ -42,7 +42,7 @@ func close() -> void:
 
 
 func _process(_d: float) -> void:
-	if visible and (screen == "home" or screen == "orders" or (screen == "winter_orders" and _winter_on())):
+	if visible and (screen == "home" or screen == "orders" or screen == "shop" or (screen == "winter_orders" and _winter_on())):
 		queue_redraw()  # вода в трубе заголовка течёт, идёт снег
 	if visible and screen == "tour":
 		for b in tour_cards:
@@ -522,65 +522,125 @@ func _build_orders() -> void:
 	_stack([[prev, back, nxt]])
 
 
-## Мастерская (T-32): плитки товаров — трубы (ряд материалов) и вода (ряд цветов).
+## Мастерская (T-32, T-84): вкладки «Трубы / Вода / Фон», сверху — живой образец поля.
+## Касание по товару, на который не хватает монет, — примерка: образец показывает его.
 const Shop = preload("res://game/logic/shop.gd")
+const SHOP_TITLES := {"pipe": "shop_pipes", "water": "shop_water", "board": "shop_boards"}
+const SHOP_PREVIEW_Y := 128.0
+## Образец: вода идёт слева направо, вокруг сухие трубы. [маска, мокрая, куда течёт]
+const SHOP_SAMPLE := [
+	[[0b1010, 1, 0b0010], [0b1010, 1, 0b0010], [0b1100, 1, 0b0100], [0b0110, 0, 0], [0b1010, 0, 0], [0b1100, 0, 0]],
+	[[0b0110, 0, 0], [0b1001, 0, 0], [0b0011, 1, 0b0010], [0b1010, 1, 0b0010], [0b1010, 1, 0b0010], [0b1010, 1, 0b0010]],
+]
+var shop_tab := "pipe"
+var shop_try := {}  ## примерка: вид -> id товара, который ещё не куплен
 var _shop_ids := []
+
+
+func _shop_preview_rect() -> Rect2:
+	var w := minf(size.x - 28.0, 692.0)
+	return Rect2((size.x - w) / 2.0, SHOP_PREVIEW_Y, w, w / 3.0 + 12.0)
 
 
 func _build_shop() -> void:
 	_shop_ids = []
 	var gap := 12.0
-	var cols := 4  # 1.0.7: по 8 труб и 8 цветов воды — два ряда на раздел, без прокрутки
-	var tile := minf(150.0, (size.x - gap * (cols + 1)) / cols)
-	var left := (size.x - (cols * tile + (cols - 1) * gap)) / 2.0
-	var y := size.y * 0.2
-	for kind in ["pipe", "water"]:
-		y += 50.0  # подпись раздела
-		var ids := Shop.ITEMS.filter(func(it): return it[1] == kind).map(func(it): return it[0])
-		for k in ids.size():
-			var b := Button.new()
-			b.focus_mode = Control.FOCUS_NONE
-			b.position = Vector2(left + (k % cols) * (tile + gap), y + (k / cols) * (tile + gap))
-			b.size = Vector2(tile, tile)
-			for st in ["normal", "hover", "pressed", "disabled", "focus"]:
-				b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
-			var id: String = ids[k]
-			b.pressed.connect(func():
-				game.shop_tap(id)
-				queue_redraw())
-			add_child(b)
-			_tiles.append(b)
-			_shop_ids.append(id)
-		y += ceili(float(ids.size()) / cols) * (tile + gap)
+	var pr := _shop_preview_rect()
+	var y := pr.end.y + 14.0
+	var tw := (pr.size.x - gap * (Shop.KINDS.size() - 1)) / Shop.KINDS.size()
+	for k in Shop.KINDS.size():
+		var kind: String = Shop.KINDS[k]
+		var tb := _button(_t(SHOP_TITLES[kind]), func(): open_shop_tab(kind), kind == shop_tab)
+		tb.position = Vector2(pr.position.x + k * (tw + gap), y)
+		tb.size = Vector2(tw, 84)
+	y += 84.0 + 16.0
+	var ids := Shop.ITEMS.filter(func(it): return it[1] == shop_tab).map(func(it): return it[0])
+	var cols := 2 if shop_tab == "board" else 4  # фонов мало — образцы крупнее
+	var tile := (pr.size.x - gap * (cols - 1)) / cols
+	var th := 214.0 if shop_tab == "board" else minf(tile + 14.0, 176.0)
+	for k in ids.size():
+		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.position = Vector2(pr.position.x + (k % cols) * (tile + gap), y + (k / cols) * (th + gap))
+		b.size = Vector2(tile, th)
+		for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+			b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+		var id: String = ids[k]
+		b.pressed.connect(func(): shop_pick(id))
+		add_child(b)
+		_tiles.append(b)
+		_shop_ids.append(id)
 	var back := _button(_t("btn_back"), func(): open("home"))
 	_stack([back])
 
 
+func open_shop_tab(kind: String) -> void:
+	shop_tab = kind
+	shop_try = {}
+	_rebuild()
+
+
+## Касание по товару: купить, выбрать или — если не хватает монет — примерить.
+func shop_pick(id: String) -> void:
+	var res: String = game.shop_tap(id)
+	shop_try = {Shop.kind(id): id} if res == "short" else {}
+	queue_redraw()
+
+
+## Что показать на образце: примерка важнее выбранного.
+func _shop_look(kind: String) -> String:
+	return String(shop_try.get(kind, game.look.get(kind, "steel")))
+
+
+## Кусочек поля: клетки фона и трубы. s — клетка, sample — строки как SHOP_SAMPLE.
+func _draw_shop_sample(at: Vector2, s: float, sample: Array, mat: String, wat: String, board: String) -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	for pas in 2:  # сначала все клетки, потом трубы: хомуты заходят на соседнюю клетку
+		for y in sample.size():
+			for x in sample[y].size():
+				var r := Rect2(at + Vector2(x, y) * s, Vector2(s, s))
+				var it: Array = sample[y][x]
+				if pas == 0:
+					_round(r.grow(-s * 0.03), GameTheme.b(1 if (x + y) % 2 == 0 else 2, board), int(s * 0.14))
+				else:
+					GlassPipe.draw(self, r.get_center(), s, it[0], float(it[1]), PixelArt.water_color(0.85, wat), it[2], t, true, mat)
+
+
 func _draw_shop(font: Font) -> void:
 	var names: Dictionary = game.texts.data["ui"]["items"]
-	var shown := {}
+	var pr := _shop_preview_rect()
+	_round(pr.grow(4), GameTheme.g("outline"), 20)
+	_round(pr, GameTheme.b(0, _shop_look("board")), 16)
+	_draw_shop_sample(pr.position + Vector2(6, 6), (pr.size.x - 12.0) / 6.0, SHOP_SAMPLE, _shop_look("pipe"), _shop_look("water"), _shop_look("board"))
 	for k in _tiles.size():
 		var b := _tiles[k]
 		var id: String = _shop_ids[k]
 		var kind := Shop.kind(id)
-		if not shown.has(kind):
-			shown[kind] = true
-			draw_string(font, b.position + Vector2(0, -14), _t("shop_pipes" if kind == "pipe" else "shop_water"), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, PixelArt.C["text_dim"])
 		var r := Rect2(b.position, b.size)
-		var sel: bool = game.look[kind] == id
+		var sel: bool = game.look.get(kind, "steel") == id
 		var have: bool = game.owned.has(id)
-		_round(r, GameTheme.c("gold") if sel else (GameTheme.c("success") if have else GameTheme.c("locked")), 18)
+		var tried: bool = shop_try.get(kind, "") == id
+		_round(r, GameTheme.c("gold") if sel else (GameTheme.c("light", 0.9) if tried else (GameTheme.c("success") if have else GameTheme.c("locked"))), 18)
 		_round(r.grow(-4), GameTheme.g("glass_dark"), 15)
-		# образец (T-60): стеклянный угол — хомуты из этого материала, вода этого цвета
-		var ps := r.size.x * 0.46
-		var mat: String = id if kind == "pipe" else game.look["pipe"]
-		var wat: String = id if kind == "water" else game.look["water"]
-		GlassPipe.draw(self, r.position + Vector2(r.size.x / 2.0, 6 + ps / 2.0), ps, 0b0110, 1.0, PixelArt.water_color(0.85, wat), 0b0100, 0.0, true, mat)
-		var name: String = names[id]
-		draw_string(font, r.position + Vector2(8, r.size.y - 36), name, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16, 22, PixelArt.C["text"])
+		# образец — на том фоне, на котором игрок и увидит трубу
+		var win := Rect2(r.position + Vector2(8, 8), Vector2(r.size.x - 16, r.size.y - 76))
+		var board: String = id if kind == "board" else String(game.look.get("board", "steel"))
+		_round(win, GameTheme.b(0, board), 11)
+		var n := 3 if kind == "board" else 2
+		var ps := minf(win.size.y - 4.0, (win.size.x - 4.0) / n)
+		var row := [[0b1010, 1, 0b0010], [0b1100, 0, 0]] if kind == "pipe" else [[0b1010, 1, 0b0010], [0b1010, 1, 0b0010]]
+		if n == 3:
+			row.append([0b1100, 0, 0])
+		var mat: String = id if kind == "pipe" else String(game.look["pipe"])
+		var wat: String = id if kind == "water" else String(game.look["water"])
+		_draw_shop_sample(win.get_center() - Vector2(n, 1) * ps / 2.0, ps, [row], mat, wat, board)
+		var plain: bool = have and not sel and Shop.price(id) == 0  # бесплатное: «куплено» не пишем
+		draw_string(font, r.position + Vector2(8, r.size.y - (26 if plain else 40)), names[id], HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16, 22, PixelArt.C["text"])
 		var label := _t("shop_selected") if sel else (_t("shop_owned") if have else (_t("shop_egg") if Shop.secret(id) else OrderTexts.money(Shop.price(id))))
-		var col := GameTheme.c("gold") if sel else (GameTheme.c("success") if have else (PixelArt.C["text"] if game.money >= Shop.price(id) else GameTheme.c("danger")))
-		draw_string(font, r.position + Vector2(8, r.size.y - 10), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16, 22, col)
+		if plain:
+			label = ""
+		var col := GameTheme.c("gold") if sel else (GameTheme.c("success") if have else (PixelArt.C["text"] if game.money >= Shop.price(id) else GameTheme.c("short")))
+		draw_string(font, r.position + Vector2(8, r.size.y - 13), label, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16, 22, col)
 
 
 ## Вызов другу (T-40): новый вызов или код друга.
