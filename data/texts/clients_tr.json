@@ -372,7 +372,11 @@
    "pink": "Pembe",
    "lime": "Misket",
    "goldwater": "Altın sarısı",
-   "frost": "Ayaz"
+   "frost": "Ayaz",
+   "steel": "Çelik",
+   "sky": "Gökyüzü",
+   "sand": "Kum",
+   "night": "Gece"
   },
   "tut_tank": "Bu depo. Su buradan geliyor.",
   "tut_tap": "Bu müşterinin musluğu. Suyu buraya ulaştırmak gerekiyor.",
@@ -486,7 +490,8 @@
    "tap_min": "Yıldızlı muslukta {v} var, müşteriye {n} gerekiyor. Bu musluğa daha kısa bir yol ver."
   },
   "lang_auto": "Telefondaki gibi",
-  "set_scenes": "Sahneler: {v}"
+  "set_scenes": "Sahneler: {v}",
+  "shop_boards": "Arka plan"
  },
  "secret": {
   "master": {
