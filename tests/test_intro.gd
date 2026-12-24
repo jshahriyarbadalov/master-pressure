@@ -113,6 +113,7 @@ func test_ice_tip_not_on_home() -> bool:
 	check(not scene.order_on_screen(), "меню ещё нет — заказ тоже не на экране")
 	scene.menu = m2
 	scene.settings.erase("seen_ice")
+	scene.settings["scenes"] = false  # сценки проверяет test_scenes.gd
 	var ice_i := -1
 	for i in scene.levels.size():
 		if Array(scene.levels[i].get("meta", {}).get("ice", [])).size() > 0:

@@ -23,6 +23,7 @@ const Themes = preload("res://game/ui/themes.gd")
 const OrderCard = preload("res://game/ui/order_card.gd")
 const Face = preload("res://game/ui/face.gd")
 const HelperPanel = preload("res://game/ui/helper_panel.gd")
+const SceneIntro = preload("res://game/ui/scene_intro.gd")
 const Advice = preload("res://game/logic/advice.gd")
 const Sfx = preload("res://game/ui/sfx.gd")
 const Menu = preload("res://game/ui/menu.gd")
@@ -76,6 +77,9 @@ var chapters_done := []    ## главы, за которые выдана на�
 var tickets := []          ## Мировой тур (1.0.13): купленные билеты в города (Баку открыт всегда)
 var city := "baku"         ## текущий город тура: «Продолжить» и экран заказов
 var _boss_seen := {}       ## заставка босса показана в этой сессии
+var _boss_wait := false    ## окно босса вот-вот откроется или открыто: подсказки ждут
+var scenes_seen := []      ## главы, перед которыми сценка «мастер приехал» уже была (1.0.14)
+var scene: SceneIntro = null  ## идущая сценка
 const VALVE_PRIZE := 50
 const CHAPTER_PRIZE := 100
 var challenges_made := 0  ## счётчик для новых кодов   ## пауза после победы в уроке (тесты ставят 0)     ## уже показанные подсказки: "bonus", "no_leaks", "max_pipes", …
@@ -88,7 +92,7 @@ var sound_on := true
 var vibration_on := true
 ## Тесты и скриншоты могут скрыть строку отладки и в отладочной сборке.
 var show_debug := true
-var settings := {"sound": true, "vibration": true, "left_hand": false, "seen_howto": false, "lang": ""}
+var settings := {"sound": true, "vibration": true, "left_hand": false, "seen_howto": false, "lang": "", "scenes": true}
 var done := {}             ## индекс уровня -> 1 выполнен, 2 выполнен с премией
 var menu: Menu
 var btn_menu: Button
@@ -330,6 +334,7 @@ func _load_progress(n: int) -> int:
 		seen_coach = Array(d.get("seen_coach", []))
 		valves = Array(d.get("valves", [])).map(func(v): return int(v))
 		chapters_done = Array(d.get("chapters_done", [])).map(func(v): return int(v))
+		scenes_seen = Array(d.get("scenes_seen", [])).map(func(v): return int(v))
 		tickets = Array(d.get("tickets", [])).map(func(v): return String(v))
 		city = String(d.get("city", "baku"))
 		if not has_ticket(city):
@@ -468,7 +473,7 @@ func save_progress() -> void:
 	var dd := {}
 	for k in done:
 		dd[str(k)] = done[k]
-	JsonIo.write(save_path, {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold, "owned": owned, "look": look, "seen_coach": seen_coach, "valves": valves, "chapters_done": chapters_done, "tickets": tickets, "city": city})
+	JsonIo.write(save_path, {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold, "owned": owned, "look": look, "seen_coach": seen_coach, "valves": valves, "chapters_done": chapters_done, "scenes_seen": scenes_seen, "tickets": tickets, "city": city})
 
 
 ## --- для меню ---
@@ -574,6 +579,7 @@ func reset_progress() -> void:
 	index = 0
 	tickets = []
 	city = "baku"
+	scenes_seen = []
 	save_progress()
 	_load_current()
 
@@ -581,6 +587,7 @@ func reset_progress() -> void:
 func open_menu() -> void:
 	if popup != null:
 		popup.close()
+	_drop_scene()
 	close_helper()
 	if tut_lesson >= 0 or coach.visible:
 		# выход в меню посреди обучения = «пропустить»
@@ -755,6 +762,8 @@ func _board_rect(i: int) -> Rect2:
 func _contextual_coach() -> void:
 	if tut_lesson >= 0 or daily_key != "" or level == null or level.order.is_empty() or menu.visible:
 		return
+	if scene != null or _boss_wait:
+		return  # идёт сценка или окно босса — подсказка появится после них
 	var id := ""
 	var target := ""
 	var key := ""
@@ -897,6 +906,10 @@ func face_key() -> String:
 func _show_boss() -> void:
 	if level == null or not level.order.has("boss"):
 		return
+	if not order_on_screen() or daily_key != "":
+		_boss_wait = false
+		_boss_seen.erase(index)  # успел уйти в меню за время паузы — покажем в следующий раз
+		return
 	var c: Dictionary = texts.client(level.order)
 	popup.open("boss", {"title": texts.ui("boss_title"), "line": "%s\n«%s»\n%s" % [c["name"], c["complaint"], texts.ui("boss_pay")], "face": face_key()},
 		[[texts.ui("btn_accept"), "fix", "primary"]])
@@ -973,6 +986,9 @@ func _on_popup(act: String) -> void:
 			play_winter(Winter.index_of(daily_key) + 1)
 		"fix":
 			popup.close()
+			if _boss_wait:  # окно босса закрыто — теперь подсказка про новое условие
+				_boss_wait = false
+				_contextual_coach()
 		"restart":
 			popup.close()
 			reset()
@@ -1167,6 +1183,8 @@ func _cur_dict() -> Dictionary:
 func _load_current() -> void:
 	if popup != null:
 		popup.close()
+	_drop_scene()
+	_boss_wait = false
 	level = PressureLevel.from_dict(_cur_dict())
 	start_rots = level.rots.duplicate()
 	start_ice = level.ice().duplicate()
@@ -1190,6 +1208,55 @@ func _load_current() -> void:
 	board.valve = int(level.order.get("valve", -1)) if level.order.has("boss") and not valves.has(int(level.order["boss"])) else -1
 	_refresh()
 	_layout()  # высота карточки зависит от того, есть ли условие клиента
+	if scene_due() == "":
+		_order_entered()
+	else:
+		_play_scene(scene_due())
+
+
+## Какая сценка положена перед этим заказом (T-61, 1.0.14): "chapter" — первый вход в главу,
+## "boss" — важный клиент, "" — никакой. Кто уже играл в этой главе до 1.0.14, сценку
+## посреди главы не увидит; пройденный босс — тоже без сценки.
+func scene_due() -> String:
+	if daily_key != "" or not settings.get("scenes", true) or not order_on_screen() or level.order.is_empty():
+		return ""
+	if level.order.has("boss"):
+		return "" if _boss_seen.has(index) or done.has(index) else "boss"
+	var ch := index / 10
+	if scenes_seen.has(ch):
+		return ""
+	for k in range(ch * 10, ch * 10 + 10):
+		if done.has(k):
+			return ""
+	return "chapter"
+
+
+func _play_scene(kind: String) -> void:
+	var ch := index / 10
+	scene = SceneIntro.new()
+	if kind == "boss":
+		scene.setup(ch, int(level.order["boss"]), texts.ui("boss_title"), String(texts.client(level.order)["name"]))
+	else:
+		scenes_seen.append(ch)
+		save_progress()
+		var name: String = texts.ui_list("chapters")[ch]
+		var n: int = ch - Tour.chapters(Tour.city_of(index), levels.size()).x + 1  # в каждом городе — с первой
+		scene.setup(ch, -1, texts.ui("chapter_title", {"n": n, "name": name}).get_slice(" · ", 0), name)
+	scene.finished.connect(func():
+		scene = null
+		_order_entered()
+		_contextual_coach())
+	add_child(scene)
+
+
+func _drop_scene() -> void:
+	if scene != null and is_instance_valid(scene):
+		scene.abort()
+	scene = null
+
+
+## Заказ открылся перед игроком: лёд объяснить, босса представить. После сценки, если она была.
+func _order_entered() -> void:
 	# Подсказку про лёд — только когда заказ на экране. При запуске игры текущий заказ
 	# грузится под меню, и подсказка всплывала на главной (1.0.11), а в заказе её уже не было.
 	if not start_ice.is_empty() and not settings.get("seen_ice", false) and order_on_screen():
@@ -1199,6 +1266,7 @@ func _load_current() -> void:
 	# если игра запускалась на заказе босса.
 	if level.order.has("boss") and daily_key == "" and not _boss_seen.has(index) and order_on_screen():
 		_boss_seen[index] = true
+		_boss_wait = true
 		_after(0.3 if popup_delay > 0.0 else 0.0, _show_boss)
 
 
