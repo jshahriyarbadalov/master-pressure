@@ -490,6 +490,10 @@
    "tap_min": "На кране со звездой {v}, а клиенту нужно {n}. Дай этому крану путь короче."
   },
   "lang_auto": "Как в телефоне",
+  "pgs_sign_in": "Войти в Play Games",
+  "pgs_achievements": "Достижения",
+  "pgs_failed": "Не удалось войти в Play Games",
+  "pgs_restored": "Прогресс восстановлен из облака",
   "set_scenes": "Сценки: {v}",
   "shop_boards": "Фон"
  },

@@ -7,6 +7,8 @@ export_credentials.cfg
 build/
 # OS
 .DS_Store
+# Android Studio
+.idea/
 .godot-bin/
 
 # шаблон Gradle-сборки Android ставится в CI
