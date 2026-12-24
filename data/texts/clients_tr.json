@@ -372,7 +372,11 @@
    "pink": "Pembe",
    "lime": "Misket",
    "goldwater": "Altın sarısı",
-   "frost": "Ayaz"
+   "frost": "Ayaz",
+   "steel": "Çelik",
+   "sky": "Gökyüzü",
+   "sand": "Kum",
+   "night": "Gece"
   },
   "tut_tank": "Bu depo. Su buradan geliyor.",
   "tut_tap": "Bu müşterinin musluğu. Suyu buraya ulaştırmak gerekiyor.",
@@ -490,7 +494,8 @@
   "pgs_achievements": "Başarılar",
   "pgs_failed": "Play Games'e giriş yapılamadı",
   "pgs_restored": "İlerleme buluttan geri yüklendi",
-  "set_scenes": "Sahneler: {v}"
+  "set_scenes": "Sahneler: {v}",
+  "shop_boards": "Arka plan"
  },
  "secret": {
   "master": {

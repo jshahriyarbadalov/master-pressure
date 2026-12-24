@@ -372,7 +372,11 @@
    "pink": "Çəhrayı",
    "lime": "Laym",
    "goldwater": "Qızılı",
-   "frost": "Şaxtalı"
+   "frost": "Şaxtalı",
+   "steel": "Polad",
+   "sky": "Səma",
+   "sand": "Qum",
+   "night": "Gecə"
   },
   "tut_tank": "Bu çəndir. Su buradan gəlir.",
   "tut_tap": "Bu müştərinin kranıdır. Suyu bura çatdırmaq lazımdır.",
@@ -490,7 +494,8 @@
   "pgs_achievements": "Nailiyyətlər",
   "pgs_failed": "Play Games-ə daxil olmaq alınmadı",
   "pgs_restored": "İrəliləyiş buluddan bərpa olundu",
-  "set_scenes": "Səhnələr: {v}"
+  "set_scenes": "Səhnələr: {v}",
+  "shop_boards": "Fon"
  },
  "secret": {
   "master": {

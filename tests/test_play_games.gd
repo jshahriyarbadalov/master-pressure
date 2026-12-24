@@ -238,3 +238,18 @@ func test_store_texts() -> bool:
 		check(int(x["points"]) % 5 == 0 and int(x["points"]) in range(5, 201), "очки: " + x["key"])
 	check(sum <= 1000, "всего очков %d" % sum)
 	return ok()
+
+
+## T-84 + T-83: бесплатные фоны есть у всех и покупкой не считаются; купленный фон переезжает через облако.
+func test_boards_and_cloud() -> bool:
+	check(not Achievements.unlocked({"done": {}, "owned": ["copper", "blue", "steel", "night"]}).has("shop_1"), "бесплатные фоны — не покупка")
+	check(Achievements.unlocked({"done": {}, "owned": ["sky"]}).has("shop_1"), "купленный фон — покупка")
+	var m := _make(FakeApi.new())
+	m.apply_cloud({"uid": "old", "rev": 40, "index": 5, "money": 10, "done": {"0": 1}, "daily": {}, "owned": ["copper", "blue", "sky"],
+		"look": {"pipe": "copper", "water": "blue", "board": "sky"}})
+	check(m.owned.has("sky") and m.owned.has("steel") and m.owned.has("night"), "купленный и бесплатные фоны на месте")
+	check_eq(load("res://game/ui/game_theme.gd").board, "sky", "выбранный фон включился сразу")
+	m.look["board"] = "steel"
+	m.apply_look()
+	m.free()
+	return ok()

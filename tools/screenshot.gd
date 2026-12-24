@@ -42,6 +42,13 @@ func _initialize() -> void:
 		main.set_lang(String(a["lang"]))
 	if a.has("store"):
 		main.show_debug = false  # как в релизе: без строки с seed
+	for k in ["pipe", "water", "board"]:  # --board sky --pipe gold --water mint: вид из Мастерской
+		if a.has(k):
+			main.owned.append(String(a[k]))
+			main.look[k] = String(a[k])
+	main.apply_look()
+	if a.has("tab"):  # --menu shop --tab board: вкладка Мастерской
+		main.menu.shop_tab = String(a["tab"])
 	if a.has("menu"):
 		if not a.has("done"):
 			main.done = {0: 2, 1: 1, 2: 1}  # для картинки: пара выполненных заказов
