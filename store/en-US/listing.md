@@ -4,7 +4,7 @@
 Pipe Pressure
 
 ## Short description (≤ 80)
-Rotate pipes, keep the pressure up and fix your clients' orders. No ads.
+Rotate pipes, keep the pressure up and fix your clients' orders.
 
 ## Full description (≤ 4000)
 You're the plumber on call. The phone rings: the kitchen tap barely drips, water won't reach the ninth floor, the studio tap hums on the recording. You arrive, look at the pipes — and start turning.
@@ -36,7 +36,7 @@ Every level is checked by a solver: a solution always exists, and the minimum nu
 • One-handed play: all buttons at the bottom, left-handed mode
 • Four languages: English, Azerbaijani, Russian, Turkish
 • Achievements and cloud saves with Google Play Games
-• No ads, playable offline
+• Playable offline
 
 ## Graphics
 - Icon 512×512: `store/icon_512.png`

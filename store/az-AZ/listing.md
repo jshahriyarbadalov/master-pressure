@@ -4,7 +4,7 @@
 Pipe Pressure
 
 ## Qısa təsvir (≤ 80)
-Boruları fırlat, təzyiqi saxla, müştəri sifarişlərini yerinə yetir. Reklamsız.
+Boruları fırlat, təzyiqi saxla, müştəri sifarişlərini yerinə yetir.
 
 ## Tam təsvir (≤ 4000)
 Sən çağırışa gələn ustasan. Telefon zəng çalır: mətbəxdə su güclə damır, doqquzuncu mərtəbəyə su çatmır, studiyada kran uğuldayır. Gəlirsən, borulara baxırsan — və fırlatmağa başlayırsan.
@@ -36,7 +36,7 @@ Hər səviyyə həlledici ilə yoxlanılıb: həll həmişə var, minimum fırla
 • Dörd dil: azərbaycan, rus, türk, ingilis
 • Bir əllə oyun: bütün düymələr aşağıdadır, solaxaylar üçün rejim var
 • Google Play Games ilə nailiyyətlər və buludda yadda saxlama
-• Reklam yoxdur, internetsiz də oynamaq olar
+• İnternetsiz də oynamaq olar
 
 ## Qrafika
 - İkon 512×512: `store/icon_512.png`

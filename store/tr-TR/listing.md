@@ -4,7 +4,7 @@
 Pipe Pressure
 
 ## Kısa açıklama (≤ 80)
-Boruları döndür, basıncı koru, müşteri siparişlerini tamamla. Reklamsız.
+Boruları döndür, basıncı koru, müşteri siparişlerini tamamla.
 
 ## Tam açıklama (≤ 4000)
 Sen çağrıya gelen bir ustasın. Telefon çalıyor: mutfakta su zor damlıyor, dokuzuncu kata su çıkmıyor, stüdyoda musluk uğulduyor. Gidiyorsun, borulara bakıyorsun — ve döndürmeye başlıyorsun.
@@ -36,7 +36,7 @@ Her seviye çözücüyle kontrol edildi: çözüm her zaman var, en az hamle say
 • Dört dil: Türkçe, Azerbaycanca, Rusça, İngilizce
 • Tek elle oyun: bütün düğmeler aşağıda, solaklar için mod var
 • Google Play Games ile başarılar ve bulutta kayıt
-• Reklam yok, internetsiz de oynanır
+• İnternetsiz de oynanır
 
 ## Grafik
 - Simge 512×512: `store/icon_512.png`
