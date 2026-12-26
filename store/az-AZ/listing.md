@@ -35,7 +35,8 @@ Hər səviyyə həlledici ilə yoxlanılıb: həll həmişə var, minimum fırla
 • Piksel qrafika, səs və titrəmə
 • Dörd dil: azərbaycan, rus, türk, ingilis
 • Bir əllə oyun: bütün düymələr aşağıdadır, solaxaylar üçün rejim var
-• Reklam yoxdur, internet lazım deyil, məlumat toplanmır
+• Google Play Games ilə nailiyyətlər və buludda yadda saxlama
+• Reklam yoxdur, internetsiz də oynamaq olar
 
 ## Qrafika
 - İkon 512×512: `store/icon_512.png`
