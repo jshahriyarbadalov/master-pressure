@@ -94,7 +94,7 @@ var sound_on := true
 var vibration_on := true
 ## Тесты и скриншоты могут скрыть строку отладки и в отладочной сборке.
 var show_debug := true
-var settings := {"sound": true, "vibration": true, "left_hand": false, "seen_howto": false, "lang": "", "scenes": true}
+var settings := {"sound": true, "vibration": true, "left_hand": false, "seen_howto": false, "lang": "", "scenes": true, "seen_ice": false}
 var done := {}             ## индекс уровня -> 1 выполнен, 2 выполнен с премией
 var pgs: PlayGames = null  ## вход, достижения, облако (T-55, T-58)
 var save_uid := ""         ## метка этой установки игры
@@ -1318,6 +1318,7 @@ func _order_entered() -> void:
 	# грузится под меню, и подсказка всплывала на главной (1.0.11), а в заказе её уже не было.
 	if not start_ice.is_empty() and not settings.get("seen_ice", false) and order_on_screen():
 		settings["seen_ice"] = true  # T-52: один раз объяснить лёд
+		save_progress()  # сразу: игру могут закрыть, не сделав ни хода
 		show_toast(texts.ui("ice_tip"))
 	# Окно босса — тоже только когда заказ на экране: до 1.0.13 оно открывалось поверх главной,
 	# если игра запускалась на заказе босса.

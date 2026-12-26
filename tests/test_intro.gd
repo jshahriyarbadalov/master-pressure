@@ -128,3 +128,25 @@ func test_ice_tip_not_on_home() -> bool:
 	check(scene.settings.get("seen_ice", false), "в самом заказе подсказка показана")
 	scene.free()
 	return ok()
+
+
+## 1.0.15: подсказка про лёд показывалась после каждого запуска — флаг не сохранялся сразу
+## и не читался: при загрузке берутся только ключи, которые есть в settings по умолчанию.
+func test_ice_tip_once_after_restart() -> bool:
+	var a := _make()
+	a.save_path = "user://test_progress_ice.json"
+	a.settings["scenes"] = false
+	a.settings["seen_ice"] = false
+	var ice_i := 0
+	while Array(a.levels[ice_i].get("meta", {}).get("ice", [])).is_empty():
+		ice_i += 1
+	a._on_play_requested(ice_i)
+	check(a.settings["seen_ice"], "первый заказ со льдом — подсказка показана")
+	a.free()
+	var b := _make()  # новый запуск игры
+	b.settings["seen_ice"] = false
+	b.save_path = "user://test_progress_ice.json"
+	b._load_progress(b.levels.size())
+	check(b.settings.get("seen_ice", false), "после перезапуска подсказка про лёд не повторяется")
+	b.free()
+	return ok()
