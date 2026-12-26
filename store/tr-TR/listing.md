@@ -35,7 +35,8 @@ Her seviye çözücüyle kontrol edildi: çözüm her zaman var, en az hamle say
 • Ses ve titreşim
 • Dört dil: Türkçe, Azerbaycanca, Rusça, İngilizce
 • Tek elle oyun: bütün düğmeler aşağıda, solaklar için mod var
-• Reklam yok, internet gerekmez, veri toplanmaz
+• Google Play Games ile başarılar ve bulutta kayıt
+• Reklam yok, internetsiz de oynanır
 
 ## Grafik
 - Simge 512×512: `store/icon_512.png`

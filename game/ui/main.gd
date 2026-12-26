@@ -29,6 +29,8 @@ const Sfx = preload("res://game/ui/sfx.gd")
 const Menu = preload("res://game/ui/menu.gd")
 const StudioIntro = preload("res://game/ui/studio_intro.gd")
 const Tour = preload("res://game/logic/tour.gd")
+const PlayGames = preload("res://game/ui/play_games.gd")
+const CloudMerge = preload("res://game/logic/cloud_merge.gd")
 
 ## Высота нижней панели. Экран — 720 px по ширине, на телефоне это ≈ 411 dp,
 ## так что 1 px ≈ 0,57 dp и кнопка 84 px ≈ 48 dp (минимум для пальца).
@@ -92,8 +94,11 @@ var sound_on := true
 var vibration_on := true
 ## Тесты и скриншоты могут скрыть строку отладки и в отладочной сборке.
 var show_debug := true
-var settings := {"sound": true, "vibration": true, "left_hand": false, "seen_howto": false, "lang": "", "scenes": true}
+var settings := {"sound": true, "vibration": true, "left_hand": false, "seen_howto": false, "lang": "", "scenes": true, "seen_ice": false}
 var done := {}             ## индекс уровня -> 1 выполнен, 2 выполнен с премией
+var pgs: PlayGames = null  ## вход, достижения, облако (T-55, T-58)
+var save_uid := ""         ## метка этой установки игры
+var save_rev := 0          ## номер сохранения, растёт
 var menu: Menu
 var btn_menu: Button
 var _players: Array[AudioStreamPlayer] = []
@@ -182,6 +187,15 @@ func _ready() -> void:
 	menu.play_requested.connect(_on_play_requested)
 	menu.open("home")
 	_maybe_tutorial.call_deferred()
+	pgs = PlayGames.new()
+	add_child(pgs)
+	pgs.state = save_dict
+	pgs.cloud_loaded.connect(apply_cloud)
+	pgs.sign_in_failed.connect(func(): show_toast(texts.ui("pgs_failed")))
+	pgs.changed.connect(func():
+		if menu.visible and menu.screen == "settings":
+			menu._rebuild())
+	pgs.start()
 	# Заставка студии — только при настоящем запуске игры. Тесты и tools/screenshot.gd
 	# кладут сцену в дерево сами (current_scene у них пустой) и заставку не ждут.
 	if is_inside_tree() and get_tree().current_scene == self:
@@ -323,35 +337,42 @@ func _load_progress(n: int) -> int:
 		return 0
 	var d = JsonIo.read(save_path)
 	if d is Dictionary:
-		money = int(d.get("money", 0))
-		done = {}
-		for k in d.get("done", {}):
-			done[int(k)] = int(d["done"][k])
-		daily = d.get("daily", {})
-		perfect = int(d.get("perfect", 0))
-		gold = bool(d.get("gold", false))
-		owned = Array(d.get("owned", owned))
-		for id in Shop.free_ids():  # новое бесплатное (фоны, 1.0.14) — и в старых сохранениях
-			if not owned.has(id):
-				owned.append(id)
-		seen_coach = Array(d.get("seen_coach", []))
-		valves = Array(d.get("valves", [])).map(func(v): return int(v))
-		chapters_done = Array(d.get("chapters_done", [])).map(func(v): return int(v))
-		scenes_seen = Array(d.get("scenes_seen", [])).map(func(v): return int(v))
-		tickets = Array(d.get("tickets", [])).map(func(v): return String(v))
-		city = String(d.get("city", "baku"))
-		if not has_ticket(city):
-			city = "baku"
-		var lk: Dictionary = d.get("look", {})
-		for k in look:
-			if lk.has(k) and owned.has(lk[k]):
-				look[k] = String(lk[k])
-		var st: Dictionary = d.get("settings", {})
-		for k in settings:
-			if st.has(k):
-				settings[k] = String(st[k]) if k == "lang" else bool(st[k])
+		_apply_save(d)
 		return clampi(int(d.get("index", 0)), 0, maxi(0, n - 1))
 	return 0
+
+
+## Разложить сохранение (файл или облако) по полям. index — отдельно, у вызывающего.
+func _apply_save(d: Dictionary) -> void:
+	save_uid = String(d.get("uid", save_uid))
+	save_rev = int(d.get("rev", save_rev))
+	money = int(d.get("money", 0))
+	done = {}
+	for k in d.get("done", {}):
+		done[int(k)] = int(d["done"][k])
+	daily = d.get("daily", {})
+	perfect = int(d.get("perfect", 0))
+	gold = bool(d.get("gold", false))
+	owned = Array(d.get("owned", owned))
+	for id in Shop.free_ids():  # новое бесплатное (фоны, 1.0.14) — и в старых сохранениях
+		if not owned.has(id):
+			owned.append(id)
+	seen_coach = Array(d.get("seen_coach", []))
+	valves = Array(d.get("valves", [])).map(func(v): return int(v))
+	chapters_done = Array(d.get("chapters_done", [])).map(func(v): return int(v))
+	scenes_seen = Array(d.get("scenes_seen", [])).map(func(v): return int(v))
+	tickets = Array(d.get("tickets", [])).map(func(v): return String(v))
+	city = String(d.get("city", "baku"))
+	if not has_ticket(city):
+		city = "baku"
+	var lk: Dictionary = d.get("look", {})
+	for k in look:
+		if lk.has(k) and owned.has(lk[k]):
+			look[k] = String(lk[k])
+	var st: Dictionary = d.get("settings", {})
+	for k in settings:
+		if st.has(k):
+			settings[k] = String(st[k]) if k == "lang" else bool(st[k])
 
 
 ## Язык: из настроек, а если не выбран — язык телефона.
@@ -473,10 +494,42 @@ func hint() -> bool:
 
 
 func save_progress() -> void:
+	save_rev += 1
+	JsonIo.write(save_path, save_dict())
+	if pgs != null:
+		pgs.progress_saved()
+
+
+## Всё сохранение одним словарём: в файл, в облако и для достижений.
+func save_dict() -> Dictionary:
+	if save_uid == "":
+		save_uid = "%08x%08x" % [randi(), randi()]
 	var dd := {}
 	for k in done:
 		dd[str(k)] = done[k]
-	JsonIo.write(save_path, {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold, "owned": owned, "look": look, "seen_coach": seen_coach, "valves": valves, "chapters_done": chapters_done, "scenes_seen": scenes_seen, "tickets": tickets, "city": city})
+	return {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold, "owned": owned, "look": look, "seen_coach": seen_coach, "valves": valves, "chapters_done": chapters_done, "scenes_seen": scenes_seen, "tickets": tickets, "city": city, "uid": save_uid, "rev": save_rev}
+
+
+## Пришло облачное сохранение (другой телефон или переустановка): взять лучшее из двух.
+func apply_cloud(cloud: Dictionary) -> void:
+	var local := save_dict()
+	if not CloudMerge.needed(local, cloud):
+		return
+	var had := done.size()
+	var all := CloudMerge.merge(local, cloud)
+	_apply_save(all)
+	save_uid = String(local["uid"])
+	# заказ на экране не подменяем: иначе оплата ушла бы другому заказу
+	if menu.visible:
+		index = clampi(int(all.get("index", index)), 0, maxi(0, levels.size() - 1))
+	apply_settings()
+	save_progress()
+	if level != null:
+		_update_info()
+	if menu.visible and menu.screen != "challenge":  # там игрок может вводить код
+		menu._rebuild()
+	if done.size() > had:
+		show_toast(texts.ui("pgs_restored"))
 
 
 ## --- для меню ---
@@ -1265,6 +1318,7 @@ func _order_entered() -> void:
 	# грузится под меню, и подсказка всплывала на главной (1.0.11), а в заказе её уже не было.
 	if not start_ice.is_empty() and not settings.get("seen_ice", false) and order_on_screen():
 		settings["seen_ice"] = true  # T-52: один раз объяснить лёд
+		save_progress()  # сразу: игру могут закрыть, не сделав ни хода
 		show_toast(texts.ui("ice_tip"))
 	# Окно босса — тоже только когда заказ на экране: до 1.0.13 оно открывалось поверх главной,
 	# если игра запускалась на заказе босса.

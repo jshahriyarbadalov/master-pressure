@@ -35,7 +35,8 @@ Every level is checked by a solver: a solution always exists, and the minimum nu
 • Pixel art, sound and vibration
 • One-handed play: all buttons at the bottom, left-handed mode
 • Four languages: English, Azerbaijani, Russian, Turkish
-• No ads, no internet, no data collection
+• Achievements and cloud saves with Google Play Games
+• No ads, playable offline
 
 ## Graphics
 - Icon 512×512: `store/icon_512.png`
