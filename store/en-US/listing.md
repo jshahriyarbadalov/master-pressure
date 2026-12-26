@@ -36,7 +36,6 @@ Every level is checked by a solver: a solution always exists, and the minimum nu
 • One-handed play: all buttons at the bottom, left-handed mode
 • Four languages: English, Azerbaijani, Russian, Turkish
 • Achievements and cloud saves with Google Play Games
-• Playable offline
 
 ## Graphics
 - Icon 512×512: `store/icon_512.png`

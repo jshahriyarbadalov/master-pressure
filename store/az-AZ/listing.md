@@ -36,7 +36,6 @@ Hər səviyyə həlledici ilə yoxlanılıb: həll həmişə var, minimum fırla
 • Dörd dil: azərbaycan, rus, türk, ingilis
 • Bir əllə oyun: bütün düymələr aşağıdadır, solaxaylar üçün rejim var
 • Google Play Games ilə nailiyyətlər və buludda yadda saxlama
-• İnternetsiz də oynamaq olar
 
 ## Qrafika
 - İkon 512×512: `store/icon_512.png`
