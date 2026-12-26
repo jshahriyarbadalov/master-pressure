@@ -49,7 +49,7 @@ Pipe Pressure
 Сайт: https://github.com/jshahriyarbadalov/pipe-pressure-privacy
 
 ## Политика конфиденциальности (URL)
-https://github.com/jshahriyarbadalov/pipe-pressure-privacy
+https://jshahriyarbadalov.github.io/pipe-pressure-privacy/
 
 ## Графика
 - Значок 512×512: `store/icon_512.png`
