@@ -11,6 +11,7 @@ var series := 0       ## --frames N: снять N кадров (out_000.png …)
 var every := 3        ## --every K: каждый K-й кадр
 var taps := []        ## --taps "i,j,k": касания по ходу съёмки (для анимации поворота)
 var menu_screen := ""
+var open_helper := false
 
 
 func _initialize() -> void:
@@ -77,6 +78,14 @@ func _initialize() -> void:
 	if a.has("money"):  # кошелёк для кадра (подсказка активна при ≥ 20)
 		main.money = int(a["money"])
 		main._update_info()
+	if a.has("helper"):  # --helper 1: панель мастера; --helper ad: с кнопкой ролика (T-90), --paid N: уже куплено ходов
+		if String(a["helper"]) == "ad":
+			var fake := FakeAds.new()
+			main.ads.start(fake, load("res://game/logic/ads_config.gd").TEST_IDS)
+			main.ads._on_consent(true, true)
+			main.ads._on_loaded()
+			main.hint_paid = {str(main.index): int(a.get("paid", 0))}
+		open_helper = true  # на третьем кадре, как от нажатия игрока
 	if a.has("toast"):  # всплывающая строка, например --toast not_enough
 		main.show_toast(main.texts.ui(String(a["toast"]), {"n": 55, "k": 2, "name": "Баку"}))
 	if a.has("almost"):
@@ -134,6 +143,8 @@ func _initialize() -> void:
 
 func _process(_delta: float) -> bool:
 	frames += 1
+	if frames == 3 and open_helper:
+		main.ask_master()
 	if frames == 1 and menu_screen != "":
 		main.menu.open(menu_screen)
 	if frames == 2 and not main.show_debug:
@@ -155,3 +166,17 @@ func _process(_delta: float) -> bool:
 		print("saved ", out, " ", img.get_size())
 		return true
 	return false
+
+
+## Заглушка плагина рекламы для кадров.
+class FakeAds extends RefCounted:
+	signal consent_checked(can, privacy)
+	signal ad_loaded
+	signal ad_load_failed(code, msg)
+	signal ad_rewarded
+	signal ad_closed
+	signal ad_show_failed(msg)
+	func start(_unit: String) -> void: pass
+	func load() -> void: pass
+	func show() -> void: pass
+	func show_privacy_options() -> void: pass

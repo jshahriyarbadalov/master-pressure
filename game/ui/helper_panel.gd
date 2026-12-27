@@ -9,12 +9,14 @@ const UiStyle = preload("res://game/ui/ui_style.gd")
 const Face = preload("res://game/ui/face.gd")
 
 signal move_pressed
+signal ad_pressed
 
 const BTN_H := 92.0
 const PAD := 20.0
 
 var btn_ok: Button
 var btn_move: Button
+var btn_ad: Button     ## «Бесплатно за ролик» (T-90) — видна, только когда ролик готов
 var name_l: Label
 var text_l: Label
 var note_l: Label
@@ -28,6 +30,8 @@ func _init() -> void:
 	text_l = _label(26, UiStyle.col("ink"))
 	text_l.autowrap_mode = TextServer.AUTOWRAP_WORD
 	text_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	# без этого надпись помнит высоту прежнего текста, и новый совет уезжает под кнопки (T-90)
+	text_l.clip_text = true
 	note_l = _label(17, UiStyle.col("ink_dim"))
 	note_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	resized.connect(relayout)
@@ -43,18 +47,22 @@ func _label(fs: int, col: Color) -> Label:
 
 
 ## Кнопки делает main (общая фабрика с «живым» нажатием), панель их только расставляет.
-func setup(ok: Button, move: Button) -> void:
+func setup(ok: Button, move: Button, ad: Button) -> void:
 	btn_ok = ok
 	btn_move = move
-	for b in [ok, move]:
+	btn_ad = ad
+	btn_ad.visible = false
+	for b in [ok, move, ad]:
 		if b.get_parent() != null:
 			b.get_parent().remove_child(b)
+		b.clip_text = true  # ширину задаёт панель, а не длина подписи; шрифт подгонит UiStyle.fit
 		add_child(b)
 	ok.pressed.connect(close)
 	move.pressed.connect(func(): move_pressed.emit())
+	ad.pressed.connect(func(): ad_pressed.emit())
 
 
-func open(who: String, text: String, ok_text: String, move_text: String, note: String, can_move: bool) -> void:
+func open(who: String, text: String, ok_text: String, move_text: String, note: String, can_move: bool, ad_text := "") -> void:
 	name_l.text = who
 	text_l.text = text
 	note_l.text = note
@@ -63,6 +71,11 @@ func open(who: String, text: String, ok_text: String, move_text: String, note: S
 	btn_move.disabled = not can_move
 	UiStyle.apply(btn_ok, "primary", "", 30)
 	UiStyle.apply(btn_move, "hint", "", 28)
+	btn_ad.visible = ad_text != ""
+	btn_ad.text = ad_text
+	UiStyle.apply(btn_ad, "primary", "", 28)
+	if btn_ad.visible:
+		UiStyle.apply(btn_ok, "normal", "", 28)
 	visible = true
 	_t0 = _now()
 	relayout()
@@ -79,11 +92,20 @@ func relayout() -> void:
 	var y := size.y - PAD - BTN_H
 	var w := size.x - 2 * (PAD + 14)
 	var okw := floorf(w * 0.40)
-	btn_ok.position = Vector2(PAD + 14, y)
+	var x0 := PAD + 14
+	if btn_ad.visible:  # три кнопки в ряд: «Понятно», ход за монеты, ход за ролик
+		okw = floorf(w * 0.25)
+		var mw := floorf((w - okw - 24) * 0.47)
+		btn_move.position = Vector2(x0 + okw + 12, y)
+		btn_move.size = Vector2(mw, BTN_H)
+		btn_ad.position = Vector2(x0 + okw + mw + 24, y)
+		btn_ad.size = Vector2(w - okw - mw - 24, BTN_H)
+	else:
+		btn_move.position = Vector2(x0 + okw + 14, y)
+		btn_move.size = Vector2(w - okw - 14, BTN_H)
+	btn_ok.position = Vector2(x0, y)
 	btn_ok.size = Vector2(okw, BTN_H)
-	btn_move.position = Vector2(PAD + 14 + okw + 14, y)
-	btn_move.size = Vector2(w - okw - 14, BTN_H)
-	for b in [btn_ok, btn_move]:
+	for b in [btn_ok, btn_move, btn_ad]:
 		UiStyle.fit(b)
 	var x := 186.0
 	name_l.position = Vector2(x, 22)

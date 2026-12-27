@@ -690,7 +690,10 @@ func _build_settings() -> void:
 	var learn: Variant = how
 	if game.pgs != null and game.pgs.available():  # Play Games — только в сборке из Google Play
 		learn = [how, _button(_t("pgs_achievements" if game.pgs.signed_in else "pgs_sign_in"), func(): game.pgs.press())]
-	_stack([lang, snd, vib, hand, scn, learn, reset, back])
+	var last: Variant = reset
+	if game.ads != null and game.ads.privacy_required:  # Google требует эту кнопку в Европе
+		last = [reset, _button(_t("ads_privacy"), func(): game.ads.open_privacy())]
+	_stack([lang, snd, vib, hand, scn, learn, last, back])
 
 
 ## «Как играть»: показывается при первом запуске и из настроек.

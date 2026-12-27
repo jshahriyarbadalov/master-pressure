@@ -31,6 +31,8 @@ const StudioIntro = preload("res://game/ui/studio_intro.gd")
 const Tour = preload("res://game/logic/tour.gd")
 const PlayGames = preload("res://game/ui/play_games.gd")
 const CloudMerge = preload("res://game/logic/cloud_merge.gd")
+const Ads = preload("res://game/ui/ads.gd")
+const HintPrice = preload("res://game/logic/hint_price.gd")
 
 ## Высота нижней панели. Экран — 720 px по ширине, на телефоне это ≈ 411 dp,
 ## так что 1 px ≈ 0,57 dp и кнопка 84 px ≈ 48 dp (минимум для пальца).
@@ -52,7 +54,12 @@ var won := false
 var moves := 0        ## поворотов: касание +1, «Отменить» −1, «Заново» — 0
 var money := 0        ## кошелёк мастера, сохраняется
 var paid := false     ## оплата за текущий заказ уже начислена
-const HINT_COST := 20 ## цена подсказки мастера, монет
+const HINT_COST := 20 ## цена хода мастера, пока рекламы в игре нет (T-90: с рекламой — hint_cost())
+const ADS_AFTER := 10  ## столько заказов игрок проходит без рекламы и с постоянной ценой подсказки
+const ADS_PER_DAY := 5 ## роликов в день
+var hint_paid := {}    ## заказ -> сколько ходов мастера в нём куплено; «Заново» не сбрасывает
+var ads_day := {}      ## {day, n} — роликов за сегодня
+var _quote := -1       ## цена на кнопке открытой панели мастера: сколько показали, столько и возьмём
 var hint_used := false ## в этом заказе брали подсказку — премии не будет
 var _sols := []        ## решения текущего уровня (Order.analyze) — считаются при первой подсказке
 var daily_key := ""    ## "" — кампания; иначе дата заказа дня, который сейчас играется
@@ -97,6 +104,7 @@ var show_debug := true
 var settings := {"sound": true, "vibration": true, "left_hand": false, "seen_howto": false, "lang": "", "scenes": true, "seen_ice": false}
 var done := {}             ## индекс уровня -> 1 выполнен, 2 выполнен с премией
 var pgs: PlayGames = null  ## вход, достижения, облако (T-55, T-58)
+var ads: Ads = null        ## ролик за подсказку (T-90); без плагина выключен
 var save_uid := ""         ## метка этой установки игры
 var save_rev := 0          ## номер сохранения, растёт
 var menu: Menu
@@ -160,8 +168,14 @@ func _ready() -> void:
 	btn_next = _icon_button("hint", _next_or_hint)
 	helper = HelperPanel.new()
 	add_child(helper)
-	helper.setup(_button("", func(): board.marks = []), _button("", func(): pass))
+	helper.setup(_button("", func(): board.marks = []), _button("", func(): pass), _button("", func(): pass))
 	helper.move_pressed.connect(hint)
+	helper.ad_pressed.connect(hint_by_ad)
+	ads = Ads.new()
+	add_child(ads)
+	ads.rewarded.connect(_on_ad_rewarded)
+	ads.failed.connect(func(): show_toast(texts.ui("ads_failed")))
+	ads.start()
 	_apply_lang_texts()
 	resized.connect(_layout)
 	_layout()
@@ -193,6 +207,9 @@ func _ready() -> void:
 	pgs.cloud_loaded.connect(apply_cloud)
 	pgs.sign_in_failed.connect(func(): show_toast(texts.ui("pgs_failed")))
 	pgs.changed.connect(func():
+		if menu.visible and menu.screen == "settings":
+			menu._rebuild())
+	ads.changed.connect(func():
 		if menu.visible and menu.screen == "settings":
 			menu._rebuild())
 	pgs.start()
@@ -283,7 +300,7 @@ func _draw_bar_extras(b: Button) -> void:
 	sb.set_corner_radius_all(16)
 	sb.anti_aliasing = true
 	b.draw_style_box(sb, r)
-	var col := GameTheme.c("text") if money >= HINT_COST else GameTheme.c("danger")
+	var col := GameTheme.c("text") if money >= hint_cost() else GameTheme.c("danger")
 	b.draw_string(font, Vector2(r.position.x + 11, r.position.y + 23), price, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 
 
@@ -362,6 +379,10 @@ func _apply_save(d: Dictionary) -> void:
 	chapters_done = Array(d.get("chapters_done", [])).map(func(v): return int(v))
 	scenes_seen = Array(d.get("scenes_seen", [])).map(func(v): return int(v))
 	tickets = Array(d.get("tickets", [])).map(func(v): return String(v))
+	hint_paid = {}
+	for k in d.get("hint_paid", {}):
+		hint_paid[String(k)] = int(d["hint_paid"][k])
+	ads_day = {"day": String(d["ads_day"].get("day", "")), "n": int(d["ads_day"].get("n", 0))} if d.get("ads_day") is Dictionary else {}
 	city = String(d.get("city", "baku"))
 	if not has_ticket(city):
 		city = "baku"
@@ -449,21 +470,77 @@ func ask_master() -> bool:
 	if a.is_empty():
 		return false
 	board.marks = a["cells"]
+	if ads_on():
+		ads.wake()  # ролик мог устареть, пока игрок думал
+	_quote = hint_cost()
+	var ad := can_watch_ad()
 	helper.open(texts.ui("helper_name"), texts.advice(a), texts.ui("btn_ok"),
-		texts.ui("helper_move", {"cost": HINT_COST}), texts.ui("helper_note"), money >= HINT_COST)
+		texts.ui("helper_move_short" if ad else "helper_move", {"cost": _quote}), texts.ui("helper_note"), money >= _quote,
+		texts.ui("helper_ad") if ad else "")
 	play("plink")
 	return true
 
 
 func close_helper() -> void:
+	_quote = -1
 	helper.close()
 	board.marks = []
 
 
-## Второй уровень — ход мастера: за HINT_COST монет одна труба встаёт как в ближайшем решении,
+## ---------- Цена хода мастера и ролик вместо монет (T-90) ----------
+
+## Заказ, в котором считаем купленные ходы: номер в кампании или ключ заказа дня / вызова.
+func _hint_key() -> String:
+	return daily_key if daily_key != "" else str(index)
+
+
+## Реклама есть в сборке, и игрок уже не новичок (в проверочной сборке — сразу).
+func ads_on() -> bool:
+	return ads != null and ads.enabled() and (done.size() >= ADS_AFTER or OS.has_feature(Ads.Config.TEST_FEATURE))
+
+
+func ads_today() -> int:
+	return int(ads_day.get("n", 0)) if String(ads_day.get("day", "")) == Daily.today_key() else 0
+
+
+func can_watch_ad() -> bool:
+	return ads_on() and ads_today() < ADS_PER_DAY and ads.ready_to_show()
+
+
+## Цена следующего хода. Растёт, только если вместо монет можно посмотреть ролик (или дневные
+## ролики уже кончились): без сети и там, где рекламы нет, остаётся начальной для города.
+func hint_cost() -> int:
+	if not ads_on():
+		return HINT_COST
+	var c := "baku" if daily_key != "" else Tour.city_of(index)
+	var grows: bool = ads.reachable() or ads_today() >= ADS_PER_DAY
+	return HintPrice.price(c, int(hint_paid.get(_hint_key(), 0)) if grows else 0)
+
+
+func hint_by_ad() -> bool:
+	if level == null or won or level.order.is_empty() or tut_lesson >= 0 or not can_watch_ad():
+		return false
+	return ads.show_rewarded()
+
+
+## Ролик досмотрен: ход мастера бесплатно. Ходить некуда — отдаём монетами, награда не пропадает.
+func _on_ad_rewarded() -> void:
+	ads_day = {"day": Daily.today_key(), "n": ads_today() + 1}
+	if not _master_move(0):
+		money += hint_cost()
+		save_progress()
+		if level != null:
+			_update_info()
+
+
+## Второй уровень — ход мастера: за монеты (hint_cost) одна труба встаёт как в ближайшем решении,
 ## выполняющем условие клиента. Премия за этот заказ после подсказки не даётся.
 func hint() -> bool:
-	if level == null or won or level.order.is_empty() or money < HINT_COST or tut_lesson >= 0:
+	return _master_move(_quote if _quote >= 0 else hint_cost())
+
+
+func _master_move(cost: int) -> bool:
+	if level == null or won or level.order.is_empty() or money < cost or tut_lesson >= 0:
 		return false
 	if _sols.is_empty():
 		var stored: Array = _cur_dict().get("winners", [])
@@ -482,7 +559,9 @@ func hint() -> bool:
 		undo_stack.append(i)
 		moves += 1
 		guard += 1
-	money -= HINT_COST
+	money -= cost
+	if cost > 0 and ads_on():
+		hint_paid[_hint_key()] = int(hint_paid.get(_hint_key(), 0)) + 1
 	hint_used = true
 	board.animate_rotate(i)
 	board.highlight(i)
@@ -507,7 +586,7 @@ func save_dict() -> Dictionary:
 	var dd := {}
 	for k in done:
 		dd[str(k)] = done[k]
-	return {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold, "owned": owned, "look": look, "seen_coach": seen_coach, "valves": valves, "chapters_done": chapters_done, "scenes_seen": scenes_seen, "tickets": tickets, "city": city, "uid": save_uid, "rev": save_rev}
+	return {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold, "owned": owned, "look": look, "seen_coach": seen_coach, "valves": valves, "chapters_done": chapters_done, "scenes_seen": scenes_seen, "tickets": tickets, "city": city, "hint_paid": hint_paid, "ads_day": ads_day, "uid": save_uid, "rev": save_rev}
 
 
 ## Пришло облачное сохранение (другой телефон или переустановка): взять лучшее из двух.
@@ -636,6 +715,7 @@ func reset_progress() -> void:
 	tickets = []
 	city = "baku"
 	scenes_seen = []
+	hint_paid = {}
 	save_progress()
 	_load_current()
 
@@ -1251,6 +1331,8 @@ func _load_current() -> void:
 	won = false
 	paid = false
 	hint_used = false
+	if ads_on():
+		ads.wake()
 	_sols = []
 	_prev_ok = 0
 	_prev_hard_fail = false
@@ -1434,6 +1516,10 @@ func _refresh() -> void:
 		won = order_state["done"]
 		if won and not paid:
 			paid = true
+			hint_paid.erase(_hint_key())
+			for k in hint_paid.keys():  # брошенные заказы дня и вызовы не копим
+				if not String(k).is_valid_int():
+					hint_paid.erase(k)
 			var first := false
 			if daily_key != "":
 				first = not daily.has(daily_key)

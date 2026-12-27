@@ -23,7 +23,7 @@ window/stretch/aspect="expand"
 window/handheld/orientation=1
 
 [editor_plugins]
-enabled=PackedStringArray("res://addons/play_games/plugin.cfg")
+enabled=PackedStringArray("res://addons/play_games/plugin.cfg", "res://addons/pipe_ads/plugin.cfg")
 
 [rendering]
 renderer/rendering_method="gl_compatibility"
