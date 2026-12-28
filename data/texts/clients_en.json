@@ -475,6 +475,10 @@
   "helper_name": "The Master",
   "helper_move": "You do it · {cost} {coin}",
   "helper_note": "No bonus after the Master's move",
+  "helper_move_short": "Do it · {cost} {coin}",
+  "helper_ad": "Free with an ad",
+  "ads_failed": "The ad didn't open, your coins are safe",
+  "ads_privacy": "Ad settings",
   "advice": {
    "start": "Start at the tank: water comes out here. Turn this pipe to meet it.",
    "reach": "Water hasn't reached this tap. The nearest open end is here. Lead the water on from it.",

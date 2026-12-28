@@ -475,6 +475,10 @@
   "helper_name": "Usta",
   "helper_move": "Özün et · {cost} {coin}",
   "helper_note": "Usta özü edəndə mükafat olmur",
+  "helper_move_short": "Et · {cost} {coin}",
+  "helper_ad": "Reklamla pulsuz",
+  "ads_failed": "Reklam açılmadı, sikkələr yerindədir",
+  "ads_privacy": "Reklam ayarları",
   "advice": {
    "start": "Çəndən başla: su buraya çıxır. Borunu ona tərəf fırlat.",
    "reach": "Bu krana su çatmayıb. Ona ən yaxın açıq uc buradadır. Suyu buradan apar.",

@@ -475,6 +475,10 @@
   "helper_name": "Usta",
   "helper_move": "Sen yap · {cost} {coin}",
   "helper_note": "Usta yaparsa ödül olmaz",
+  "helper_move_short": "Yap · {cost} {coin}",
+  "helper_ad": "Reklamla ücretsiz",
+  "ads_failed": "Reklam açılmadı, paralar yerinde",
+  "ads_privacy": "Reklam ayarları",
   "advice": {
    "start": "Depodan başla: su buraya çıkıyor. Boruyu ona doğru döndür.",
    "reach": "Bu musluğa su ulaşmadı. Ona en yakın açık uç burada. Suyu buradan götür.",
