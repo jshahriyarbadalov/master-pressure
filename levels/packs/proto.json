@@ -13232,6 +13232,1102 @@
     "000112000130020002000000320001010000000000000000000000000000000",
     "000112000130020002120000330001010000000000000000000000000000000"
    ]
+  },
+  {
+   "H": 17,
+   "L": 2,
+   "h": 7,
+   "meta": {
+    "all_nodes": 6605,
+    "attempts": 1,
+    "campaign_slot": 121,
+    "connecting": 334,
+    "connecting_complete": true,
+    "difficulty": {
+     "all_bits": 53,
+     "connecting": 334,
+     "loop": 0,
+     "pass_ratio": 0.003,
+     "rotatable": 35,
+     "score": 15.22,
+     "solution_leaks": 0,
+     "solver_log": 2.455,
+     "taps": 2,
+     "tight_taps": 2,
+     "wet_bits": 15,
+     "wet_cells": 10,
+     "winners": 1
+    },
+    "h": 7,
+    "loop": false,
+    "seed": 19000,
+    "slack": 0,
+    "solution_leaks": 0,
+    "solver_nodes": 284,
+    "taps": 2,
+    "w": 6,
+    "winners": 1
+   },
+   "order": {
+    "bonus": {
+     "n": 8,
+     "type": "max_moves"
+    },
+    "client_id": 1280,
+    "min_moves": 7,
+    "more": 54,
+    "pay": 80
+   },
+   "outlets": [
+    3
+   ],
+   "rots": [
+    "100001",
+    "121130",
+    "131132",
+    "001303",
+    "233310",
+    "032233",
+    "013102"
+   ],
+   "rows": [
+    "LT.IXL",
+    "IIILLL",
+    "IIYIII",
+    "XIIIYL",
+    "YILCLS",
+    "TYIYLL",
+    "IILI.L"
+   ],
+   "solution": [
+    "200000",
+    "000000",
+    "000000",
+    "100130",
+    "300210",
+    "031331",
+    "111100"
+   ],
+   "taps": [
+    {
+     "req": 8,
+     "x": 0,
+     "y": 5
+    },
+    {
+     "req": 3,
+     "x": 1,
+     "y": 0
+    }
+   ],
+   "version": 1,
+   "w": 6,
+   "winners": [
+    "000000000000000000000000000210031330000000"
+   ]
+  },
+  {
+   "H": 20,
+   "L": 2,
+   "h": 8,
+   "meta": {
+    "all_nodes": 20001,
+    "attempts": 1,
+    "campaign_slot": 122,
+    "connecting": 1415,
+    "connecting_complete": false,
+    "difficulty": {
+     "all_bits": 65,
+     "connecting": 1415,
+     "loop": 0,
+     "pass_ratio": 0.002,
+     "rotatable": 41,
+     "score": 18.88,
+     "solution_leaks": 0,
+     "solver_log": 4.113,
+     "taps": 2,
+     "tight_taps": 2,
+     "wet_bits": 17,
+     "wet_cells": 10,
+     "winners": 3
+    },
+    "h": 8,
+    "loop": false,
+    "seed": 19118,
+    "slack": 0,
+    "solution_leaks": 0,
+    "solver_nodes": 12979,
+    "taps": 2,
+    "w": 6,
+    "winners": 3
+   },
+   "order": {
+    "bonus": {
+     "n": 9,
+     "type": "max_moves"
+    },
+    "client_id": 9331,
+    "hard": {
+     "n": 2,
+     "type": "max_tees"
+    },
+    "min_moves": 8,
+    "more": 55,
+    "pay": 90
+   },
+   "outlets": [
+    1
+   ],
+   "rots": [
+    "031001",
+    "323103",
+    "233320",
+    "101203",
+    "012021",
+    "223200",
+    "302000",
+    "032310"
+   ],
+   "rows": [
+    "IIISLY",
+    "LIYLLL",
+    "LLLILI",
+    "I.YI.Y",
+    "ILCIYI",
+    "LYYYLI",
+    "ITLTYI",
+    "XIIIYX"
+   ],
+   "solution": [
+    "000020",
+    "002130",
+    "002010",
+    "002000",
+    "022000",
+    "000200",
+    "003000",
+    "011100"
+   ],
+   "taps": [
+    {
+     "req": 9,
+     "x": 3,
+     "y": 6
+    },
+    {
+     "req": 3,
+     "x": 1,
+     "y": 6
+    }
+   ],
+   "version": 1,
+   "w": 6,
+   "winners": [
+    "000020000130000000000000002000000200003000000000",
+    "000020000130000000000000013000001200003000000000",
+    "000020000130000000000000013000001200000000000000"
+   ]
+  },
+  {
+   "H": 19,
+   "L": 2,
+   "h": 8,
+   "meta": {
+    "all_nodes": 12325,
+    "attempts": 1,
+    "campaign_slot": 123,
+    "connecting": 2000,
+    "connecting_complete": false,
+    "difficulty": {
+     "all_bits": 80,
+     "connecting": 2000,
+     "loop": 0,
+     "pass_ratio": 0.001,
+     "rotatable": 46,
+     "score": 20.21,
+     "solution_leaks": 0,
+     "solver_log": 3.345,
+     "taps": 3,
+     "tight_taps": 3,
+     "wet_bits": 16,
+     "wet_cells": 10,
+     "winners": 2
+    },
+    "h": 8,
+    "loop": false,
+    "seed": 19205,
+    "slack": 0,
+    "solution_leaks": 0,
+    "solver_nodes": 2211,
+    "taps": 3,
+    "w": 7,
+    "winners": 2
+   },
+   "order": {
+    "bonus": {
+     "n": 15,
+     "type": "max_moves"
+    },
+    "client_id": 9878,
+    "hard": {
+     "n": 10,
+     "type": "max_pipes"
+    },
+    "min_moves": 14,
+    "more": 56,
+    "pay": 100
+   },
+   "outlets": [
+    2
+   ],
+   "rots": [
+    "2300203",
+    "3130203",
+    "0232021",
+    "3000302",
+    "2300230",
+    "0022303",
+    "2200003",
+    "0002211"
+   ],
+   "rows": [
+    "II.SY.L",
+    "LILYCLL",
+    "YLILLYI",
+    "LLY.LXL",
+    "LITIIYL",
+    "YIYYLLL",
+    "LYITY.L",
+    "CTXILIL"
+   ],
+   "solution": [
+    "0000200",
+    "0013300",
+    "0301100",
+    "2120000",
+    "2000000",
+    "2023000",
+    "2010000",
+    "0001000"
+   ],
+   "taps": [
+    {
+     "req": 4,
+     "x": 1,
+     "y": 7
+    },
+    {
+     "req": 11,
+     "x": 2,
+     "y": 4
+    },
+    {
+     "req": 2,
+     "x": 3,
+     "y": 6
+    }
+   ],
+   "version": 1,
+   "w": 7,
+   "winners": [
+    "00000000013300000000001200000000000000000000100000000000",
+    "00000000012200000030001200000000000000000000100000000000"
+   ]
+  },
+  {
+   "H": 17,
+   "L": 2,
+   "h": 8,
+   "meta": {
+    "all_nodes": 18888,
+    "attempts": 1,
+    "campaign_slot": 124,
+    "connecting": 2000,
+    "connecting_complete": false,
+    "difficulty": {
+     "all_bits": 73,
+     "connecting": 2000,
+     "loop": 1,
+     "pass_ratio": 0.001,
+     "rotatable": 45,
+     "score": 21.21,
+     "solution_leaks": 0,
+     "solver_log": 1.732,
+     "taps": 3,
+     "tight_taps": 3,
+     "wet_bits": 24,
+     "wet_cells": 15,
+     "winners": 2
+    },
+    "h": 8,
+    "loop": true,
+    "seed": 19305,
+    "slack": 0,
+    "solution_leaks": 0,
+    "solver_nodes": 53,
+    "taps": 3,
+    "w": 7,
+    "winners": 2
+   },
+   "order": {
+    "bonus": {
+     "n": 15,
+     "type": "max_moves"
+    },
+    "client_id": 6679,
+    "hard": {
+     "n": 15,
+     "type": "max_pipes"
+    },
+    "min_moves": 14,
+    "more": 57,
+    "pay": 110
+   },
+   "outlets": [
+    3
+   ],
+   "rots": [
+    "0223200",
+    "0003030",
+    "3111101",
+    "0022003",
+    "2201303",
+    "2203000",
+    "3202000",
+    "1020201"
+   ],
+   "rows": [
+    "XYYIY.I",
+    "TIIIYIS",
+    "ILYLLLI",
+    "XTYYX.L",
+    "ILIIIYY",
+    "IILYX.L",
+    "IYLYTLC",
+    "YLLCIIL"
+   ],
+   "solution": [
+    "1331301",
+    "0111110",
+    "1201311",
+    "3012200",
+    "0200000",
+    "0002200",
+    "0020000",
+    "0020200"
+   ],
+   "taps": [
+    {
+     "req": 4,
+     "x": 1,
+     "y": 3
+    },
+    {
+     "req": 1,
+     "x": 4,
+     "y": 6
+    },
+    {
+     "req": 11,
+     "x": 0,
+     "y": 1
+    }
+   ],
+   "version": 1,
+   "w": 7,
+   "winners": [
+    "00000000111110000130000120000000000000200000000000000000",
+    "00000000111110000130000120000000000000200000130000003000"
+   ]
+  },
+  {
+   "H": 19,
+   "L": 2,
+   "h": 9,
+   "meta": {
+    "all_nodes": 20001,
+    "attempts": 1,
+    "campaign_slot": 125,
+    "connecting": 1330,
+    "connecting_complete": false,
+    "difficulty": {
+     "all_bits": 76,
+     "connecting": 1330,
+     "loop": 0,
+     "pass_ratio": 0.005,
+     "rotatable": 46,
+     "score": 23.97,
+     "solution_leaks": 1,
+     "solver_log": 4.17,
+     "taps": 4,
+     "tight_taps": 4,
+     "wet_bits": 18,
+     "wet_cells": 12,
+     "winners": 6
+    },
+    "h": 9,
+    "loop": false,
+    "seed": 19621,
+    "slack": 0,
+    "solution_leaks": 1,
+    "solver_nodes": 14774,
+    "taps": 4,
+    "w": 7,
+    "winners": 6
+   },
+   "order": {
+    "bonus": {
+     "n": 15,
+     "type": "max_moves"
+    },
+    "client_id": 5002,
+    "hard": {
+     "n": 3,
+     "tap": 12,
+     "type": "tap_min"
+    },
+    "min_moves": 15,
+    "more": 60,
+    "pay": 120
+   },
+   "outlets": [
+    3
+   ],
+   "rots": [
+    "3010321",
+    "0100300",
+    "2002020",
+    "0000000",
+    "2300330",
+    "3130030",
+    "2202113",
+    "0213101",
+    "3001103"
+   ],
+   "rows": [
+    "L.YIIYY",
+    "XYLXLTY",
+    "LXCI.YY",
+    ".LYXTXT",
+    "IICXLI.",
+    "LLIXCIX",
+    "IIYIYLY",
+    "LILYYSL",
+    "YTIILII"
+   ],
+   "solution": [
+    "0000030",
+    "0000200",
+    "0000001",
+    "0002000",
+    "0000200",
+    "0000202",
+    "0000030",
+    "0103000",
+    "2011330"
+   ],
+   "taps": [
+    {
+     "req": 2,
+     "x": 5,
+     "y": 1
+    },
+    {
+     "req": 3,
+     "x": 4,
+     "y": 3
+    },
+    {
+     "req": 10,
+     "x": 1,
+     "y": 8
+    },
+    {
+     "req": 3,
+     "x": 6,
+     "y": 3
+    }
+   ],
+   "version": 1,
+   "w": 7,
+   "winners": [
+    "000000000000000000020000000000000000000200000003000000000011300",
+    "000000000000000000000000000000000000000200000003000000000011300",
+    "000000000000000000001000000000000000000200000003000000000011300",
+    "000000000000010000002000000000000000000200000003000000000011300",
+    "000000000000030000002000000000000000000200000003000000000011300",
+    "000000300000020000002000000000000000000200000003000000000011300"
+   ]
+  },
+  {
+   "H": 25,
+   "L": 2,
+   "h": 9,
+   "meta": {
+    "all_nodes": 20001,
+    "attempts": 2,
+    "campaign_slot": 126,
+    "connecting": 39,
+    "connecting_complete": false,
+    "difficulty": {
+     "all_bits": 74,
+     "connecting": 39,
+     "loop": 0,
+     "pass_ratio": 0.103,
+     "rotatable": 49,
+     "score": 24.47,
+     "solution_leaks": 1,
+     "solver_log": 4.173,
+     "taps": 3,
+     "tight_taps": 3,
+     "wet_bits": 25,
+     "wet_cells": 15,
+     "winners": 4
+    },
+    "h": 9,
+    "loop": false,
+    "seed": 19413,
+    "slack": 0,
+    "solution_leaks": 1,
+    "solver_nodes": 14905,
+    "taps": 3,
+    "w": 7,
+    "winners": 4
+   },
+   "order": {
+    "bonus": {
+     "n": 22,
+     "type": "max_moves"
+    },
+    "client_id": 394,
+    "hard": {
+     "n": 2,
+     "tap": 1,
+     "type": "tap_min"
+    },
+    "min_moves": 21,
+    "more": 58,
+    "pay": 120
+   },
+   "outlets": [
+    3
+   ],
+   "rots": [
+    "2000210",
+    "3131211",
+    "0103301",
+    "0101000",
+    "1333300",
+    "2003210",
+    "0022012",
+    "3200023",
+    "1032210"
+   ],
+   "rows": [
+    "LT.LLII",
+    "IIIILIL",
+    "YLLYI.I",
+    "IIYIXII",
+    "IILLI.X",
+    "L.TILCX",
+    "ITYYILY",
+    "YI...IY",
+    "LILICYS"
+   ],
+   "solution": [
+    "2000000",
+    "0020000",
+    "2020000",
+    "0322000",
+    "0002000",
+    "0000000",
+    "0033120",
+    "0100002",
+    "0000130"
+   ],
+   "taps": [
+    {
+     "req": 11,
+     "x": 2,
+     "y": 5
+    },
+    {
+     "req": 12,
+     "x": 1,
+     "y": 6
+    },
+    {
+     "req": 1,
+     "x": 1,
+     "y": 0
+    }
+   ],
+   "version": 1,
+   "w": 7,
+   "winners": [
+    "000000000000000020000000000000020000000000003312000000000000130",
+    "000000000000000020000012000000020000000000003312000000000000130",
+    "000000000000000020000112000000020000000000003312000000000000130",
+    "000000000000000020000002000000020000000000003312000000000000130"
+   ]
+  },
+  {
+   "H": 20,
+   "L": 2,
+   "h": 9,
+   "meta": {
+    "all_nodes": 20001,
+    "attempts": 6,
+    "campaign_slot": 127,
+    "connecting": 41,
+    "connecting_complete": false,
+    "difficulty": {
+     "all_bits": 80,
+     "connecting": 41,
+     "loop": 1,
+     "pass_ratio": 0.098,
+     "rotatable": 47,
+     "score": 27.04,
+     "solution_leaks": 0,
+     "solver_log": 4.108,
+     "taps": 4,
+     "tight_taps": 4,
+     "wet_bits": 28,
+     "wet_cells": 15,
+     "winners": 4
+    },
+    "h": 9,
+    "loop": true,
+    "seed": 19707,
+    "slack": 0,
+    "solution_leaks": 0,
+    "solver_nodes": 12830,
+    "taps": 4,
+    "w": 7,
+    "winners": 4
+   },
+   "order": {
+    "bonus": {
+     "n": 28,
+     "type": "max_moves"
+    },
+    "client_id": 8396,
+    "hard": {
+     "n": 12,
+     "tap": 29,
+     "type": "tap_min"
+    },
+    "min_moves": 28,
+    "more": 61,
+    "pay": 140
+   },
+   "outlets": [
+    0
+   ],
+   "rots": [
+    "0230002",
+    "3100330",
+    "1300010",
+    "0103032",
+    "1010121",
+    "0101030",
+    "2020002",
+    "0000030",
+    "1202320"
+   ],
+   "rows": [
+    ".ILITLL",
+    "LCYTICL",
+    "LYYX.IX",
+    ".LYYTYI",
+    "YTYLILY",
+    ".LLYLL.",
+    "IICY.XL",
+    "LLISLL.",
+    "IILIII."
+   ],
+   "solution": [
+    "0111000",
+    "2200300",
+    "2021000",
+    "0023000",
+    "2021000",
+    "0201300",
+    "0012000",
+    "0000000",
+    "0001000"
+   ],
+   "taps": [
+    {
+     "req": 10,
+     "x": 1,
+     "y": 4
+    },
+    {
+     "req": 4,
+     "x": 3,
+     "y": 1
+    },
+    {
+     "req": 2,
+     "x": 4,
+     "y": 0
+    },
+    {
+     "req": 12,
+     "x": 4,
+     "y": 3
+    }
+   ],
+   "version": 1,
+   "w": 7,
+   "winners": [
+    "001100002000000020000002000000200000001300001200000000000000000",
+    "001100002000000020000002000000320000000300001200000000000000000",
+    "001100013000000120000002000000200000001300001200000000000000000",
+    "001100013000000120000002000000320000000300001200000000000000000"
+   ]
+  },
+  {
+   "H": 25,
+   "L": 2,
+   "h": 9,
+   "meta": {
+    "all_nodes": 20001,
+    "attempts": 1,
+    "campaign_slot": 128,
+    "connecting": 933,
+    "connecting_complete": false,
+    "difficulty": {
+     "all_bits": 81,
+     "connecting": 933,
+     "loop": 1,
+     "pass_ratio": 0.003,
+     "rotatable": 49,
+     "score": 28.45,
+     "solution_leaks": 0,
+     "solver_log": 4.319,
+     "taps": 4,
+     "tight_taps": 4,
+     "wet_bits": 30,
+     "wet_cells": 16,
+     "winners": 3
+    },
+    "h": 9,
+    "loop": true,
+    "seed": 19503,
+    "slack": 0,
+    "solution_leaks": 0,
+    "solver_nodes": 20863,
+    "taps": 4,
+    "w": 7,
+    "winners": 3
+   },
+   "order": {
+    "bonus": {
+     "n": 17,
+     "type": "max_moves"
+    },
+    "client_id": 7283,
+    "hard": {
+     "n": 14,
+     "type": "max_pipes"
+    },
+    "min_moves": 15,
+    "more": 59,
+    "pay": 140
+   },
+   "outlets": [
+    3
+   ],
+   "rots": [
+    "0022200",
+    "2020002",
+    "1200021",
+    "1202000",
+    "0310000",
+    "3122301",
+    "0121031",
+    "2200121",
+    "0303001"
+   ],
+   "rows": [
+    "LLLLILL",
+    "CTYYTYI",
+    "YYLTXYI",
+    "CYXI.IL",
+    "TYYLX.X",
+    "IIYCYIL",
+    "ILIILII",
+    "LYLSIIY",
+    "XYXIXIL"
+   ],
+   "solution": [
+    "0312200",
+    "0003000",
+    "1030200",
+    "1210000",
+    "0313000",
+    "1003000",
+    "0201000",
+    "0200000",
+    "0001000"
+   ],
+   "taps": [
+    {
+     "req": 14,
+     "x": 3,
+     "y": 2
+    },
+    {
+     "req": 15,
+     "x": 0,
+     "y": 4
+    },
+    {
+     "req": 10,
+     "x": 1,
+     "y": 1
+    },
+    {
+     "req": 2,
+     "x": 4,
+     "y": 1
+    }
+   ],
+   "version": 1,
+   "w": 7,
+   "winners": [
+    "012000000010000030000120000003130000003000000000000000000000000",
+    "000000000110000030000120000003130000003000000000000000000000000",
+    "001200000030000030000120000003130000003000000000000000000000000"
+   ]
+  },
+  {
+   "H": 22,
+   "L": 2,
+   "h": 9,
+   "meta": {
+    "all_nodes": 20001,
+    "attempts": 1,
+    "campaign_slot": 129,
+    "connecting": 808,
+    "connecting_complete": false,
+    "difficulty": {
+     "all_bits": 86,
+     "connecting": 808,
+     "loop": 1,
+     "pass_ratio": 0.005,
+     "rotatable": 49,
+     "score": 29.39,
+     "solution_leaks": 1,
+     "solver_log": 4.526,
+     "taps": 4,
+     "tight_taps": 4,
+     "wet_bits": 28,
+     "wet_cells": 15,
+     "winners": 4
+    },
+    "h": 9,
+    "loop": true,
+    "seed": 19816,
+    "slack": 0,
+    "solution_leaks": 1,
+    "solver_nodes": 33602,
+    "taps": 4,
+    "w": 7,
+    "winners": 4
+   },
+   "order": {
+    "bonus": {
+     "n": 20,
+     "type": "max_moves"
+    },
+    "client_id": 3931,
+    "hard": {
+     "n": 15,
+     "type": "max_pipes"
+    },
+    "min_moves": 20,
+    "more": 62,
+    "pay": 150
+   },
+   "outlets": [
+    2
+   ],
+   "rots": [
+    "2100210",
+    "1230001",
+    "2031302",
+    "0330013",
+    "0130230",
+    "0203020",
+    "3333300",
+    "3302301",
+    "2000100"
+   ],
+   "rows": [
+    "ILS.IY.",
+    "LLYXYIL",
+    "YIYYYTL",
+    "TYYCLLL",
+    ".II.LYL",
+    "XLTY.YC",
+    "LLICYTI",
+    "LCLILXI",
+    "YLYXIIY"
+   ],
+   "solution": [
+    "0300000",
+    "2122310",
+    "2001100",
+    "0320020",
+    "0200220",
+    "0200003",
+    "0010203",
+    "0000020",
+    "0000000"
+   ],
+   "taps": [
+    {
+     "req": 11,
+     "x": 5,
+     "y": 2
+    },
+    {
+     "req": 3,
+     "x": 5,
+     "y": 6
+    },
+    {
+     "req": 11,
+     "x": 0,
+     "y": 3
+    },
+    {
+     "req": 13,
+     "x": 2,
+     "y": 5
+    }
+   ],
+   "version": 1,
+   "w": 7,
+   "winners": [
+    "000000001200000001100032002000000020000020000000000000000000000",
+    "000000001200000001100032002000000020000000000000000000000000000",
+    "000000001200000001100032002000000000000003000000000000000000000",
+    "000000001200000001100032002000002200000003000000000000000000000"
+   ]
+  },
+  {
+   "H": 31,
+   "L": 2,
+   "h": 9,
+   "meta": {
+    "all_nodes": 2514,
+    "attempts": 10,
+    "campaign_slot": 130,
+    "connecting": 12,
+    "connecting_complete": true,
+    "difficulty": {
+     "all_bits": 79,
+     "connecting": 12,
+     "loop": 0,
+     "pass_ratio": 0.083,
+     "rotatable": 51,
+     "score": 26.56,
+     "solution_leaks": 0,
+     "solver_log": 2.857,
+     "taps": 4,
+     "tight_taps": 4,
+     "wet_bits": 33,
+     "wet_cells": 20,
+     "winners": 1
+    },
+    "h": 9,
+    "loop": false,
+    "seed": 19907,
+    "slack": 0,
+    "solution_leaks": 0,
+    "solver_nodes": 718,
+    "taps": 4,
+    "w": 7,
+    "winners": 1
+   },
+   "order": {
+    "bonus": {
+     "n": 31,
+     "type": "max_moves"
+    },
+    "boss": 12,
+    "client_id": 3787,
+    "min_moves": 30,
+    "pay": 300,
+    "valve": 5
+   },
+   "outlets": [
+    0
+   ],
+   "rots": [
+    "2032000",
+    "0222102",
+    "3200023",
+    "3300120",
+    "2230301",
+    "0100203",
+    "1233303",
+    "0120000",
+    "0022221"
+   ],
+   "rows": [
+    "LLIIY.I",
+    "SICIILL",
+    "CIX..IY",
+    "IYITYIY",
+    "LLI.ILI",
+    "IIIYYXI",
+    "YYLIYLY",
+    "TCIYT.T",
+    "ICYIYIL"
+   ],
+   "solution": [
+    "1200000",
+    "0000000",
+    "2000000",
+    "2010000",
+    "1300000",
+    "0310000",
+    "0120303",
+    "0003000",
+    "3131313"
+   ],
+   "taps": [
+    {
+     "req": 16,
+     "x": 0,
+     "y": 7
+    },
+    {
+     "req": 1,
+     "x": 6,
+     "y": 7
+    },
+    {
+     "req": 3,
+     "x": 4,
+     "y": 7
+    },
+    {
+     "req": 21,
+     "x": 3,
+     "y": 3
+    }
+   ],
+   "version": 1,
+   "w": 7,
+   "winners": [
+    "120000000000000000000001000013000000000000012000000000000131313"
+   ]
   }
  ]
 }

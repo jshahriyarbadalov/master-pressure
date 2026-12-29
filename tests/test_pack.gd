@@ -23,7 +23,8 @@ func test_pack_follows_schema() -> bool:
 	# главы 8–10 (T-70) переставлены внутри главы ради кривой сложности — их проверяет test_chapters_8_10
 	var n_ch := 0
 	for ch in Chapters.CHAPTERS:  # 11 — Стамбул (1.0.13), дальше — остальные города
-		n_ch += Chapters.CHAPTERS[ch].size()
+		if (ch - 1) * 10 < levels.size():  # схема следующего города может появиться раньше его заказов
+			n_ch += Chapters.CHAPTERS[ch].size()
 	check_eq(levels.size(), schema.size() + n_ch, "уровней столько, сколько позиций в схемах")
 	for i in mini(levels.size(), schema.size()):
 		var sc: Array = schema[i]

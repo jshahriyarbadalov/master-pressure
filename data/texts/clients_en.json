@@ -452,7 +452,8 @@
    "Shikhov",
    "Oil Rocks",
    "Balat",
-   "Arbat"
+   "Arbat",
+   "Covent Garden"
   ],
   "chapter_title": "Chapter {n} · {name}",
   "chapter_sub": "completed {d} of 10",
@@ -482,6 +483,7 @@
   "city_baku": "Baku",
   "city_istanbul": "Istanbul",
   "city_moscow": "Moscow",
+  "city_london": "London",
   "tour_title": "World tour",
   "tour_ticket": "Ticket: {cost} {coin}",
   "tour_need": "After {n} orders in Baku",
@@ -491,10 +493,12 @@
   "tour_welcome": "Welcome to {city}!\n+{b} pressure after the pump",
   "tour_welcome_dial": "Welcome to {city}!\nThe pump here boosts pressure",
   "tour_welcome_moscow": "Welcome to Moscow!\nThe pumps here are frozen: chip the ice first",
+  "tour_welcome_london": "Welcome to London!\nThere are plugs here: use them to close loose ends",
   "tour_bought": "Ticket bought — let's fly!",
   "coach_pump": "Pump: water after it gets +{b} pressure. Route the network through the pump!",
   "coach_pump_dial": "The pump boosts pressure. Route the network through it!",
   "coach_frozen_pump": "This pump is frozen and doesn't work. Tap it: the ice breaks and the pump boosts pressure.",
+  "coach_cap": "This is a plug. Turn it towards a loose pipe end and the water stops escaping.",
   "item_pump": "pump +{b}",
   "lang_title": "Language",
   "helper_name": "The Master",
@@ -512,6 +516,7 @@
    "ice": "This pipe is frozen. The first tap breaks the ice, then you can turn it.",
    "low_leak": "The tap has {have} of {need}. And there's a leak here: each one takes {l} from every tap. Close the end.",
    "low_leak_dial": "This tap has too little pressure. And there's a leak here: it takes water from every tap. Close the end.",
+   "low_cap": "Pressure is escaping through a leak. There's a plug next to it: turn it to the open end.",
    "low_frozen": "Water runs through the pump, but it's frozen. Tap it to chip the ice.",
    "low_pump": "The tap has {have} of {need}. Run the water through the pump: it adds {b}.",
    "low_pump_dial": "This tap has too little pressure. Run the water through the pump to boost it.",
@@ -631,6 +636,13 @@
    "place": "Komsomolskaya, palace station",
    "complaint": "A station like a palace, but its pumps froze. Guests are coming!",
    "thanks": "Doors opening. Next stop: glory!",
+   "theme": "marble"
+  },
+  {
+   "name": "Keeper of the bridge",
+   "place": "Thames, drawbridge",
+   "complaint": "The bridge won't lift: water leaks from the pipes. A ship waits!",
+   "thanks": "The bridge is up! The captain sounds his horn for you.",
    "theme": "marble"
   }
  ],
@@ -1124,6 +1136,78 @@
    "complaint": "We have ice but no water to make more!",
    "thanks": "Skate free all winter!",
    "theme": "courtyard"
+  },
+  {
+   "id": "l01",
+   "name": "Mrs Higgins",
+   "place": "Notting Hill, pink house",
+   "complaint": "Five o'clock and the kettle is empty. Disaster!",
+   "thanks": "Tea with milk and a scone for you!",
+   "theme": "kitchen"
+  },
+  {
+   "id": "l02",
+   "name": "Tom the bus driver",
+   "place": "Camden, bus garage",
+   "complaint": "The bus is red, but you can't tell under the mud.",
+   "thanks": "Ride the top deck for free!",
+   "theme": "garage"
+  },
+  {
+   "id": "l03",
+   "name": "The Old Anchor",
+   "place": "Greenwich, pub",
+   "complaint": "Can't wash the glasses and kick-off is in an hour.",
+   "thanks": "Fish and chips on the house!",
+   "theme": "cafe"
+  },
+  {
+   "id": "l04",
+   "name": "Rose the gardener",
+   "place": "Kew, glasshouse",
+   "complaint": "The orchids wilt while water spills away.",
+   "thanks": "I'll name a new rose after you!",
+   "theme": "garden"
+  },
+  {
+   "id": "l05",
+   "name": "Edward the tailor",
+   "place": "Mayfair, tailor's shop",
+   "complaint": "No steam in the iron and the groom is here.",
+   "thanks": "I'll sew you a vest with a wrench pocket!",
+   "theme": "carpet"
+  },
+  {
+   "id": "l06",
+   "name": "Professor Knight",
+   "place": "Bloomsbury, library",
+   "complaint": "There's dripping in the reading room. Shh! Hear it?",
+   "thanks": "Silence! The best sound in the world.",
+   "theme": "school"
+  },
+  {
+   "id": "l07",
+   "name": "Grace the fishmonger",
+   "place": "Southwark, market",
+   "complaint": "Can't rinse the fish, ice is melting, queue's long!",
+   "thanks": "The best cut is yours!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "l08",
+   "name": "Jack the drummer",
+   "place": "Soho, studio",
+   "complaint": "Neighbours say the pipes are louder than my drums!",
+   "thanks": "I'll play the next song for you!",
+   "theme": "parquet"
+  },
+  {
+   "id": "l09",
+   "name": "Detective Finch",
+   "place": "Westminster, office",
+   "complaint": "The water has vanished. One clue: a single drop.",
+   "thanks": "Case closed. Brilliant work!",
+   "theme": "marble"
   }
  ]
 }

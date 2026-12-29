@@ -85,7 +85,7 @@ func solve() -> Dictionary:
 	best_taps = []
 	for t in lv.taps:
 		best_taps.append(null)
-	for k in [Pieces.STRAIGHT, Pieces.CORNER, Pieces.TEE, Pieces.CROSS]:
+	for k in [Pieces.STRAIGHT, Pieces.CORNER, Pieces.TEE, Pieces.CROSS, Pieces.CAP]:
 		var masks := PackedInt32Array()
 		for r in Pieces.distinct_rots(k):
 			masks.append(Pieces.mask(k, r))

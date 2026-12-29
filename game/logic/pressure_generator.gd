@@ -45,6 +45,8 @@ const DEFAULTS := {
 	"order_want": "",        ## нужное условие (кампания T-29): "" любое, "none" без условия, иначе тип
 	"moves_floor": -1,       ## минимум касаний от старта; -1 — по Order.moves_floor
 	"pumps": 0,              ## 1.0.13: насосов на прямых задуманной сети (Стамбул)
+	"caps": 0,               ## T-94: заглушек в задуманной сети (Лондон): без любой из них решений нет
+	"cap_fill": 0,           ## T-94: лишних заглушек на поле — отвлекают
 }
 
 var params := {}
@@ -141,6 +143,13 @@ func _try(rng):
 	if rng.chance(float(params["decoy_prob"])):
 		_add_decoy(rng, w, h, kinds, net, arms)
 
+	var caps := PackedInt32Array()
+	if int(params["caps"]) > 0:
+		caps = _add_caps(rng, w, h, kinds, net, arms, int(params["caps"]))
+		if caps.size() < int(params["caps"]):
+			_reject("некуда поставить заглушку")
+			return null
+
 	# клетки сети -> типы и повороты
 	var lv = PressureLevel.new()
 	lv.w = w
@@ -159,6 +168,8 @@ func _try(rng):
 				k = Pieces.STRAIGHT if (m == 0b0101 or m == 0b1010) else Pieces.CORNER
 			elif c == 3:
 				k = Pieces.TEE
+			elif caps.has(i):
+				k = Pieces.CAP
 			elif c < 2:
 				_reject("тупик в сети")
 				return null
@@ -184,6 +195,14 @@ func _try(rng):
 				kinds[i] = fill_kinds[j]
 				break
 		lv.solution[i] = rng.rand_int(0, 3)
+	if int(params["cap_fill"]) > 0:
+		var spare := []
+		for i in n:
+			if net[i] == 0 and Pieces.is_pipe(kinds[i]):
+				spare.append(i)
+		rng.shuffle(spare)
+		for i in spare.slice(0, int(params["cap_fill"])):
+			kinds[i] = Pieces.CAP
 	lv.kinds = kinds
 	# сухие отвлекающие участки в решении не должны случайно подключаться к сети
 	_dry_fill(lv, net)
@@ -257,6 +276,13 @@ func _try(rng):
 	if int(sol["winners"]) > win_cap:
 		_reject("слишком много решений")
 		return null
+	for c in caps:  # заглушка должна быть нужна: уберём её — решений не остаётся
+		var bare = lv.clone()
+		bare.kinds[c] = Pieces.WALL
+		var sb := PressureSolver.count_winners(bare, int(params["solver_nodes"]), 1)
+		if sb["aborted"] or int(sb["winners"]) > 0:
+			_reject("заглушка не нужна")
+			return null
 	var all := PressureSolver.count_all(lv, int(params["all_nodes"]), int(params["all_stop"]))
 	var connecting: int = all["connecting"]
 	var complete: bool = not all["aborted"] and not all["stopped_early"]
@@ -447,6 +473,30 @@ func _add_decoy(rng, w: int, h: int, kinds: PackedByteArray, net: PackedByteArra
 		return
 	var c = rng.pick(cand)
 	arms[c[0]] |= 1 << int(c[1])
+
+
+## Заглушки (T-94): клетке сети с двумя концами добавляем третий — в свободную клетку рядом,
+## и ставим туда заглушку. Возвращает клетки заглушек.
+func _add_caps(rng, w: int, h: int, kinds: PackedByteArray, net: PackedByteArray, arms: PackedInt32Array, count: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var cand := []
+	for i in w * h:
+		if net[i] == 1 and Dir.popcount4(arms[i]) == 2:
+			for d in 4:
+				var q := Grid.neighbor(w, h, i, d)
+				if q >= 0 and net[q] == 0 and kinds[q] == Pieces.EMPTY and not (arms[i] >> d & 1):
+					cand.append([i, d, q])
+	rng.shuffle(cand)
+	for c in cand:
+		if out.size() >= count:
+			break
+		if net[c[2]] == 1 or Dir.popcount4(arms[c[0]]) != 2:
+			continue
+		arms[c[0]] |= 1 << int(c[1])
+		arms[c[2]] = 1 << Dir.opp(int(c[1]))
+		net[c[2]] = 1
+		out.append(c[2])
+	return out
 
 
 ## Повороты сухих клеток в решении: не смотреть в мокрую сеть (иначе «решение»
