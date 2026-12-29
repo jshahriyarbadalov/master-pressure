@@ -10,6 +10,7 @@ const PixelArt = preload("res://game/ui/pixel_art.gd")
 const GameTheme = preload("res://game/ui/game_theme.gd")
 const Themes = preload("res://game/ui/themes.gd")
 const GlassPipe = preload("res://game/ui/glass_pipe.gd")
+const Gauge = preload("res://game/ui/gauge.gd")
 const OrderTexts = preload("res://game/logic/order_texts.gd")
 const Tour = preload("res://game/logic/tour.gd")
 const CityView = preload("res://game/ui/city_view.gd")
@@ -684,6 +685,7 @@ func _build_settings() -> void:
 	var vib := _button(_t("set_vibration", {"v": _t("on" if s["vibration"] else "off")}), func(): _toggle("vibration"))
 	var hand := _button(_t("set_hand", {"v": _t("hand_left" if s["left_hand"] else "hand_right")}), func(): _toggle("left_hand"))
 	var scn := _button(_t("set_scenes", {"v": _t("on" if s["scenes"] else "off")}), func(): _toggle("scenes"))
+	var num := _button(_t("set_numbers", {"v": _t("on" if s["numbers"] else "off")}), func(): _toggle("numbers"))
 	var how := _button(_t("btn_tutorial"), func(): game.start_tutorial())
 	var reset := _button(_t("btn_reset_progress"), func(): open("reset"))
 	var back := _button(_t("btn_back"), func(): open("home"))
@@ -693,7 +695,7 @@ func _build_settings() -> void:
 	var last: Variant = reset
 	if game.ads != null and game.ads.privacy_required:  # Google требует эту кнопку в Европе
 		last = [reset, _button(_t("ads_privacy"), func(): game.ads.open_privacy())]
-	_stack([lang, snd, vib, hand, scn, learn, last, back])
+	_stack([lang, [snd, vib], hand, scn, num, learn, last, back])
 
 
 ## «Как играть»: показывается при первом запуске и из настроек.
@@ -1102,14 +1104,11 @@ func _draw_howto(font: Font) -> void:
 				rr.position.x += s3
 				GlassPipe.draw(self, rr.get_center(), s3, 0b1010, 1.0, PixelArt.water_color(0.7), 0b0010)
 				rr.position.x += s3
-				draw_texture_rect(PixelArt.gauge("ok"), rr, false)
+				Gauge.draw(self, rr.get_center(), s3, "ok", 0.8)
 			"corner":
 				GlassPipe.draw(self, r.get_center(), r.size.x, 0b0110, 1.0, PixelArt.water_color(0.5), 0b0100)
 			"gauge":
-				draw_texture_rect(PixelArt.gauge("ok"), r, false)
-				var t := "3/2"
-				var tw := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-				draw_string(font, r.get_center() + Vector2(-tw / 2, 8), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, GameTheme.c("ink"))
+				Gauge.draw(self, r.get_center(), r.size.x, "ok", 0.8)
 			"drop":
 				GlassPipe.draw(self, r.get_center(), r.size.x, 0b0101, 0.0, PixelArt.water_color(0.5))
 				draw_texture_rect(PixelArt.drop(), Rect2(r.get_center() + Vector2(-12, -64), Vector2(24, 30)), false)

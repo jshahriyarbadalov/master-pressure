@@ -262,6 +262,12 @@
    "The star tap is my favourite. At least {n}, please.",
    "The marked tap matters most: pressure {n} or more."
   ],
+  "tap_min_dial": [
+   "The starred tap matters most: give it strong pressure.",
+   "Where the star is, there's the kitchen: send more water there.",
+   "The star tap is my favourite. Make it flow strong, please.",
+   "The marked tap matters most: it needs strong pressure."
+  ],
   "max_pipes": [
    "No more than {n} pipes — materials cost a fortune these days.",
    "Keep it to {n} sections, don't run anything extra.",
@@ -290,14 +296,17 @@
    "no_leaks": "leaks {v}",
    "max_tees": "junctions {v}/{n}",
    "max_pipes": "pipes {v}/{n}",
-   "tap_min": "pressure {v}/{n}"
+   "tap_min": "pressure {v}/{n}",
+   "tap_min_dial": "pressure: low",
+   "tap_min_ok": "pressure: good"
   },
   "fail_what": {
    "no_leaks": "it leaks in {v} places — the client asked for no leaks",
    "no_leaks_one": "it leaks in {v} place — the client asked for no leaks",
    "max_tees": "there are {v} junctions, and only {n} are allowed",
    "max_pipes": "there are {v} pipes, and only {n} are allowed",
-   "tap_min": "the marked tap has {v}, and it needs {n}"
+   "tap_min": "the marked tap has {v}, and it needs {n}",
+   "tap_min_dial": "the starred tap has too little pressure"
   },
   "lang_name": "English",
   "app_title": "PIPE PRESSURE",
@@ -326,6 +335,13 @@
    "Each pipe costs 1 pressure, each bend in the flow 1 more, each junction 1 more.",
    "A tap shows «have / need». Green means enough pressure, orange means too little.",
    "A leak lowers the pressure of the whole network by 2. Close off loose pipe ends.",
+   "Meet the client's condition within the move limit to earn a bonus."
+  ],
+  "howto_dial": [
+   "Tap pipes to rotate them — bring water from the tank to every tap.",
+   "Water weakens on the way: every pipe, bend and junction costs pressure.",
+   "Each tap has a gauge. Needle in the green means enough pressure, in the red too little.",
+   "A leak weakens the pressure at every tap. Close off loose pipe ends.",
    "Meet the client's condition within the move limit to earn a bonus."
   ],
   "btn_undo": "Undo",
@@ -382,9 +398,12 @@
   "tut_tap": "This is the client's tap. Get the water here.",
   "tut_rotate": "Tap the pipe to rotate it.",
   "tut_gauge": "Water's here! A tap shows «have / need»: {have} arrived, {need} needed. Green means enough pressure.",
+  "tut_gauge_dial": "Water's here! Look at the gauge: needle in the green means enough pressure.",
   "tut_leak": "Drops mean a leak: water escapes and the whole network loses 2 pressure.",
+  "tut_leak_dial": "Drops mean a leak: water escapes and the pressure falls at every tap.",
   "tut_fix": "Rotate the pipe to close the leak.",
   "tut_loss": "Every pipe costs 1 pressure: {h} in the tank, {have} at the tap. Bends and junctions cost too.",
+  "tut_loss_dial": "Water weakens on the way: every pipe, bend and junction costs pressure.",
   "coach_bonus": "Finish in {n} moves to earn a ×1.5 bonus.",
   "coach_hard": "The client's condition. The counter on the right must turn green, or the order won't count.",
   "coach_next": "Got it",
@@ -408,7 +427,8 @@
    "no_leaks": "No leaks",
    "max_tees": "At most {n} junctions",
    "max_pipes": "At most {n} pipes",
-   "tap_min": "★ tap pressure at least {n}"
+   "tap_min": "★ tap pressure at least {n}",
+   "tap_min_dial": "★ tap needle in the green"
   },
   "btn_menu": "Menu",
   "win_title": "Order complete!",
@@ -468,8 +488,10 @@
   "tour_here": "you are here",
   "tour_go": "Go",
   "tour_welcome": "Welcome to {city}!\n+{b} pressure after the pump",
+  "tour_welcome_dial": "Welcome to {city}!\nThe pump here boosts pressure",
   "tour_bought": "Ticket bought — let's fly!",
   "coach_pump": "Pump: water after it gets +{b} pressure. Route the network through the pump!",
+  "coach_pump_dial": "The pump boosts pressure. Route the network through it!",
   "item_pump": "pump +{b}",
   "lang_title": "Language",
   "helper_name": "The Master",
@@ -486,12 +508,16 @@
    "reach_tap": "Water hasn't reached this tap. Lead a pipe to it.",
    "ice": "This pipe is frozen. The first tap breaks the ice, then you can turn it.",
    "low_leak": "The tap has {have} of {need}. And there's a leak here: each one takes {l} from every tap. Close the end.",
+   "low_leak_dial": "This tap has too little pressure. And there's a leak here: it takes water from every tap. Close the end.",
    "low_pump": "The tap has {have} of {need}. Run the water through the pump: it adds {b}.",
+   "low_pump_dial": "This tap has too little pressure. Run the water through the pump to boost it.",
    "low_path": "The tap has {have} of {need}. Every pipe and bend costs pressure. Find a shorter way.",
+   "low_path_dial": "This tap has too little pressure. Every pipe and bend costs some. Find a shorter way.",
    "no_leaks": "There's enough water, but the client asked for no leaks. Close the open end.",
    "max_tees": "There are {v} junctions and only {n} allowed. Do without the extra one.",
    "max_pipes": "There are {v} pipes and only {n} allowed. Drop a spare branch or find a shorter way.",
-   "tap_min": "The starred tap has {v}, and the client needs {n}. Give this tap a shorter way."
+   "tap_min": "The starred tap has {v}, and the client needs {n}. Give this tap a shorter way.",
+   "tap_min_dial": "The starred tap has too little pressure. Give this tap a shorter way."
   },
   "lang_auto": "Same as phone",
   "pgs_sign_in": "Sign in to Play Games",
@@ -499,6 +525,7 @@
   "pgs_failed": "Couldn't sign in to Play Games",
   "pgs_restored": "Progress restored from the cloud",
   "set_scenes": "Scenes: {v}",
+  "set_numbers": "Numbers on taps: {v}",
   "shop_boards": "Background"
  },
  "secret": {
