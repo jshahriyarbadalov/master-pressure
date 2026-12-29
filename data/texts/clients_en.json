@@ -540,7 +540,25 @@
    "Rauf: \"First again, am I?\"",
    "Rauf: \"All done. Still turning pipes?\"",
    "Rauf: \"My district, my pipes.\""
-  ]
+  ],
+  "btn_tool": "Tools",
+  "shop_tools": "Tools",
+  "tools_title": "Tools",
+  "tools_pick": "Which one? One tool per order.",
+  "tool_pump": "Portable pump",
+  "tool_torch": "Blowtorch",
+  "tool_pump_text": "Put it on a straight pipe: water after it flows stronger.",
+  "tool_torch_text": "Melts the ice on one pipe without using a move.",
+  "tool_place_pump": "Tap a straight pipe",
+  "tool_place_torch": "Tap a frozen pipe",
+  "tool_got": "{name} is in your box!",
+  "tool_make": "Build: {n} parts",
+  "tool_have": "have: {n}",
+  "parts_have": "Parts: {n}",
+  "parts_hint": "Beat Rauf on a new order to get a part. Bosses give two.",
+  "parts_short": "Parts missing: {n}",
+  "row_part": "Part",
+  "coach_tool": "Your tools are here. Use one if you're stuck: it's spent only when you finish the order."
  },
  "secret": {
   "master": {

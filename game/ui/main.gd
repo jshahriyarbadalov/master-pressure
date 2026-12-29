@@ -34,6 +34,7 @@ const CloudMerge = preload("res://game/logic/cloud_merge.gd")
 const Ads = preload("res://game/ui/ads.gd")
 const HintPrice = preload("res://game/logic/hint_price.gd")
 const Rival = preload("res://game/logic/rival.gd")
+const Tools = preload("res://game/logic/tools.gd")
 
 ## Высота нижней панели. Экран — 720 px по ширине, на телефоне это ≈ 411 dp,
 ## так что 1 px ≈ 0,57 dp и кнопка 84 px ≈ 48 dp (минимум для пальца).
@@ -48,6 +49,12 @@ var levels: Array = []      ## словари уровней (JSON)
 var index := 0
 var level = null
 var start_rots := PackedByteArray()
+var parts := 0            ## T-98: детали, из которых собирают инструменты
+var tools := Tools.empty()  ## собранные и купленные инструменты
+var placing := ""         ## выбирает место для инструмента: "pump" / "torch"
+var tool_used := {}       ## что поставлено в этом заказе: {"kind", "cell"}
+var _tool_spent := false  ## заказ выполнен — инструмент потрачен
+var _parts_won := 0       ## деталей за этот заказ (для окна победы)
 var rival := 0            ## T-97: за сколько поворотов этот заказ сделает Рауф; 0 — его тут нет
 var _rival_done := false  ## он уже закончил и похвастался
 var start_ice := []  ## T-52: замёрзшие трубы в начале заказа (для «Заново»)
@@ -123,6 +130,7 @@ var card: OrderCard
 var helper: HelperPanel  ## мастер-помощник (T-61): совет бесплатно, ход — за монеты
 var bg: ColorRect
 var btn_undo: Button
+var btn_tool: Button      ## «Ящик» (T-98): виден, когда есть что поставить
 var btn_reset: Button
 var btn_next: Button
 
@@ -168,6 +176,8 @@ func _ready() -> void:
 	btn_menu = _icon_button("menu", open_menu)
 	btn_undo = _icon_button("undo", undo)
 	btn_reset = _icon_button("restart", reset)
+	btn_tool = _icon_button("wrench", open_tools)
+	btn_tool.visible = false
 	btn_next = _icon_button("hint", _next_or_hint)
 	helper = HelperPanel.new()
 	add_child(helper)
@@ -303,7 +313,7 @@ func _draw_bar_extras(b: Button) -> void:
 	sb.set_corner_radius_all(16)
 	sb.anti_aliasing = true
 	b.draw_style_box(sb, r)
-	var col := GameTheme.c("text") if money >= hint_cost() else GameTheme.c("danger")
+	var col := GameTheme.c("text") if b == btn_tool or money >= hint_cost() else GameTheme.c("danger")
 	b.draw_string(font, Vector2(r.position.x + 11, r.position.y + 23), price, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 
 
@@ -381,6 +391,13 @@ func _apply_save(d: Dictionary) -> void:
 	valves = Array(d.get("valves", [])).map(func(v): return int(v))
 	chapters_done = Array(d.get("chapters_done", [])).map(func(v): return int(v))
 	scenes_seen = Array(d.get("scenes_seen", [])).map(func(v): return int(v))
+	# до 1.1.0 деталей не было: отдаём за прежние победы (премия — это и есть «обошёл Рауфа»)
+	var beaten := done.values().filter(func(v): return int(v) >= 2).size()
+	parts = int(d.get("parts", mini(beaten, Tools.BACKFILL)))
+	tools = Tools.empty()
+	var td: Dictionary = d["tools"] if d.get("tools") is Dictionary else {}
+	for k in Tools.KINDS:
+		tools[k] = int(td.get(k, 0))
 	tickets = Array(d.get("tickets", [])).map(func(v): return String(v))
 	hint_paid = {}
 	for k in d.get("hint_paid", {}):
@@ -415,13 +432,22 @@ func _apply_lang_texts() -> void:
 	btn_undo.text = texts.ui("btn_undo")
 	btn_reset.text = texts.ui("btn_restart")
 	btn_menu.text = texts.ui("btn_menu")
-	for b in [btn_undo, btn_reset, btn_menu]:
+	btn_tool.text = texts.ui("btn_tool")
+	for b in [btn_undo, btn_reset, btn_menu, btn_tool]:
 		UiStyle.fit(b)  # подписи крупные — подогнать сразу, не ждать перерисовки
 	_update_next_button()
 
 
 ## Правая кнопка: пока заказ не выполнен — «Подсказка» (позвать мастера, бесплатно), потом — «Дальше».
 func _update_next_button() -> void:
+	if btn_tool != null:
+		var show_tool: bool = tools_total() > 0 and daily_key == "" and tut_lesson < 0 and level != null and not level.order.is_empty()
+		btn_tool.set_meta("badge", "×%d" % tools_total())
+		btn_tool.disabled = usable_tools().is_empty()
+		if btn_tool.visible != show_tool:
+			btn_tool.visible = show_tool
+			_layout_bar()
+		btn_tool.queue_redraw()
 	if btn_next == null:
 		return
 	var hint_mode: bool = level != null and not won and not level.order.is_empty()
@@ -543,6 +569,97 @@ func hint() -> bool:
 	return _master_move(_quote if _quote >= 0 else hint_cost())
 
 
+## ---------- Инструменты (T-98) ----------
+
+func tools_total() -> int:
+	return tools.values().reduce(func(a, b): return a + b, 0)
+
+
+## Инструменты, которые есть и которые можно поставить в этом заказе. Заказ дня и вызов — для всех
+## одинаковы, поэтому там без инструментов.
+func usable_tools() -> Array:
+	if level == null or won or daily_key != "" or tut_lesson >= 0 or level.order.is_empty() or not tool_used.is_empty():
+		return []
+	return Tools.KINDS.filter(func(k): return int(tools[k]) > 0 and not Tools.targets(level, k).is_empty())
+
+
+func open_tools() -> void:
+	if placing != "":
+		stop_placing()
+		return
+	var l := usable_tools()
+	if l.is_empty():
+		return
+	close_helper()
+	if l.size() == 1:
+		start_placing(l[0])
+		return
+	var buttons := []
+	for k in l:
+		buttons.append([texts.ui("tool_" + k), "tool_" + k, "primary" if k == "pump" else "hint"])
+	popup.open("tools", {"title": texts.ui("tools_title"), "line": texts.ui("tools_pick")}, buttons)
+
+
+func start_placing(kind: String) -> void:
+	close_helper()
+	placing = kind
+	board.targets = Tools.targets(level, kind)
+	board.queue_redraw()
+	show_toast(texts.ui("tool_place_" + kind))
+
+
+func stop_placing() -> void:
+	placing = ""
+	board.targets = []
+	board.queue_redraw()
+
+
+## Касание поля, пока выбираем место. Мимо — просто отмена, инструмент остаётся.
+func _place_tool(i: int) -> bool:
+	var kind := placing
+	var fits: bool = board.targets.has(i)
+	stop_placing()
+	if not fits:
+		return false
+	Tools.use(level, kind, i)
+	tool_used = {"kind": kind, "cell": i}
+	if kind == "torch":
+		start_ice.erase(i)  # «Заново» не замораживает обратно
+		board.animate_thaw(i)
+	else:
+		board.highlight(i)
+	play("coin")
+	vibrate(25)
+	_refresh()
+	return true
+
+
+## Собрать из деталей (coins = false) или купить за монеты.
+func get_tool(kind: String, coins: bool) -> bool:
+	if coins:
+		if money < int(Tools.PRICE[kind]):
+			show_toast(texts.ui("not_enough", {"n": int(Tools.PRICE[kind]) - money}))
+			return false
+		money -= int(Tools.PRICE[kind])
+	else:
+		if parts < int(Tools.PARTS[kind]):
+			show_toast(texts.ui("parts_short", {"n": int(Tools.PARTS[kind]) - parts}))
+			return false
+		parts -= int(Tools.PARTS[kind])
+	tools[kind] = int(tools[kind]) + 1
+	play("coin")
+	show_toast(texts.ui("tool_got", {"name": texts.ui("tool_" + kind)}))
+	save_progress()
+	if level != null:
+		_update_next_button()
+	return true
+
+
+## Деталей хватает хотя бы на один инструмент — точка на кнопке «Мастерская».
+func can_craft() -> bool:
+	return Tools.KINDS.any(func(k): return parts >= int(Tools.PARTS[k]))
+
+
 func _master_move(cost: int) -> bool:
 	if level == null or won or level.order.is_empty() or money < cost or tut_lesson >= 0:
 		return false
@@ -590,7 +707,7 @@ func save_dict() -> Dictionary:
 	var dd := {}
 	for k in done:
 		dd[str(k)] = done[k]
-	return {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold, "owned": owned, "look": look, "seen_coach": seen_coach, "valves": valves, "chapters_done": chapters_done, "scenes_seen": scenes_seen, "tickets": tickets, "city": city, "hint_paid": hint_paid, "ads_day": ads_day, "uid": save_uid, "rev": save_rev}
+	return {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold, "owned": owned, "look": look, "seen_coach": seen_coach, "valves": valves, "chapters_done": chapters_done, "scenes_seen": scenes_seen, "tickets": tickets, "city": city, "parts": parts, "tools": tools, "hint_paid": hint_paid, "ads_day": ads_day, "uid": save_uid, "rev": save_rev}
 
 
 ## Пришло облачное сохранение (другой телефон или переустановка): взять лучшее из двух.
@@ -722,6 +839,8 @@ func reset_progress() -> void:
 	money = 0
 	index = 0
 	tickets = []
+	parts = 0
+	tools = Tools.empty()
 	city = "baku"
 	scenes_seen = []
 	hint_paid = {}
@@ -892,6 +1011,8 @@ func _target_rect(tg: String) -> Rect2:
 		"plate":
 			var pr: Rect2 = card.row_rect(card.hard_l)
 			return Rect2(card.position + pr.position, pr.size)
+		"tool":
+			return Rect2(btn_tool.position, btn_tool.size)
 		"bonus":
 			var br: Rect2 = card.row_rect(card.bonus_l)
 			return Rect2(card.position + br.position, br.size)
@@ -927,6 +1048,10 @@ func _contextual_coach() -> void:
 		popup.open("rival", {"title": texts.ui("rival_title"), "line": texts.ui("rival_intro"), "face": Rival.FACE},
 			[[texts.ui("btn_accept"), "rival", "primary"]])
 		return
+	elif btn_tool.visible and not btn_tool.disabled and not seen_coach.has("tool"):  # T-98: первый инструмент
+		id = "tool"
+		target = "tool"
+		key = "coach_tool"
 	elif not seen_coach.has("bonus") and level.order.has("bonus"):
 		id = "bonus"
 		target = "bonus"
@@ -1002,7 +1127,7 @@ func _stars() -> int:
 	var st := 1
 	if order_state.get("bonus_ok", false):
 		st = 2
-		if not hint_used and moves <= int(level.order.get("min_moves", -1)):
+		if not hint_used and tool_used.is_empty() and moves <= int(level.order.get("min_moves", -1)):
 			st = 3
 	return st
 
@@ -1033,6 +1158,8 @@ func _show_win(first: bool) -> void:
 	if rival > 0 and not hint_used:  # счёт с Рауфом: твои повороты и его
 		var beat: bool = order_state.get("bonus_ok", false)
 		rows.append([texts.ui("rival_beat_row" if beat else "rival_lost_row"), "%d : %d" % [moves, rival], Rival.FACE, "upset" if beat else "happy"])
+	if _parts_won > 0:
+		rows.append([texts.ui("row_part"), "+%d (%d)" % [_parts_won, parts]])
 	var wl: Label = card.wallet_l
 	var target: Vector2 = card.position + wl.position + Vector2(wl.size.x - 20, 10)
 	var buttons := []
@@ -1150,6 +1277,9 @@ func _on_popup(act: String) -> void:
 			if _boss_wait:  # окно босса закрыто — теперь подсказка про новое условие
 				_boss_wait = false
 				_contextual_coach()
+		"tool_pump", "tool_torch":
+			popup.close()
+			start_placing(act.trim_prefix("tool_"))
 		"rival":
 			popup.close()
 			_coach_one("bonus", "coach_rival")
@@ -1313,19 +1443,27 @@ func _layout() -> void:
 	if menu != null:
 		menu.position = Vector2(0, st)  # заголовки меню — под камерой
 		menu.size = Vector2(size.x, size.y - st)
-	# нижняя полоса: ≡ узкая, остальные поровну; для левши — зеркально
+	_layout_bar()
+
+
+## Нижняя полоса: ≡ узкая, остальные поровну; для левши — зеркально.
+func _layout_bar() -> void:
 	var y := size.y - BAR_H + PAD
 	var bh := BAR_H - PAD * 2
 	var menu_w := 112.0
 	var bw := (size.x - PAD * 5 - menu_w) / 3.4  # «Отменить», «Заново» — уже; главная кнопка шире
 	var order := [btn_menu, btn_undo, btn_reset, btn_next]
+	if btn_tool != null and btn_tool.visible:  # T-98: пятая кнопка — ящик с инструментами
+		menu_w = 100.0
+		bw = (size.x - PAD * 6 - menu_w * 2) / 3.3
+		order = [btn_menu, btn_undo, btn_reset, btn_tool, btn_next]
 	if settings.get("left_hand", false):
 		order.reverse()
 	var x := PAD
 	for b in order:
 		if b == null:
 			continue
-		var bwid := menu_w if b == btn_menu else (bw * 1.4 if b == btn_next else bw)
+		var bwid := menu_w if b == btn_menu or b == btn_tool else (size.x - PAD * (order.size() + 1) - menu_w * (order.size() - 3) - bw * 2 if b == btn_next else bw)
 		b.position = Vector2(x, y)
 		b.size = Vector2(bwid, bh)
 		x += bwid + PAD
@@ -1352,6 +1490,10 @@ func _load_current() -> void:
 	level = PressureLevel.from_dict(_cur_dict())
 	start_rots = level.rots.duplicate()
 	start_ice = level.ice().duplicate()
+	placing = ""
+	tool_used = {}
+	_tool_spent = false
+	_parts_won = 0
 	rival = Rival.moves(index, level.order) if daily_key == "" else 0
 	_rival_done = false
 	if rival > 0:
@@ -1451,6 +1593,8 @@ func order_on_screen() -> bool:
 func tap_cell(i: int) -> bool:
 	if level != null and int(level.order.get("valve", -1)) == i and level.order.has("boss"):
 		return _found_valve()
+	if placing != "" and level != null and not won:
+		return _place_tool(i)
 	if level == null or won or not level.is_rotatable(i):
 		return false
 	if coach != null and coach.visible and not (coach.action and i == _coach_cell()):
@@ -1495,6 +1639,14 @@ func undo() -> void:
 
 
 func reset() -> void:
+	stop_placing()
+	if _tool_spent:  # «Ещё раз» после победы: инструмент потрачен, поле как в начале
+		var fresh = PressureLevel.from_dict(_cur_dict())
+		level.pumps = fresh.pumps
+		start_ice = fresh.ice().duplicate()
+		tool_used = {}
+		_tool_spent = false
+	_parts_won = 0
 	level.rots = start_rots.duplicate()
 	level.set_ice(start_ice)
 	undo_stack.clear()
@@ -1567,9 +1719,10 @@ func _refresh() -> void:
 					money += int(order_state["pay"])  # повтор заказа денег не даёт
 			last_stars = _stars()
 			if daily_key == "":
+				_after_order(int(done.get(index, 0)))
 				done[index] = maxi(int(done.get(index, 0)), last_stars)
 				_check_chapter()
-			if first and not hint_used and moves == int(level.order.get("min_moves", -1)):
+			if first and not hint_used and tool_used.is_empty() and moves == int(level.order.get("min_moves", -1)):
 				perfect += 1
 				if perfect >= GOLD_AFTER and not gold:
 					gold = true
@@ -1606,6 +1759,18 @@ func _refresh() -> void:
 	_update_next_button()
 	btn_undo.disabled = won or undo_stack.is_empty()
 	_update_info()
+
+
+## Заказ кампании выполнен (T-98): инструмент потрачен, за первую победу над Рауфом — деталь, с босса две.
+func _after_order(before: int) -> void:
+	if not tool_used.is_empty() and not _tool_spent:
+		var k := String(tool_used["kind"])
+		tools[k] = maxi(0, int(tools[k]) - 1)
+		_tool_spent = true
+	_parts_won = 0
+	if last_stars >= 2 and before < 2:
+		_parts_won = 2 if level.order.has("boss") else 1
+		parts += _parts_won
 
 
 func _update_info() -> void:

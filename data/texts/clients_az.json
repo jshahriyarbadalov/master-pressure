@@ -540,7 +540,25 @@
    "Rauf: «Yenə birinci mənəm?»",
    "Rauf: «Hazırdır. Sən hələ fırladırsan?»",
    "Rauf: «Mənim rayonum, mənim borularım.»"
-  ]
+  ],
+  "btn_tool": "Alət",
+  "shop_tools": "Alətlər",
+  "tools_title": "Alətlər",
+  "tools_pick": "Nəyi götürürsən? Bir sifarişə bir alət.",
+  "tool_pump": "Daşınan nasos",
+  "tool_torch": "Lehim lampası",
+  "tool_pump_text": "Düz boruya qoy: ondan sonra su daha güclü axır.",
+  "tool_torch_text": "Bir borudakı buzu əridir. Fırlatma sayılmır.",
+  "tool_place_pump": "Düz boruya toxun",
+  "tool_place_torch": "Buzlu boruya toxun",
+  "tool_got": "{name} qutudadır!",
+  "tool_make": "Yığ: {n} hissə",
+  "tool_have": "var: {n}",
+  "parts_have": "Hissələr: {n}",
+  "parts_hint": "Yeni sifarişdə Raufu ötüb keç — bir hissə qazan. Boss üçün iki.",
+  "parts_short": "Hissə çatmır: {n}",
+  "row_part": "Hissə",
+  "coach_tool": "Alətlərin buradadır. Sifariş alınmırsa, birini işlət: yalnız həll edəndə xərclənir."
  },
  "secret": {
   "master": {
