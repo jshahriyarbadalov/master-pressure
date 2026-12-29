@@ -15,6 +15,7 @@ const OrderTexts = preload("res://game/logic/order_texts.gd")
 const Tour = preload("res://game/logic/tour.gd")
 const Tools = preload("res://game/logic/tools.gd")
 const Districts = preload("res://game/logic/districts.gd")
+const Week = preload("res://game/logic/week.gd")
 const SceneArt = preload("res://game/ui/scene_art.gd")
 const Face = preload("res://game/ui/face.gd")
 const ToolArt = preload("res://game/ui/tool_art.gd")
@@ -763,6 +764,10 @@ func _build_challenge() -> void:
 	code_edit.size = Vector2(size.x - 32, 90)
 	code_edit.position = Vector2(16, play.position.y - 106)
 	neu.position.y = code_edit.position.y - 126
+	if game.pgs != null and game.pgs.has_week_board():  # T-100: живые игроки
+		var tb := _button(_t("week_board" if game.pgs.signed_in else "pgs_sign_in"), func(): game.pgs.show_week())
+		tb.position = Vector2(neu.position.x, neu.position.y - 102)
+		tb.size = neu.size
 
 
 func _build_settings() -> void:
@@ -896,6 +901,10 @@ func _draw() -> void:
 		"challenge":
 			_draw_header(font, _t("challenge_title"), "")
 			draw_multiline_string(font, Vector2(32, 170), _t("challenge_sub"), HORIZONTAL_ALIGNMENT_LEFT, size.x - 64, 30, 3, PixelArt.C["text_dim"])
+			if game.pgs != null and game.pgs.has_week_board():
+				var pts := Week.points(game.week, Week.now_id())
+				draw_string(font, Vector2(32, 330), _t("week_points", {"n": pts}), HORIZONTAL_ALIGNMENT_LEFT, size.x - 64, 40, GameTheme.c("gold"))
+				draw_multiline_string(font, Vector2(32, 372), _t("week_hint"), HORIZONTAL_ALIGNMENT_LEFT, size.x - 64, 24, 3, PixelArt.C["text_dim"])
 		"shop":
 			_draw_header(font, _t("btn_shop"), "")
 			_draw_wallet(font)

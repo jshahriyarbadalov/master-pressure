@@ -45,6 +45,31 @@ static func decode(code: String) -> Dictionary:
 	return {"preset": preset, "seed": v >> 2}
 
 
+## Код с результатом друга: PP-7K3F2QX-12M — 12 поворотов и свой контрольный знак.
+static func with_result(code: String, moves: int) -> String:
+	return "%s-%d%s" % [code, moves, _sign(code, moves)]
+
+
+static func _sign(code: String, moves: int) -> String:
+	return ALPHA[(ALPHA.find(code[-1]) * 7 + moves * 13 + 5) % 32]
+
+
+## Код из любого текста: можно вставить всё сообщение друга целиком.
+## {"code", "moves"} — moves = 0, если результата нет или он испорчен; {} — кода нет.
+static func parse(text: String) -> Dictionary:
+	var up := text.strip_edges().to_upper()
+	var re := RegEx.create_from_string("PP-([0-9A-Z]{7})(?:-([0-9]{1,3})([0-9A-Z]))?(?![0-9A-Z])")
+	var m := re.search(up)
+	var c := decode("PP-" + m.get_string(1)) if m != null else decode(text)
+	if c.is_empty():
+		return {}
+	var code := encode(int(c["preset"]), int(c["seed"]))
+	var moves := 0
+	if m != null and m.get_string(2) != "" and _sign(code, int(m.get_string(2))) == m.get_string(3):
+		moves = int(m.get_string(2))
+	return {"code": code, "moves": moves}
+
+
 static func _check(data: String) -> int:
 	var sum := 7
 	for k in data.length():

@@ -3,6 +3,7 @@
 extends RefCounted
 
 const JsonIo = preload("res://addons/master_core/level/json_io.gd")
+const Week = preload("res://game/logic/week.gd")
 
 
 static func valid(c: Variant) -> bool:
@@ -37,6 +38,8 @@ static func merge(local_in: Dictionary, cloud_in: Dictionary) -> Dictionary:
 		out["tools"] = {}
 		for k in ["pump", "torch"]:
 			out["tools"][k] = maxi(int(ta.get(k, 0)), int(tb.get(k, 0)))
+	if a.has("week") or b.has("week"):
+		out["week"] = Week.merge(a.get("week", {}), b.get("week", {}))
 	out["gold"] = bool(a.get("gold", false)) or bool(b.get("gold", false))
 	for k in ["owned", "seen_coach", "valves", "chapters_done", "scenes_seen", "tickets", "districts", "won_cities"]:
 		var l: Array = Array(a.get(k, [])).duplicate()
