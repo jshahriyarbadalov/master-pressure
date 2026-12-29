@@ -1133,12 +1133,15 @@ func _build_tour() -> void:
 	var gap := 24.0
 	var side := floorf((size.x - 2 * pad - gap * (TOUR_COLS - 1)) / TOUR_COLS)
 	var top := 150.0
+	var rows := ceili(Tour.CITIES.size() / float(TOUR_COLS))
+	# три ряда городов: на широком экране (планшет) плитки ниже, чтобы не залезть на «Назад»
+	var h := minf(side, (size.y - 14.0 - 88.0 - 16.0 - top - gap * (rows - 1)) / rows)
 	for k in Tour.CITIES.size():
 		var c: Dictionary = Tour.CITIES[k]
 		var id := String(c["id"])
 		var b := _button("", _tour_tap.bind(id), false, "card")
-		b.position = Vector2(pad + (k % TOUR_COLS) * (side + gap), top + (k / TOUR_COLS) * (side + gap))
-		b.size = Vector2(side, side)
+		b.position = Vector2(pad + (k % TOUR_COLS) * (side + gap), top + (k / TOUR_COLS) * (h + gap))
+		b.size = Vector2(side, h)
 		b.set_meta("no_clamps", true)
 		b.set_meta("city", id)
 		b.disabled = c.get("soon", false) or int(c.get("first", 0)) >= game.levels.size()

@@ -453,7 +453,8 @@
    "Neft Taşları",
    "Balat",
    "Arbat",
-   "Covent Garden"
+   "Covent Garden",
+   "Brooklyn"
   ],
   "chapter_title": "Bölüm {n} · {name}",
   "chapter_sub": "10'dan {d} tamam",
@@ -484,6 +485,7 @@
   "city_istanbul": "İstanbul",
   "city_moscow": "Moskova",
   "city_london": "Londra",
+  "city_newyork": "New York",
   "tour_title": "Dünya turu",
   "tour_ticket": "Bilet: {cost} {coin}",
   "tour_need": "Bakü'de {n} siparişten sonra",
@@ -494,6 +496,7 @@
   "tour_welcome_dial": "Hoş geldin: {city}!\nBurada pompa basıncı artırır",
   "tour_welcome_moscow": "Moskova'ya hoş geldin!\nPompalar burada donmuş: önce buzu kır",
   "tour_welcome_london": "Londra'ya hoş geldin!\nBurada tapalar var: fazla uçları onlarla kapat",
+  "tour_welcome_newyork": "New York'a hoş geldin!\nBurada hem pompalar hem tapalar işine yarayacak",
   "tour_bought": "Bilet alındı — uçuyoruz!",
   "coach_pump": "Pompa: ondan sonra suyun basıncı +{b} artar. Tesisatı pompadan geçir!",
   "coach_pump_dial": "Pompa basıncı artırır. Tesisatı ondan geçir!",
@@ -643,6 +646,13 @@
    "place": "Thames, açılır köprü",
    "complaint": "Köprü kalkmıyor: su borulardan kaçıyor. Gemi bekliyor!",
    "thanks": "Köprü kalktı! Kaptan senin için düdük çalıyor.",
+   "theme": "marble"
+  },
+  {
+   "name": "Gökdelenin sahibi",
+   "place": "Midtown, yüzüncü kat",
+   "complaint": "Yüz kat! Pompasız su onuncudan yukarı çıkmıyor.",
+   "thanks": "Su çatıda! Bütün şehir ayaklarının altında.",
    "theme": "marble"
   }
  ],
@@ -1208,6 +1218,78 @@
    "complaint": "Su kayboldu. Tek ipucu bir damla.",
    "thanks": "Dava çözüldü. Harika iş!",
    "theme": "marble"
+  },
+  {
+   "id": "n01",
+   "name": "Bayan Lopez",
+   "place": "Brooklyn, beşinci kat",
+   "complaint": "Asansör çıkmıyor, su da. Beşinci kat!",
+   "thanks": "Al sana bir börek, kahraman!",
+   "theme": "kitchen"
+  },
+  {
+   "id": "n02",
+   "name": "Pizzacı Tony",
+   "place": "Küçük İtalya, pizzacı",
+   "complaint": "Susuz hamur sadece undur!",
+   "thanks": "Kapak kadar bir dilim senin!",
+   "theme": "cafe"
+  },
+  {
+   "id": "n03",
+   "name": "Taksici Singh",
+   "place": "Queens, taksi garajı",
+   "complaint": "Sarı taksi gri oldu. Yıkayacak su yok!",
+   "thanks": "Bedava götürürüm. Trafikte bile!",
+   "theme": "garage"
+  },
+  {
+   "id": "n04",
+   "name": "Saksofoncu Ben",
+   "place": "Harlem, caz kulübü",
+   "complaint": "Musluk damlıyor, hem de ritme uymuyor!",
+   "thanks": "Senin için bir daha çalıyorum!",
+   "theme": "carpet"
+  },
+  {
+   "id": "n05",
+   "name": "Koşucu Kate",
+   "place": "Central Park, çeşme",
+   "complaint": "Maraton sürüyor, çeşmeler kuru.",
+   "thanks": "Bitiş! Madalya senin.",
+   "theme": "garden"
+  },
+  {
+   "id": "n06",
+   "name": "Oyuncu June",
+   "place": "Broadway, kulis",
+   "complaint": "Perde bir saate açılıyor, makyaj çıkmıyor!",
+   "thanks": "Locada bir yer senin!",
+   "theme": "parquet"
+  },
+  {
+   "id": "n07",
+   "name": "İtfaiyeci Mike",
+   "place": "Chelsea, itfaiye",
+   "complaint": "İtfaiye susuz olmaz. Yardım et!",
+   "thanks": "Seni sirenle gezdireceğiz!",
+   "theme": "marble"
+  },
+  {
+   "id": "n08",
+   "name": "Bahçeci Mei",
+   "place": "Chinatown, çatı",
+   "complaint": "Çatıdaki bostan güneşte kuruyor.",
+   "thanks": "İlk salatalık ustanın!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "n09",
+   "name": "Yazılımcı Zoya",
+   "place": "Manhattan, kırkıncı kat",
+   "complaint": "Kahve bitti, sebil boş, teslim bugün!",
+   "thanks": "Sen sunucumuzdan hızlısın!",
+   "theme": "school"
   }
  ]
 }

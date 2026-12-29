@@ -453,7 +453,8 @@
    "Neft Daşları",
    "Balat",
    "Arbat",
-   "Kovent-Qarden"
+   "Kovent-Qarden",
+   "Bruklin"
   ],
   "chapter_title": "Fəsil {n} · {name}",
   "chapter_sub": "10-dan {d} hazırdır",
@@ -484,6 +485,7 @@
   "city_istanbul": "İstanbul",
   "city_moscow": "Moskva",
   "city_london": "London",
+  "city_newyork": "Nyu-York",
   "tour_title": "Dünya turu",
   "tour_ticket": "Bilet: {cost} {coin}",
   "tour_need": "Bakıda {n} sifarişdən sonra",
@@ -494,6 +496,7 @@
   "tour_welcome_dial": "Xoş gəldin: {city}!\nBurada nasos təzyiqi artırır",
   "tour_welcome_moscow": "Moskvaya xoş gəldin!\nBurada nasoslar donub: əvvəl buzu sındır",
   "tour_welcome_london": "Londona xoş gəldin!\nBurada tıxaclar var: artıq ucları onlarla bağla",
+  "tour_welcome_newyork": "Nyu-Yorka xoş gəldin!\nBurada həm nasoslar, həm də tıxaclar lazım olacaq",
   "tour_bought": "Bilet alındı — uçuruq!",
   "coach_pump": "Nasos: ondan sonra suyun təzyiqi +{b} artır. Şəbəkəni nasosdan keçir!",
   "coach_pump_dial": "Nasos təzyiqi artırır. Şəbəkəni ondan keçir!",
@@ -643,6 +646,13 @@
    "place": "Temza, qalxan körpü",
    "complaint": "Körpü qalxmır: su borulardan axıb gedir. Gəmi gözləyir!",
    "thanks": "Körpü qalxdı! Kapitan sənin şərəfinə fit verir.",
+   "theme": "marble"
+  },
+  {
+   "name": "Göydələnin sahibi",
+   "place": "Midtaun, yüzüncü mərtəbə",
+   "complaint": "Yüz mərtəbə! Nasossuz su onuncudan yuxarı qalxmır.",
+   "thanks": "Su damdadır! Bütün şəhər ayağının altındadır.",
    "theme": "marble"
   }
  ],
@@ -1208,6 +1218,78 @@
    "complaint": "Su yoxa çıxıb. Tək dəlil — bir damcı.",
    "thanks": "İş açıldı. Əla iş!",
    "theme": "marble"
+  },
+  {
+   "id": "n01",
+   "name": "Missis Lopes",
+   "place": "Bruklin, beşinci mərtəbə",
+   "complaint": "Lift qalxmır, su da. Beşinci mərtəbə!",
+   "thanks": "Al bir piroq, qəhrəman!",
+   "theme": "kitchen"
+  },
+  {
+   "id": "n02",
+   "name": "Pizzaçı Toni",
+   "place": "Kiçik İtaliya, pizzaxana",
+   "complaint": "Susuz xəmir elə-belə undur!",
+   "thanks": "Lyuk boyda dilim sənindir!",
+   "theme": "cafe"
+  },
+  {
+   "id": "n03",
+   "name": "Taksiçi Sinqh",
+   "place": "Kuins, taksi qarajı",
+   "complaint": "Sarı maşın boz olub. Yumağa su yoxdur!",
+   "thanks": "Pulsuz apararam. Hətta tıxacda!",
+   "theme": "garage"
+  },
+  {
+   "id": "n04",
+   "name": "Saksofonçu Ben",
+   "place": "Harlem, caz klubu",
+   "complaint": "Kran damcılayır, özü də ritmdən kənar!",
+   "thanks": "Səninçün bir də çalıram!",
+   "theme": "carpet"
+  },
+  {
+   "id": "n05",
+   "name": "Qaçışçı Keyt",
+   "place": "Mərkəzi park, su fəvvarəsi",
+   "complaint": "Marafon gedir, su fəvvarələri isə quru.",
+   "thanks": "Finiş! Medal sənindir.",
+   "theme": "garden"
+  },
+  {
+   "id": "n06",
+   "name": "Aktrisa Cun",
+   "place": "Brodvey, qrim otağı",
+   "complaint": "Bir saata pərdə açılır, qrimi yumaq olmur!",
+   "thanks": "Lojada yer sənindir!",
+   "theme": "parquet"
+  },
+  {
+   "id": "n07",
+   "name": "Yanğınsöndürən Mayk",
+   "place": "Çelsi, yanğın hissəsi",
+   "complaint": "Yanğınsöndürən susuz olmaz. Kömək et!",
+   "thanks": "Səni sirena ilə gəzdirəcəyik!",
+   "theme": "marble"
+  },
+  {
+   "id": "n08",
+   "name": "Bostançı Mey",
+   "place": "Çayna-taun, dam",
+   "complaint": "Damdakı bostan günəşdə quruyur.",
+   "thanks": "İlk xiyar ustanındır!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "n09",
+   "name": "Proqramçı Zoya",
+   "place": "Manhetten, qırxıncı mərtəbə",
+   "complaint": "Qəhvə bitib, kuler boşdur, təhvil isə bu gündür!",
+   "thanks": "Sən bizim serverdən sürətlisən!",
+   "theme": "school"
   }
  ]
 }

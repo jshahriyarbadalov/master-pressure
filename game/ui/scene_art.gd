@@ -338,6 +338,40 @@ static func district(ci: CanvasItem, ch: int, t: float) -> void:
 				for i in 2:
 					ci.draw_rect(Rect2(29 + i * 17, -100 + j * 21, 14, 17), GameTheme.c("paper_light", 0.9))
 			lantern(ci, -154, 120, t)
+		13:  # Бруклин: дома из бурого камня с крыльцами, баки на крышах, вдали подвесной мост
+			skyline(ci, -60, 210, 61, t)
+			for tx in [-250.0, -20.0]:
+				box(ci, tx - 20, -400, 40, 400, GameTheme.f("skin2").darkened(0.35), 3.5)
+				for i in [-1.0, 1.0]:
+					arch(ci, tx + i * 8, -270, 11, 90, GameTheme.g("outline", 0.8))
+			var cable := PackedVector2Array()
+			for k in 25:  # трос провисает между башнями
+				var fk := k / 24.0
+				var cx := lerpf(-480, 210, fk)
+				var near := minf(absf(cx + 250), absf(cx + 20)) / 115.0
+				cable.append(Vector2(cx, -396 + 130 * (1.0 - pow(1.0 - minf(1.0, near), 2.0))))
+				ci.draw_line(cable[k], Vector2(cx, -232), GameTheme.g("copper", 0.7), 2.0)
+			ci.draw_polyline(cable, GameTheme.g("copper"), 5.0, true)
+			ci.draw_line(Vector2(-380, -230), Vector2(380, -230), GameTheme.g("outline"), 13)
+			for k in 3:
+				var x := -360.0 + k * 134
+				var brown := GameTheme.f(["c_brown", "c_red", "c_brown"][k]).darkened(0.24 + 0.1 * (k / 2))
+				var h := 214.0 + 18 * (k % 2)
+				box(ci, x, -h, 130, h, brown, 3.5)
+				box(ci, x - 4, -h - 14, 138, 16, brown.lightened(0.15), 3.0)  # карниз
+				for j in 3:
+					for i in 3:
+						if j == 2 and i == 1:
+							continue
+						box(ci, x + 14 + i * 38, -h + 16 + j * 58, 26, 40, GameTheme.c("gold", 1.0).darkened(0.08 if (i + 2 * j + k) % 3 != 0 else 0.7), 2.5)
+				box(ci, x + 50, -70, 30, 46, brown.darkened(0.35), 2.5)
+				for j in 3:  # крыльцо ступенями
+					box(ci, x + 46 - j * 6, -24 + j * 8, 38 + j * 12, 8, brown.lightened(0.25), 2.0)
+			for q in [[-296, -228], [-28, -228]]:  # бак для воды на крыше
+				for s in [-1.0, 1.0]:
+					ci.draw_line(Vector2(q[0] + s * 16, q[1]), Vector2(q[0] + s * 16, q[1] - 26), GameTheme.g("outline"), 5)
+				box(ci, q[0] - 24, q[1] - 72, 48, 48, GameTheme.g("copper").darkened(0.25), 3.0)
+				poly(ci, PackedVector2Array([Vector2(q[0] - 29, q[1] - 72), Vector2(q[0], q[1] - 98), Vector2(q[0] + 29, q[1] - 72)]), GameTheme.g("copper"), 3.0)
 		_:  # Балат: цветные дома, вдали Айя-София
 			CityView._sophia(ci, Vector2(-150, -120), 330, t)
 			var cols := ["c_red", "c_yellow", "c_teal", "c_pink", "c_blue", "c_orange"]
@@ -353,7 +387,7 @@ static func district(ci: CanvasItem, ch: int, t: float) -> void:
 
 ## Дом клиента: двухэтажный, дверь на HOUSE_X.
 static func house(ci: CanvasItem, ch: int, open_k: float, t: float) -> void:
-	var cols := ["c_orange", "c_brown", "c_pink", "c_yellow", "c_green", "c_purple", "c_blue", "c_brown", "c_teal", "c_orange", "c_blue", "c_orange", "c_pink"]
+	var cols := ["c_orange", "c_brown", "c_pink", "c_yellow", "c_green", "c_purple", "c_blue", "c_brown", "c_teal", "c_orange", "c_blue", "c_orange", "c_pink", "c_brown"]
 	var wall := GameTheme.f(cols[ch % cols.size()]).darkened(0.12)
 	var x := HOUSE_X
 	box(ci, x - 104, -218, 208, 218, wall, 4.0)
@@ -548,6 +582,20 @@ static func building(ci: CanvasItem, b: int, open_k: float, t: float) -> void:
 					poly(ci, PackedVector2Array([Vector2(tx + i * 44 - 13, -368), Vector2(tx + i * 44, -426), Vector2(tx + i * 44 + 13, -368)]), glass, 3.0)
 				poly(ci, PackedVector2Array([Vector2(tx - 34, -370), Vector2(tx, -462), Vector2(tx + 34, -370)]), glass.lightened(0.08), 3.5)
 				ci.draw_circle(Vector2(tx, -466), 5, GameTheme.c("gold"))
+		13:  # небоскрёб уступами, шпиль мигает
+			skyline(ci, 0, 250, 62, t)
+			var y := 0.0
+			for q in [[330.0, 190.0], [250.0, 190.0], [170.0, 110.0], [96.0, 60.0]]:
+				var tw: float = q[0]
+				var th: float = q[1]
+				box(ci, x - tw / 2, y - th, tw, th, glass.lightened(0.05), 4.0)
+				windows(ci, x - tw / 2 + 10, y - th + 10, tw - 20, th - (76 if y == 0.0 else 20), int(tw / 26), maxi(1, int((th - 20) / 26)), int(tw), t, 0.7)
+				box(ci, x - tw / 2 - 6, y - th - 8, tw + 12, 10, GameTheme.g("copper"), 3.0)
+				y -= th
+			ci.draw_line(Vector2(x, y), Vector2(x, y - 92), GameTheme.g("outline"), 11)
+			ci.draw_line(Vector2(x, y), Vector2(x, y - 90), GameTheme.g("copper_hi"), 5)
+			ci.draw_circle(Vector2(x, y - 94), 7, GameTheme.c("danger", 0.4 + 0.6 * pow(0.5 + 0.5 * sin(t * 4.0), 2.0)))
+			box(ci, x - 92, -130, 184, 18, GameTheme.g("copper"), 3.5)
 		_:  # Цистерна Базилика: колонны под сводами
 			skyline(ci, 0, 130, 31, t)
 			box(ci, x - 290, -300, 540, 300, stone.darkened(0.15), 4.0)

@@ -453,7 +453,8 @@
    "Oil Rocks",
    "Balat",
    "Arbat",
-   "Covent Garden"
+   "Covent Garden",
+   "Brooklyn"
   ],
   "chapter_title": "Chapter {n} · {name}",
   "chapter_sub": "completed {d} of 10",
@@ -484,6 +485,7 @@
   "city_istanbul": "Istanbul",
   "city_moscow": "Moscow",
   "city_london": "London",
+  "city_newyork": "New York",
   "tour_title": "World tour",
   "tour_ticket": "Ticket: {cost} {coin}",
   "tour_need": "After {n} orders in Baku",
@@ -494,6 +496,7 @@
   "tour_welcome_dial": "Welcome to {city}!\nThe pump here boosts pressure",
   "tour_welcome_moscow": "Welcome to Moscow!\nThe pumps here are frozen: chip the ice first",
   "tour_welcome_london": "Welcome to London!\nThere are plugs here: use them to close loose ends",
+  "tour_welcome_newyork": "Welcome to New York!\nYou'll need both pumps and plugs here",
   "tour_bought": "Ticket bought — let's fly!",
   "coach_pump": "Pump: water after it gets +{b} pressure. Route the network through the pump!",
   "coach_pump_dial": "The pump boosts pressure. Route the network through it!",
@@ -643,6 +646,13 @@
    "place": "Thames, drawbridge",
    "complaint": "The bridge won't lift: water leaks from the pipes. A ship waits!",
    "thanks": "The bridge is up! The captain sounds his horn for you.",
+   "theme": "marble"
+  },
+  {
+   "name": "Skyscraper owner",
+   "place": "Midtown, hundredth floor",
+   "complaint": "A hundred floors! Without pumps, water stops at the tenth.",
+   "thanks": "Water on the roof! The whole city is at your feet.",
    "theme": "marble"
   }
  ],
@@ -1208,6 +1218,78 @@
    "complaint": "The water has vanished. One clue: a single drop.",
    "thanks": "Case closed. Brilliant work!",
    "theme": "marble"
+  },
+  {
+   "id": "n01",
+   "name": "Mrs Lopez",
+   "place": "Brooklyn, fifth floor",
+   "complaint": "The lift won't go up. Neither will the water!",
+   "thanks": "Have an empanada, hero!",
+   "theme": "kitchen"
+  },
+  {
+   "id": "n02",
+   "name": "Tony, pizza maker",
+   "place": "Little Italy, pizzeria",
+   "complaint": "Dough without water is just flour!",
+   "thanks": "A slice the size of a manhole is yours!",
+   "theme": "cafe"
+  },
+  {
+   "id": "n03",
+   "name": "Singh, cab driver",
+   "place": "Queens, cab garage",
+   "complaint": "My yellow cab has turned grey. No water to wash!",
+   "thanks": "Free ride. Even in a traffic jam!",
+   "theme": "garage"
+  },
+  {
+   "id": "n04",
+   "name": "Ben, sax player",
+   "place": "Harlem, jazz club",
+   "complaint": "The tap drips, and always off the beat!",
+   "thanks": "This encore is for you!",
+   "theme": "carpet"
+  },
+  {
+   "id": "n05",
+   "name": "Kate the runner",
+   "place": "Central Park, fountain",
+   "complaint": "The marathon is on and the fountains are dry.",
+   "thanks": "Finish line! The medal is yours.",
+   "theme": "garden"
+  },
+  {
+   "id": "n06",
+   "name": "June the actress",
+   "place": "Broadway, dressing room",
+   "complaint": "Curtain in an hour and I can't wash this off!",
+   "thanks": "A box seat is yours!",
+   "theme": "parquet"
+  },
+  {
+   "id": "n07",
+   "name": "Mike the firefighter",
+   "place": "Chelsea, firehouse",
+   "complaint": "Firefighters with no water? Help us out!",
+   "thanks": "We'll take you for a ride, siren on!",
+   "theme": "marble"
+  },
+  {
+   "id": "n08",
+   "name": "Mei, rooftop farmer",
+   "place": "Chinatown, rooftop",
+   "complaint": "My rooftop garden is drying in the sun.",
+   "thanks": "The first cucumber goes to you!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "n09",
+   "name": "Zoya, programmer",
+   "place": "Manhattan, fortieth floor",
+   "complaint": "No coffee, empty cooler, and we ship today!",
+   "thanks": "You're faster than our server!",
+   "theme": "school"
   }
  ]
 }

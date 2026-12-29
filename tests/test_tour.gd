@@ -106,6 +106,14 @@ func test_tour_screen() -> bool:
 	check_eq(m.menu.tour_state("baku"), "here", "Баку — ты здесь")
 	check_eq(m.menu.tour_state("istanbul"), "need", "Стамбул — после 30 заказов")
 	check_eq(m.menu.tour_state("moscow"), "need", "Москва — после 50 заказов")
+	for w in [720, 960, 1100]:  # телефон, планшет, раскладушка
+		m.menu.size = Vector2(w, 1280)
+		m.menu.open("tour")
+		var back: Button = m.menu._buttons.back()
+		for b in m.menu.tour_cards:
+			check(b.position.y + b.size.y <= back.position.y and b.position.x + b.size.x <= w, "ширина %d: %s не залезает на «Назад»" % [w, b.get_meta("city")])
+	m.menu.size = Vector2(720, 1280)
+	m.menu.open("tour")
 	for i in Tour.need("istanbul"):
 		m.done[i] = 1
 	m.money = 5000
