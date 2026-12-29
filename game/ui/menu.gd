@@ -155,6 +155,7 @@ func _rebuild() -> void:
 		"reset": _build_reset()
 		"tour": _build_tour()
 		"map": _build_map()
+		"story": _stack([_button(_t("btn_back"), func(): open("map"))])
 		"lang": _build_lang()
 	queue_redraw()
 
@@ -915,6 +916,9 @@ func _draw() -> void:
 			var nd: int = game.levels.size() / 10
 			_draw_header(font, _t("map_title"), _t("map_sub", {"k": Districts.owned(game.done, 0, nd).size(), "n": nd}))
 			draw_multiline_string(font, Vector2(32, 172), _t("map_hint", {"n": Districts.NEED}), HORIZONTAL_ALIGNMENT_LEFT, size.x - 64, 20, 2, PixelArt.C["text_dim"])
+		"story":
+			_draw_header(font, _t("btn_story"), "")
+			_draw_story(font)
 		"tour":
 			_draw_header(font, _t("tour_title"), "")
 			_draw_wallet(font)
@@ -1277,7 +1281,7 @@ func _build_map() -> void:
 		b.set_meta("no_clamps", true)
 		b.draw.connect(_draw_district.bind(b, ch))
 		map_tiles.append(b)
-	_stack([_button(_t("btn_back"), func(): open("home"))])
+	_stack([[_button(_t("btn_story"), func(): open("story")), _button(_t("btn_back"), func(): open("home"))]])
 
 
 ## Район открытого города — его заказы; закрытого — карта тура, где продаётся билет.
@@ -1289,6 +1293,38 @@ func _map_tap(ch: int) -> void:
 	game.set_city(id)
 	chapter = ch
 	open("orders")
+
+
+## История (T-101): всё, что уже узнал; дальше — сколько районов до продолжения.
+func _draw_story(font: Font) -> void:
+	var lines: Array = game.texts.ui_list("story")
+	var open_n := mini(game.districts.size(), lines.size())
+	var y := 150.0
+	var w := size.x - 64.0 - 52.0
+	var room := size.y - 120.0 - y
+	draw_multiline_string(font, Vector2(32, y + 24), _t("story_start"), HORIZONTAL_ALIGNMENT_LEFT, size.x - 64, 24, 4, PixelArt.C["text"])
+	y += font.get_multiline_string_size(_t("story_start"), HORIZONTAL_ALIGNMENT_LEFT, size.x - 64, 24).y + 26.0
+	var fs := 24
+	while fs > 16 and _story_height(font, lines, w, fs) > room - (y - 150.0):  # на всех языках должно влезть целиком
+		fs -= 1
+	for k in lines.size():
+		var known: bool = k < open_n
+		var txt: String = lines[k] if known else (_t("story_next") if k == open_n else "")
+		if txt == "":
+			break
+		var h := font.get_multiline_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, w, fs).y
+		draw_circle(Vector2(48, y + fs * 0.62), 19, GameTheme.g("outline"))
+		draw_circle(Vector2(48, y + fs * 0.62), 16, GameTheme.g("copper") if known else GameTheme.g("glass"))
+		draw_string(font, Vector2(28, y + fs * 0.62 + 7), str(k + 1), HORIZONTAL_ALIGNMENT_CENTER, 40, 20, PixelArt.C["text"])
+		draw_multiline_string(font, Vector2(84, y + fs * 0.92), txt, HORIZONTAL_ALIGNMENT_LEFT, w, fs, -1, PixelArt.C["text"] if known else PixelArt.C["text_dim"])
+		y += h + 14.0
+
+
+static func _story_height(font: Font, lines: Array, w: float, fs: int) -> float:
+	var h := 0.0
+	for t in lines:
+		h += font.get_multiline_string_size(String(t), HORIZONTAL_ALIGNMENT_LEFT, w, fs).y + 14.0
+	return h
 
 
 func _draw_district(b: Button, ch: int) -> void:

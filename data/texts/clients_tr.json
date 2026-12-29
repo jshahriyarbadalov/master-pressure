@@ -567,9 +567,9 @@
   "btn_map": "Mahalleler",
   "row_district": "«{name}» mahallesi",
   "district_title": "Mahalle senin!",
-  "district_won": "{name} artık Rauf'un değil!\nRauf: «Tamam, bunu al. Şimdilik.»\nKutuda yeni bir taşınabilir pompa var.",
+  "district_won": "{name} artık senin, +1 pompa.\n{story}",
   "city_title": "{city} senin şehrin!",
-  "city_won": "Bütün mahalleler senin suyunu içiyor. Rauf şapkasını çıkarıyor: «En iyi usta sensin. Unutmam.»\n+{n} {coin} ve kutuda bir pompa",
+  "city_won": "Ana vanayı birlikte açtınız, su bütün Bakü'ye aktı. Rauf şapkasını çıkarıyor: «Öğretmen senin hakkında haklıymış».\n+{n} {coin}",
   "week_board": "Haftanın tablosu",
   "week_points": "Haftanın puanı: {n}",
   "week_hint": "Puan yeni yıldızlardan ve günün siparişinden gelir. Pazar günü her şey sıfırlanır.",
@@ -577,7 +577,22 @@
   "friend_lost": "Arkadaşın daha hızlıydı",
   "friend_won": "Arkadaşın geride kaldı! Ödül ×1,5",
   "friend_beat_row": "Arkadaşını geçtin",
-  "friend_lost_row": "Arkadaşın daha hızlıydı"
+  "friend_lost_row": "Arkadaşın daha hızlıydı",
+  "btn_story": "Hikâye",
+  "story_start": "Bir sabah Bakü'de su kesildi. Usta Rauf, muslukları yalnız kendisinin açabileceğini söylüyor.",
+  "story_next": "Devamını öğrenmek için bir mahalle daha al",
+  "story": [
+   "Komşu fısıldıyor: «Suyu Rauf kendisi kesti. Ona para verenin suyu var».",
+   "Bodrumda eski bir haritanın parçası bulundu: Bakü'nün bütün boruları. Diğer parçalar mahallelerde.",
+   "Haritadaki el yazısı tanıdık: onu Usta, senin öğretmenin çizmiş.",
+   "Rauf arıyor: «Haritayı ver! O olmadan şehir benim». Demek ondan korkuyor.",
+   "Parçanın arkasında bir fotoğraf var: Usta ve kırmızı şapkalı çırağı. Bu Rauf!",
+   "Rauf itiraf etti: «Anahtarları bana değil, sana verdi. Ben de her şeyi kapattım».",
+   "Usta iç çekiyor: «Rauf en iyisiydi. Ama acele eder, işleri yarım bırakırdı».",
+   "Harita neredeyse tamam. Üzerinde ana vana işaretli, denizin açıklarında.",
+   "Rauf telefonda uzun süre susuyor, sonra: «Onu tek başına açamazsın. Beni de al».",
+   "Ana vanayı birlikte açtınız. Su bütün Bakü'ye aktı."
+  ]
  },
  "secret": {
   "master": {
