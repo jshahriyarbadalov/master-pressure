@@ -333,7 +333,7 @@ func _draw_cell(i: int) -> void:
 		GlassPipe.draw(self, Vector2.ZERO, cell, m, wa, _water(i) if wa > 0.0 else GameTheme.g("glass"), _flow_out(i, m), t, true, "", _thick(i))
 		draw_set_transform(Vector2.ZERO, 0.0)
 		if level.is_pump(i):
-			_draw_pump(i, r, wa > 0.0, t)
+			_draw_pump(i, r, wa > 0.0 and not level.is_iced(i), t)
 		if level.is_iced(i):
 			draw_texture_rect(PixelArt.ice(), r, false)
 		elif _thaw_start.has(i):
@@ -355,7 +355,9 @@ func _draw_cell(i: int) -> void:
 
 ## Насос (1.0.13): медный корпус на трубе, крыльчатка крутится, когда через него идёт вода;
 ## «+3» — сколько напора он добавляет.
-func _draw_pump(_i: int, r: Rect2, wet: bool, t: float) -> void:
+## Во льду (T-93) он стоит: крыльчатка не крутится, стрелки усиления серые.
+func _draw_pump(i: int, r: Rect2, wet: bool, t: float) -> void:
+	var on := GameTheme.g("copper_hi") if not level.is_iced(i) else GameTheme.g("glass").lightened(0.25)
 	var c := r.get_center()
 	var rad := cell * 0.26
 	draw_circle(c, rad + maxf(2.0, cell * 0.04), GameTheme.g("outline"))
@@ -371,7 +373,7 @@ func _draw_pump(_i: int, r: Rect2, wet: bool, t: float) -> void:
 		draw_circle(o, cell * 0.17, GameTheme.g("outline"))
 		for k in 2:
 			var q := o + Vector2(0, cell * (0.01 + 0.09 * k))
-			draw_polyline(PackedVector2Array([q + Vector2(-cell * 0.08, 0), q + Vector2(0, -cell * 0.08), q + Vector2(cell * 0.08, 0)]), GameTheme.g("copper_hi"), maxf(2.0, cell * 0.04), true)
+			draw_polyline(PackedVector2Array([q + Vector2(-cell * 0.08, 0), q + Vector2(0, -cell * 0.08), q + Vector2(cell * 0.08, 0)]), on, maxf(2.0, cell * 0.04), true)
 		return
 	var font := get_theme_default_font()
 	var txt := "+%d" % level.boost
@@ -382,7 +384,7 @@ func _draw_pump(_i: int, r: Rect2, wet: bool, t: float) -> void:
 	tag.bg_color = GameTheme.g("outline")
 	tag.set_corner_radius_all(int(cell * 0.08))
 	draw_style_box(tag, Rect2(p + Vector2(-cell * 0.04, -fs * 0.86), Vector2(tw + cell * 0.08, fs * 1.02)))
-	draw_string(font, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, GameTheme.g("copper_hi"))
+	draw_string(font, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, on)
 
 
 ## Бак: стеклянная колба с водой и пузырьками, выходы — стеклянные трубы.

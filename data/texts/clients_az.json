@@ -451,7 +451,8 @@
    "Sabunçu",
    "Şıxov",
    "Neft Daşları",
-   "Balat"
+   "Balat",
+   "Arbat"
   ],
   "chapter_title": "Fəsil {n} · {name}",
   "chapter_sub": "10-dan {d} hazırdır",
@@ -489,9 +490,11 @@
   "tour_go": "Get",
   "tour_welcome": "Xoş gəldin: {city}!\nNasosdan sonra təzyiq +{b}",
   "tour_welcome_dial": "Xoş gəldin: {city}!\nBurada nasos təzyiqi artırır",
+  "tour_welcome_moscow": "Moskvaya xoş gəldin!\nBurada nasoslar donub: əvvəl buzu sındır",
   "tour_bought": "Bilet alındı — uçuruq!",
   "coach_pump": "Nasos: ondan sonra suyun təzyiqi +{b} artır. Şəbəkəni nasosdan keçir!",
   "coach_pump_dial": "Nasos təzyiqi artırır. Şəbəkəni ondan keçir!",
+  "coach_frozen_pump": "Nasos buz içindədir və işləmir. Ona toxun: buz sınacaq, nasos təzyiqi artıracaq.",
   "item_pump": "nasos +{b}",
   "lang_title": "Dil",
   "helper_name": "Usta",
@@ -509,6 +512,7 @@
    "ice": "Bu boru buz bağlayıb. İlk toxunuş buzu sındırır, sonra onu fırlatmaq olar.",
    "low_leak": "Kranda {have} var, {need} lazımdır. Burada isə sızma var: hər biri bütün kranlardan {l} aparır. Ucu bağla.",
    "low_leak_dial": "Kranda təzyiq azdır. Burada isə sızma var: bütün kranlardan su aparır. Ucu bağla.",
+   "low_frozen": "Su nasosdan keçir, amma nasos buz içindədir. Buzu sındırmaq üçün ona toxun.",
    "low_pump": "Kranda {have} var, {need} lazımdır. Suyu nasosdan keçir — {b} əlavə edəcək.",
    "low_pump_dial": "Kranda təzyiq azdır. Suyu nasosdan keçir — o, təzyiqi artıracaq.",
    "low_path": "Kranda {have} var, {need} lazımdır. Hər boru və döngə təzyiqi azaldır. Daha qısa yol tap.",
@@ -620,6 +624,13 @@
    "place": "Sultanəhməd, Bazilika sarnıcı",
    "complaint": "Sarnıc doludur, meydandakı fəvvarələr isə susur. Köhnə nasos — kömək et!",
    "thanks": "Meduza gülümsəyir! Sən iki dənizin ustasısan.",
+   "theme": "marble"
+  },
+  {
+   "name": "Metro rəisi",
+   "place": "Komsomolskaya, saray-stansiya",
+   "complaint": "Stansiya saray kimidir, nasoslar isə donub. Qonaqlar yoldadır!",
+   "thanks": "Qapılar açılır. Növbəti stansiya — şöhrət!",
    "theme": "marble"
   }
  ],
@@ -1041,6 +1052,78 @@
    "complaint": "Məktəbdə bir damla yoxdur, nahardan sonra konsert.",
    "thanks": "Uşaqlar sənə üç dildə mahnı oxuyacaq!",
    "theme": "school"
+  },
+  {
+   "id": "m01",
+   "name": "Nyura nənə",
+   "place": "Arbat, ümumi mənzil",
+   "complaint": "Otuz dərəcə şaxta! Kran uğuldayır, su yoxdur.",
+   "thanks": "Otur, bala, isti pirojki var!",
+   "theme": "kitchen"
+  },
+  {
+   "id": "m02",
+   "name": "Rəssam Lyova",
+   "place": "Köhnə Arbat, emalatxana",
+   "complaint": "Boyalar donub, fırçaları yumaq olmur!",
+   "thanks": "Portretini çəkərəm. Açarla birlikdə!",
+   "theme": "parquet"
+  },
+  {
+   "id": "m03",
+   "name": "«Samovar» çayxanası",
+   "place": "Kitay-qorod, çayxana",
+   "complaint": "Qırx stəkanlıq samovar bomboşdur.",
+   "thanks": "Çay və baranka bizdən!",
+   "theme": "cafe"
+  },
+  {
+   "id": "m04",
+   "name": "Hamamçı Stepan",
+   "place": "Presnya, hamam",
+   "complaint": "Buxar hazırdır, vedrələr isə quru!",
+   "thanks": "Hamam səndən ötrü həmişə növbəsiz!",
+   "theme": "marble"
+  },
+  {
+   "id": "m05",
+   "name": "Maşinist Vera",
+   "place": "Komsomolskaya, depo",
+   "complaint": "Depo qırov içindədir, qatarları yumağa su yoxdur.",
+   "thanks": "Səni kabinədə son stansiyaya aparacağam!",
+   "theme": "garage"
+  },
+  {
+   "id": "m06",
+   "name": "Balerina Anna",
+   "place": "Tverskaya, teatr",
+   "complaint": "Bir saata tamaşadır, duş isə donub.",
+   "thanks": "Birinci sırada yer sənindir!",
+   "theme": "carpet"
+  },
+  {
+   "id": "m07",
+   "name": "Professor Belov",
+   "place": "Sərçə təpələri, laboratoriya",
+   "complaint": "Şaxta təcrübəsi alındı: hər şey donub.",
+   "thanks": "Adını elmi məqaləmə yazacağam!",
+   "theme": "school"
+  },
+  {
+   "id": "m08",
+   "name": "Bağban Timur",
+   "place": "Zaryadye, oranjereya",
+   "complaint": "Şüşənin arxası şaxtadır, palmalar su istəyir.",
+   "thanks": "Al, limon. Qışda, düz budaqdan!",
+   "theme": "garden"
+  },
+  {
+   "id": "m09",
+   "name": "Olya, buz meydançası",
+   "place": "Sokolniki, buz meydançası",
+   "complaint": "Buz var, təzəsini tökməyə su yoxdur!",
+   "thanks": "Bütün qış pulsuz sürüş!",
+   "theme": "courtyard"
   }
  ]
 }

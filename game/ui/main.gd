@@ -684,7 +684,8 @@ func buy_ticket(id: String) -> String:
 	tickets.append(id)
 	play("coin")
 	set_city(id)
-	show_toast(texts.ui("tour_welcome", {"city": texts.ui("city_" + id), "b": 3}))
+	var hello := "tour_welcome_" + id  # у новых городов своё приветствие и своя деталь
+	show_toast(texts.ui(hello if texts.data["ui"].has(hello) else "tour_welcome", {"city": texts.ui("city_" + id), "b": 3}))
 	return "bought"
 
 
@@ -910,7 +911,12 @@ func _contextual_coach() -> void:
 	var target := ""
 	var key := ""
 	var hard: Dictionary = level.order.get("hard", {})
-	if not level.pumps.is_empty() and not seen_coach.has("pump"):
+	var frozen := Array(level.pumps).filter(func(p): return level.is_frozen_pump(p))
+	if not frozen.is_empty() and not seen_coach.has("frozen_pump"):  # T-93: Москва
+		id = "frozen_pump"
+		target = "cell:%d" % int(frozen[0])
+		key = "coach_frozen_pump"
+	elif not level.pumps.is_empty() and frozen.is_empty() and not seen_coach.has("pump"):
 		id = "pump"
 		target = "cell:%d" % level.pumps[0]
 		key = "coach_pump"

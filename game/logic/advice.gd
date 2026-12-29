@@ -13,7 +13,7 @@ const Dir = preload("res://addons/master_core/grid/dir.gd")
 const Grid = preload("res://addons/master_core/grid/grid.gd")
 const Order = preload("res://game/logic/order.gd")
 
-const KEYS := ["start", "reach", "deadend", "reach_tap", "ice", "low_leak", "low_pump", "low_path",
+const KEYS := ["start", "reach", "deadend", "reach_tap", "ice", "low_leak", "low_frozen", "low_pump", "low_path",
 	"no_leaks", "max_tees", "max_pipes", "tap_min"]
 
 
@@ -108,6 +108,9 @@ static func _low(lv, r: Dictionary) -> Dictionary:
 			if at < 0 or _dist(lv, i, tap) < _dist(lv, at, tap):
 				at = i
 		return {"key": "low_leak", "args": args, "cells": [at, tap]}
+	for p in lv.pumps:  # T-93: вода идёт через насос, но он во льду
+		if r["wet"][p] == 1 and lv.is_frozen_pump(p):
+			return {"key": "low_frozen", "args": args, "cells": [int(p), tap]}
 	for p in lv.pumps:
 		if r["wet"][p] == 0:
 			return {"key": "low_pump", "args": args, "cells": [int(p), tap]}

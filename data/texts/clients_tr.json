@@ -451,7 +451,8 @@
    "Sabunçu",
    "Şıhov",
    "Neft Taşları",
-   "Balat"
+   "Balat",
+   "Arbat"
   ],
   "chapter_title": "Bölüm {n} · {name}",
   "chapter_sub": "10'dan {d} tamam",
@@ -489,9 +490,11 @@
   "tour_go": "Git",
   "tour_welcome": "Hoş geldin: {city}!\nPompadan sonra basınç +{b}",
   "tour_welcome_dial": "Hoş geldin: {city}!\nBurada pompa basıncı artırır",
+  "tour_welcome_moscow": "Moskova'ya hoş geldin!\nPompalar burada donmuş: önce buzu kır",
   "tour_bought": "Bilet alındı — uçuyoruz!",
   "coach_pump": "Pompa: ondan sonra suyun basıncı +{b} artar. Tesisatı pompadan geçir!",
   "coach_pump_dial": "Pompa basıncı artırır. Tesisatı ondan geçir!",
+  "coach_frozen_pump": "Pompa buz içinde ve çalışmıyor. Dokun: buz kırılır, pompa basıncı artırır.",
   "item_pump": "pompa +{b}",
   "lang_title": "Dil",
   "helper_name": "Usta",
@@ -509,6 +512,7 @@
    "ice": "Bu boru buz tuttu. İlk dokunuş buzu kırar, sonra döndürebilirsin.",
    "low_leak": "Muslukta {have} var, {need} gerekiyor. Burada sızıntı var: her biri bütün musluklardan {l} götürür. Ucu kapat.",
    "low_leak_dial": "Muslukta basınç az. Burada sızıntı var: bütün musluklardan su götürüyor. Ucu kapat.",
+   "low_frozen": "Su pompadan geçiyor ama pompa donmuş. Buzu kırmak için ona dokun.",
    "low_pump": "Muslukta {have} var, {need} gerekiyor. Suyu pompadan geçir — {b} ekler.",
    "low_pump_dial": "Muslukta basınç az. Suyu pompadan geçir — basıncı artırır.",
    "low_path": "Muslukta {have} var, {need} gerekiyor. Her boru ve dirsek basıncı düşürür. Daha kısa bir yol bul.",
@@ -620,6 +624,13 @@
    "place": "Sultanahmet, Yerebatan Sarnıcı",
    "complaint": "Sarnıç dolu, meydandaki çeşmeler sessiz. Eski pompa — yardım et!",
    "thanks": "Medusa gülümsüyor! Sen iki denizin ustasısın.",
+   "theme": "marble"
+  },
+  {
+   "name": "Metro müdürü",
+   "place": "Komsomolskaya, saray istasyon",
+   "complaint": "İstasyon saray gibi ama pompalar dondu. Misafirler yolda!",
+   "thanks": "Kapılar açılıyor. Sonraki durak: şöhret!",
    "theme": "marble"
   }
  ],
@@ -1041,6 +1052,78 @@
    "complaint": "Okulda damla yok, öğleden sonra konser var.",
    "thanks": "Çocuklar sana üç dilde şarkı söyleyecek!",
    "theme": "school"
+  },
+  {
+   "id": "m01",
+   "name": "Nyura nine",
+   "place": "Arbat, ortak daire",
+   "complaint": "Eksi otuz! Musluk uğulduyor ama su yok.",
+   "thanks": "Otur evladım, börekler sıcak!",
+   "theme": "kitchen"
+  },
+  {
+   "id": "m02",
+   "name": "Ressam Lyova",
+   "place": "Eski Arbat, atölye",
+   "complaint": "Boyalar dondu, fırçalar yıkanmıyor!",
+   "thanks": "Portreni çizeceğim. Anahtarınla!",
+   "theme": "parquet"
+  },
+  {
+   "id": "m03",
+   "name": "«Semaver» çayevi",
+   "place": "Kitay-gorod, çayevi",
+   "complaint": "Kırk bardaklık semaver bomboş.",
+   "thanks": "Çay ve halka kurabiye bizden!",
+   "theme": "cafe"
+  },
+  {
+   "id": "m04",
+   "name": "Hamamcı Stepan",
+   "place": "Presnya, hamam",
+   "complaint": "Buhar hazır ama kovalar kuru!",
+   "thanks": "Sıhhatler olsun, sana sıra yok!",
+   "theme": "marble"
+  },
+  {
+   "id": "m05",
+   "name": "Makinist Vera",
+   "place": "Komsomolskaya, depo",
+   "complaint": "Depo buz tuttu, trenleri yıkayacak su yok.",
+   "thanks": "Seni kabinde son durağa götüreceğim!",
+   "theme": "garage"
+  },
+  {
+   "id": "m06",
+   "name": "Balerin Anna",
+   "place": "Tverskaya, tiyatro",
+   "complaint": "Bir saate gösteri var, duş dondu.",
+   "thanks": "İlk sırada yerin hazır!",
+   "theme": "carpet"
+  },
+  {
+   "id": "m07",
+   "name": "Profesör Belov",
+   "place": "Serçe Tepeleri, laboratuvar",
+   "complaint": "Soğuk deneyi başarılı: her şey dondu.",
+   "thanks": "Adını bilimsel makaleme yazacağım!",
+   "theme": "school"
+  },
+  {
+   "id": "m08",
+   "name": "Bahçıvan Timur",
+   "place": "Zaryadye, sera",
+   "complaint": "Camın ardı ayaz, palmiyeler su istiyor.",
+   "thanks": "Al sana limon. Kışın, dalından!",
+   "theme": "garden"
+  },
+  {
+   "id": "m09",
+   "name": "Olya, buz pisti",
+   "place": "Sokolniki, buz pisti",
+   "complaint": "Buz var ama yenisini dökecek su yok!",
+   "thanks": "Bütün kış bedava kay!",
+   "theme": "courtyard"
   }
  ]
 }

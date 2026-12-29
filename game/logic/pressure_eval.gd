@@ -10,6 +10,7 @@
 ##    Чтобы не было отрицательных рёбер, состояние ещё хранит k — сколько насосов
 ##    пройдено (0..число насосов); напор = H_эфф + boost·k − стоимость пути.
 ##    Кольцо через насос стоит ≥ 10, а boost = 3, поэтому «накрутить» напор нельзя.
+## 6. Замёрзший насос (Москва, T-93): пока на нём лёд, вода проходит, но +boost не даёт.
 ## Победа: каждый кран подключён и его напор ≥ требования.
 extends RefCounted
 
@@ -83,7 +84,8 @@ static func wet_and_leaks(lv, m: PackedByteArray) -> Array:
 ## Полная оценка. m — маски концов (lv.masks() или lv.masks_for(rots)).
 ## Результат: wet, leaks, leak_list, heff, taps (Array: напор или null по порядку lv.taps),
 ## connected, win, cell_p (PackedInt32Array: лучший напор на входе в клетку или UNREACHED).
-static func evaluate(lv, m: PackedByteArray) -> Dictionary:
+## thawed = true — считать, что лёд с насосов сколот: так смотрят решатель и готовые решения.
+static func evaluate(lv, m: PackedByteArray, thawed := false) -> Dictionary:
 	var w: int = lv.w
 	var h: int = lv.h
 	var n := w * h
@@ -91,7 +93,8 @@ static func evaluate(lv, m: PackedByteArray) -> Dictionary:
 	var leaks: int = wl[1]
 	var heff: int = lv.H - lv.L * leaks
 
-	var npump: int = lv.pumps.size()
+	var live: PackedInt32Array = lv.pumps if thawed else lv.live_pumps()
+	var npump: int = live.size()
 	var layers := npump + 1
 	var nn := n * 4  ## состояний в одном слое k
 	var best := PackedInt32Array()
@@ -132,7 +135,7 @@ static func evaluate(lv, m: PackedByteArray) -> Dictionary:
 			if junc[i] < 0:
 				junc[i] = maxi(0, connected_arms(lv, m, i) - 2)
 			var out_layer := layer
-			if npump > 0 and lv.pumps.has(i):
+			if npump > 0 and live.has(i):
 				out_layer = mini(layer + 1, npump)
 			var mi: int = m[i]
 			for e in 4:

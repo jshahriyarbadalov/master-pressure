@@ -29,7 +29,9 @@ def score(d):
 def shape(ch_no, levels):
     normal, boss = levels[:9], levels[9:]
     srt = sorted(normal, key=score)
-    if ch_no == 8 or ch_no >= 11:
+    if ch_no >= 12:  # первый заказ города — знакомство с деталью, остальные по возрастанию
+        normal = normal[:1] + sorted(normal[1:], key=score)
+    elif ch_no == 8 or ch_no == 11:
         normal = srt
     elif ch_no == 9:
         normal = [srt[k] for k in WAVE]

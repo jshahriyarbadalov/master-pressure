@@ -1,4 +1,4 @@
-## Рисунки сценок (T-61, часть 3, 1.0.14): районы одиннадцати глав, здания боссов,
+## Рисунки сценок (T-61, часть 3, 1.0.14): районы глав, здания боссов,
 ## фургон и сам мастер. Только кодом, цвета из GameTheme.
 ## Координаты местные: x от −360 до 360 (0 — середина экрана), земля — y = 0, вверх — минус.
 ## Масштаб и сдвиг ставит scene_intro.gd через draw_set_transform.
@@ -12,7 +12,7 @@ const Face = preload("res://game/ui/face.gd")
 const HOUSE_X := 168.0      ## дверь дома клиента (сценка главы)
 const BOSS_X := 96.0        ## дверь большого здания (сценка босса)
 const SEA_CHAPTERS := [2, 4, 6, 8, 9]  ## за дорогой — море
-const SNOW_CHAPTERS := [6]
+const SNOW_CHAPTERS := [6, 11]
 
 
 ## ---------- простые детали ----------
@@ -57,6 +57,37 @@ static func dome(ci: CanvasItem, x: float, y: float, rx: float, ry: float, col: 
 static func arch(ci: CanvasItem, x: float, y: float, w: float, h: float, col: Color) -> void:
 	poly(ci, PackedVector2Array([Vector2(x - w / 2, y), Vector2(x - w / 2, y - h * 0.62), Vector2(x - w * 0.3, y - h * 0.86), Vector2(x, y - h),
 		Vector2(x + w * 0.3, y - h * 0.86), Vector2(x + w / 2, y - h * 0.62), Vector2(x + w / 2, y)]), col, 2.5)
+
+
+## Купол-луковка с крестом-шпилем: x, y — середина основания, r — полуширина, h — высота.
+static func onion(ci: CanvasItem, x: float, y: float, r: float, h: float, col: Color) -> void:
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	for q in [[0.72, 0.0], [0.98, 0.14], [1.0, 0.30], [0.82, 0.48], [0.46, 0.64], [0.18, 0.80], [0.05, 0.95]]:
+		left.append(Vector2(x - r * float(q[0]), y - h * float(q[1])))
+		right.append(Vector2(x + r * float(q[0]), y - h * float(q[1])))
+	right.reverse()
+	ci.draw_line(Vector2(x, y - h * 0.9), Vector2(x, y - h - 16), GameTheme.g("outline"), 4)
+	ci.draw_circle(Vector2(x, y - h - 16), 4.5, GameTheme.c("gold"))
+	poly(ci, left + right, col, 3.0)
+	ci.draw_line(Vector2(x - r * 0.62, y - h * 0.12), Vector2(x - r * 0.62, y - h * 0.40), GameTheme.c("light", 0.45), 3.5)
+
+
+## Шапка снега на крыше: полоса с волнистым нижним краем.
+static func snow_cap(ci: CanvasItem, x: float, y: float, w: float) -> void:
+	var p := PackedVector2Array([Vector2(x - 3, y), Vector2(x, y - 11), Vector2(x + w, y - 11), Vector2(x + w + 3, y)])
+	var n := maxi(3, int(w / 16))
+	for k in range(n, -1, -1):
+		p.append(Vector2(x + w * k / n, y + (7 if k % 2 == 0 else 1)))
+	poly(ci, p, GameTheme.c("light"), 2.5)
+
+
+## Уличный фонарь.
+static func lantern(ci: CanvasItem, x: float, h: float, t: float) -> void:
+	ci.draw_circle(Vector2(x, -h), 30 + 2 * sin(t * 2.0 + x), GameTheme.c("gold", 0.18))
+	ci.draw_line(Vector2(x, 0), Vector2(x, -h + 12), GameTheme.g("outline"), 8)
+	poly(ci, PackedVector2Array([Vector2(x - 9, -h + 14), Vector2(x - 13, -h - 10), Vector2(x + 13, -h - 10), Vector2(x + 9, -h + 14)]), GameTheme.c("gold"), 3.0)
+	poly(ci, PackedVector2Array([Vector2(x - 16, -h - 10), Vector2(x, -h - 24), Vector2(x + 16, -h - 10)]), GameTheme.g("glass_dry"), 3.0)
 
 
 static func palm(ci: CanvasItem, x: float, y: float, h: float, t: float) -> void:
@@ -269,6 +300,24 @@ static func district(ci: CanvasItem, ch: int, t: float) -> void:
 			box(ci, -340, -52, 290, 14, GameTheme.g("copper"))
 			helicopter(ci, Vector2(-20 + 24 * sin(t * 0.8), -320), t)
 			sea(ci, -30, 60, t)
+		11:  # Арбат: особняки под снегом, за ними храм с луковками, фонари
+			skyline(ci, 0, 150, 41, t)
+			box(ci, -232, -262, 150, 262, GameTheme.c("paper"), 3.5)
+			for q in [[-206, 24, 78, "c_green"], [-108, 24, 78, "c_green"], [-157, 34, 116, "c_blue"]]:
+				box(ci, float(q[0]) - 13, -300 if q[1] == 24 else -330, 26, 70, GameTheme.c("paper"), 3.0)
+				onion(ci, q[0], -298 if q[1] == 24 else -328, q[1], q[2], GameTheme.f(q[3]))
+			var cols11 := ["c_yellow", "c_teal", "c_pink"]
+			for k in 3:
+				var x := -358.0 + k * 142
+				var h := 190.0 + 22 * (k % 2)
+				box(ci, x, -h, 138, h, GameTheme.f(cols11[k]).darkened(0.2), 3.5)
+				for j in 3:  # белые наличники
+					for i in 3:
+						box(ci, x + 14 + i * 40, -h + 18 + j * 54, 30, 38, GameTheme.c("paper"), 2.0)
+						ci.draw_rect(Rect2(x + 19 + i * 40, -h + 23 + j * 54, 20, 28), GameTheme.c("gold", 0.9) if (i + j + k) % 3 != 0 else GameTheme.g("outline", 0.6))
+				snow_cap(ci, x - 4, -h, 146)
+			lantern(ci, -288, 128, t)
+			lantern(ci, 34, 128, t + 1.0)
 		_:  # Балат: цветные дома, вдали Айя-София
 			CityView._sophia(ci, Vector2(-150, -120), 330, t)
 			var cols := ["c_red", "c_yellow", "c_teal", "c_pink", "c_blue", "c_orange"]
@@ -284,7 +333,7 @@ static func district(ci: CanvasItem, ch: int, t: float) -> void:
 
 ## Дом клиента: двухэтажный, дверь на HOUSE_X.
 static func house(ci: CanvasItem, ch: int, open_k: float, t: float) -> void:
-	var cols := ["c_orange", "c_brown", "c_pink", "c_yellow", "c_green", "c_purple", "c_blue", "c_brown", "c_teal", "c_orange", "c_blue"]
+	var cols := ["c_orange", "c_brown", "c_pink", "c_yellow", "c_green", "c_purple", "c_blue", "c_brown", "c_teal", "c_orange", "c_blue", "c_orange"]
 	var wall := GameTheme.f(cols[ch % cols.size()]).darkened(0.12)
 	var x := HOUSE_X
 	box(ci, x - 104, -218, 208, 218, wall, 4.0)
@@ -429,6 +478,27 @@ static func building(ci: CanvasItem, b: int, open_k: float, t: float) -> void:
 			box(ci, x - 162, -244, 384, 16, glass, 3.0)
 			box(ci, x + 110, -300, 54, 56, glass, 3.0)
 			sea(ci, -24, 54, t)
+		11:  # станция-дворец: колоннада, купол со шпилем, снег на карнизах
+			skyline(ci, 0, 150, 42, t)
+			box(ci, x - 280, -206, 530, 206, stone, 4.0)
+			for k in 4:
+				for s in [-1.0, 1.0]:
+					var cx: float = x - 15 + s * (84 + k * 50)
+					if absf(cx - (x - 15)) < 250:
+						box(ci, cx - 9, -188, 18, 188, white, 3.0)
+			snow_cap(ci, x - 286, -206, 542)
+			box(ci, x - 86, -300, 172, 300, stone.lightened(0.12), 4.0)
+			arch(ci, x, -122, 108, 150, GameTheme.c("gold", 1.0).darkened(0.12 + 0.05 * sin(t * 1.7)))
+			box(ci, x - 98, -312, 196, 16, white, 3.0)
+			dome(ci, x, -312, 78, 74, GameTheme.f("c_green"))
+			ci.draw_line(Vector2(x, -384), Vector2(x, -452), GameTheme.g("outline"), 9)
+			ci.draw_line(Vector2(x, -384), Vector2(x, -450), GameTheme.c("gold"), 4)
+			ci.draw_circle(Vector2(x, -456), 8, GameTheme.g("outline"))
+			ci.draw_circle(Vector2(x, -456), 5, GameTheme.c("gold"))
+			snow_cap(ci, x - 98, -312, 60)
+			snow_cap(ci, x + 40, -312, 58)
+			lantern(ci, x - 226, 120, t)
+			lantern(ci, x + 206, 120, t + 1.0)
 		_:  # Цистерна Базилика: колонны под сводами
 			skyline(ci, 0, 130, 31, t)
 			box(ci, x - 290, -300, 540, 300, stone.darkened(0.15), 4.0)

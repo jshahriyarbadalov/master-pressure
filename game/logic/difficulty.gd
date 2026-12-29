@@ -25,7 +25,7 @@ const WEIGHTS := {
 static func features(lv) -> Dictionary:
 	var meta: Dictionary = lv.meta
 	var sol_rots: PackedByteArray = lv.solution
-	var r := PressureEval.evaluate(lv, lv.masks_for(sol_rots))
+	var r := PressureEval.evaluate(lv, lv.masks_for(sol_rots), true)
 	var wet_bits := 0.0
 	var all_bits := 0.0
 	var rotatable := 0
