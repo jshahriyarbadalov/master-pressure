@@ -1282,7 +1282,12 @@ func _check_district() -> void:
 	_captured = ch
 
 
-## Сюжет (T-101): кусочек истории за каждый взятый район — по порядку побед, а не районов.
+## Сюжет (T-101): кусочек истории за каждый взятый район Баку — по порядку побед, а не районов.
+## Районы других городов историю не двигают: концовка — только когда весь Баку твой.
+func story_open() -> int:
+	return districts.filter(func(ch): return Tour.city_of(ch * 10) == "baku").size()
+
+
 func story_line(k: int) -> String:
 	var l: Array = texts.ui_list("story")
 	return String(l[clampi(k, 0, l.size() - 1)])
@@ -1293,12 +1298,13 @@ func _show_captured() -> void:
 	_captured = -1
 	var id := Tour.city_of(ch * 10)
 	var title: String = texts.ui("district_title")
-	var line: String = texts.ui("district_won", {"name": chapter_name(ch), "story": story_line(districts.size() - 1)})
+	var baku := id == "baku"
+	var line: String = texts.ui("district_won" if baku else "district_won_plain", {"name": chapter_name(ch), "story": story_line(story_open() - 1)})
 	if not won_cities.has(id) and _all_mine(id):
 		won_cities.append(id)
 		money += CITY_PRIZE
 		title = texts.ui("city_title", {"city": texts.ui("city_" + id)})
-		line = texts.ui("city_won", {"n": CITY_PRIZE})
+		line = texts.ui("city_won_baku" if baku else "city_won", {"n": CITY_PRIZE})
 		play("win")
 	save_progress()
 	_update_info()

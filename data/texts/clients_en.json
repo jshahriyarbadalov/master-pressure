@@ -560,7 +560,7 @@
   "row_part": "Part",
   "coach_tool": "Your tools are here. Use one if you're stuck: it's spent only when you finish the order.",
   "map_title": "Districts",
-  "map_sub": "yours: {k} of {n}",
+  "map_sub": "{city}: yours {k} of {n}",
   "map_hint": "Beat Rauf on {n} orders to win a district. Replay the ones you lost.",
   "map_banner": "Your districts: {k} of {n}",
   "map_mine": "yours",
@@ -569,7 +569,7 @@
   "district_title": "The district is yours!",
   "district_won": "{name} is yours now, +1 pump.\n{story}",
   "city_title": "{city} is your city!",
-  "city_won": "You opened the main valve together and water runs all over Baku. Rauf takes off his cap: \"The teacher was right about you.\"\n+{n} {coin}",
+  "city_won": "Every district drinks your water. Rauf takes off his cap: \"You're the best. I'll remember that.\"\n+{n} {coin} and a pump in your box",
   "week_board": "This week's ranking",
   "week_points": "Points this week: {n}",
   "week_hint": "New stars and the daily order give points. It all starts over on Sunday.",
@@ -592,7 +592,9 @@
    "The map is almost complete. It shows the main valve, far out at sea.",
    "A long silence on the phone, then Rauf says: \"You can't open it alone. Take me with you.\"",
    "The two of you opened the main valve together. Water is running all over Baku."
-  ]
+  ],
+  "city_won_baku": "You opened the main valve together and water runs all over Baku. Rauf takes off his cap: \"The teacher was right about you.\"\n+{n} {coin}",
+  "district_won_plain": "{name} is yours now, +1 pump."
  },
  "secret": {
   "master": {

@@ -560,7 +560,7 @@
   "row_part": "Hissə",
   "coach_tool": "Alətlərin buradadır. Sifariş alınmırsa, birini işlət: yalnız həll edəndə xərclənir.",
   "map_title": "Rayonlar",
-  "map_sub": "səninki: {k} / {n}",
+  "map_sub": "{city}: səninki {k} / {n}",
   "map_hint": "Rayonda Raufa {n} qələbə, və rayon sənindir. Uduzdunsa, yenidən oyna.",
   "map_banner": "Sənin rayonların: {k} / {n}",
   "map_mine": "sənin rayonun",
@@ -569,7 +569,7 @@
   "district_title": "Rayon sənindir!",
   "district_won": "{name} artıq sənindir, +1 nasos.\n{story}",
   "city_title": "{city} sənin şəhərindir!",
-  "city_won": "Əsas ventili ikiniz birlikdə açdınız, su bütün Bakıya axdı. Rauf papağını çıxarır: «Müəllim sənin barəndə haqlı imiş».\n+{n} {coin}",
+  "city_won": "Bütün rayonlar sənin suyunu içir. Rauf papağını çıxarır: «Ən yaxşı usta sənsən. Yadımda saxlayacağam.»\n+{n} {coin} və qutuda nasos",
   "week_board": "Həftənin cədvəli",
   "week_points": "Həftənin xalı: {n}",
   "week_hint": "Xal yeni ulduzlara və günün sifarişinə verilir. Bazar günü hər şey yenidən başlayır.",
@@ -592,7 +592,9 @@
    "Xəritə demək olar ki, yığılıb. Orada əsas ventil işarələnib, dənizin uzağında.",
    "Rauf telefonda xeyli susur, sonra deyir: «Onu tək açmaq olmaz. Məni də götür».",
    "Əsas ventili ikiniz birlikdə açdınız. Su bütün Bakıya axdı."
-  ]
+  ],
+  "city_won_baku": "Əsas ventili ikiniz birlikdə açdınız, su bütün Bakıya axdı. Rauf papağını çıxarır: «Müəllim sənin barəndə haqlı imiş».\n+{n} {coin}",
+  "district_won_plain": "{name} artıq sənindir, +1 nasos."
  },
  "secret": {
   "master": {

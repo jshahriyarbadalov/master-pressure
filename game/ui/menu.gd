@@ -913,8 +913,8 @@ func _draw() -> void:
 		"lang":
 			_draw_header(font, _t("lang_title"), "")
 		"map":
-			var nd: int = game.levels.size() / 10
-			_draw_header(font, _t("map_title"), _t("map_sub", {"k": Districts.owned(game.done, 0, nd).size(), "n": nd}))
+			var cr := city_chapters()  # счёт — как на главной: по текущему городу
+			_draw_header(font, _t("map_title"), _t("map_sub", {"city": _t("city_" + String(game.city)), "k": Districts.owned(game.done, cr.x, cr.y).size(), "n": cr.y - cr.x}))
 			draw_multiline_string(font, Vector2(32, 172), _t("map_hint", {"n": Districts.NEED}), HORIZONTAL_ALIGNMENT_LEFT, size.x - 64, 20, 2, PixelArt.C["text_dim"])
 		"story":
 			_draw_header(font, _t("btn_story"), "")
@@ -1298,7 +1298,7 @@ func _map_tap(ch: int) -> void:
 ## История (T-101): всё, что уже узнал; дальше — сколько районов до продолжения.
 func _draw_story(font: Font) -> void:
 	var lines: Array = game.texts.ui_list("story")
-	var open_n := mini(game.districts.size(), lines.size())
+	var open_n := mini(game.story_open(), lines.size())
 	var y := 150.0
 	var w := size.x - 64.0 - 52.0
 	var room := size.y - 120.0 - y

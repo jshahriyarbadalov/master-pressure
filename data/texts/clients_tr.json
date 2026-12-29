@@ -560,7 +560,7 @@
   "row_part": "Parça",
   "coach_tool": "Aletlerin burada. Sipariş zorsa birini kullan: sadece çözünce harcanır.",
   "map_title": "Mahalleler",
-  "map_sub": "senin: {k} / {n}",
+  "map_sub": "{city}: senin {k} / {n}",
   "map_hint": "Mahallede Rauf'u {n} kez geç, mahalle senin. Kaybettiysen tekrar oyna.",
   "map_banner": "Mahallelerin: {k} / {n}",
   "map_mine": "senin mahallen",
@@ -569,7 +569,7 @@
   "district_title": "Mahalle senin!",
   "district_won": "{name} artık senin, +1 pompa.\n{story}",
   "city_title": "{city} senin şehrin!",
-  "city_won": "Ana vanayı birlikte açtınız, su bütün Bakü'ye aktı. Rauf şapkasını çıkarıyor: «Öğretmen senin hakkında haklıymış».\n+{n} {coin}",
+  "city_won": "Bütün mahalleler senin suyunu içiyor. Rauf şapkasını çıkarıyor: «En iyi usta sensin. Unutmam.»\n+{n} {coin} ve kutuda bir pompa",
   "week_board": "Haftanın tablosu",
   "week_points": "Haftanın puanı: {n}",
   "week_hint": "Puan yeni yıldızlardan ve günün siparişinden gelir. Pazar günü her şey sıfırlanır.",
@@ -592,7 +592,9 @@
    "Harita neredeyse tamam. Üzerinde ana vana işaretli, denizin açıklarında.",
    "Rauf telefonda uzun süre susuyor, sonra: «Onu tek başına açamazsın. Beni de al».",
    "Ana vanayı birlikte açtınız. Su bütün Bakü'ye aktı."
-  ]
+  ],
+  "city_won_baku": "Ana vanayı birlikte açtınız, su bütün Bakü'ye aktı. Rauf şapkasını çıkarıyor: «Öğretmen senin hakkında haklıymış».\n+{n} {coin}",
+  "district_won_plain": "{name} artık senin, +1 pompa."
  },
  "secret": {
   "master": {
