@@ -526,7 +526,21 @@
   "pgs_restored": "Progress restored from the cloud",
   "set_scenes": "Scenes: {v}",
   "set_numbers": "Numbers on taps: {v}",
-  "shop_boards": "Background"
+  "shop_boards": "Background",
+  "rival_title": "Rival",
+  "rival_intro": "\"I'm Rauf, the best plumber in Baku. Every district here is mine. Try to be faster than me!\"",
+  "coach_rival": "Rauf needs {r} moves for this order. Be faster and the bonus is yours.",
+  "rival_row": "Beat Rauf: ×1.5 bonus",
+  "rival_lost": "Rauf finished first",
+  "rival_won": "Rauf is behind! ×1.5 bonus",
+  "rival_beat_row": "You beat Rauf",
+  "rival_lost_row": "Rauf was faster",
+  "rival_taunts": [
+   "Rauf: \"Done already! Watch and learn.\"",
+   "Rauf: \"First again, am I?\"",
+   "Rauf: \"All done. Still turning pipes?\"",
+   "Rauf: \"My district, my pipes.\""
+  ]
  },
  "secret": {
   "master": {
