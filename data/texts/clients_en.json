@@ -558,7 +558,18 @@
   "parts_hint": "Beat Rauf on a new order to get a part. Bosses give two.",
   "parts_short": "Parts missing: {n}",
   "row_part": "Part",
-  "coach_tool": "Your tools are here. Use one if you're stuck: it's spent only when you finish the order."
+  "coach_tool": "Your tools are here. Use one if you're stuck: it's spent only when you finish the order.",
+  "map_title": "Districts",
+  "map_sub": "yours: {k} of {n}",
+  "map_hint": "Beat Rauf on {n} orders in a district and it's yours. Lost one? Replay it.",
+  "map_banner": "Your districts: {k} of {n}",
+  "map_mine": "yours",
+  "btn_map": "Districts",
+  "row_district": "{name} district",
+  "district_title": "The district is yours!",
+  "district_won": "{name} is no longer Rauf's!\nRauf: \"Fine, take this one. For now.\"\nA new portable pump is in your box.",
+  "city_title": "{city} is your city!",
+  "city_won": "Every district drinks your water. Rauf takes off his cap: \"You're the best. I'll remember that.\"\n+{n} {coin} and a pump in your box"
  },
  "secret": {
   "master": {

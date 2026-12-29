@@ -70,7 +70,7 @@ func panel_rect() -> Rect2:
 ## Иконка кнопки окна по действию.
 const ICONS := {"menu": "menu", "again": "restart", "restart": "restart", "next": "next", "winter_next": "next",
 	"share": "share", "hint": "hint", "fix": "wrench",
-	"tool_pump": "pump", "tool_torch": "torch"}
+	"map": "map", "tool_pump": "pump", "tool_torch": "torch"}
 
 
 ## buttons: [[текст, действие, "primary"|"normal"|"hint"|иконка-цвет]]
@@ -130,7 +130,7 @@ func _draw() -> void:
 	if Face.has(face):
 		var fk := clampf((t - 0.12) / 0.35, 0.0, 1.0)
 		var fc := Vector2(pr.get_center().x, pr.position.y - 48.0 + 90.0 * pow(1.0 - fk, 3))
-		Face.draw(self, fc, 68, face, {"win": "happy", "almost": "upset", "rival": "calm"}.get(kind, "worried"), _now(), GameTheme.g("tile_b").lightened(0.35), GameTheme.g("outline"))
+		Face.draw(self, fc, 68, face, {"win": "happy", "almost": "upset", "rival": "calm", "district": "upset", "tools": "calm"}.get(kind, "worried"), _now(), GameTheme.g("tile_b").lightened(0.35), GameTheme.g("outline"))
 	var panel := UiStyle.panel("card")
 	panel.set_border_width_all(4)
 	panel.border_color = UiStyle.col("card_border")
@@ -138,7 +138,7 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	var ink := UiStyle.col("ink")
 	# T-51: шапка окна в цветах кнопок игры — медь (выполнен), кирпич (босс), латунь (почти)
-	var head := GameTheme.kit("primary", 0) if kind == "win" else (GameTheme.kit("restart", 0) if kind == "boss" or kind == "rival" else GameTheme.kit("hint", 0))
+	var head := GameTheme.kit("primary", 0) if kind == "win" or kind == "district" else (GameTheme.kit("restart", 0) if kind == "boss" or kind == "rival" else GameTheme.kit("hint", 0))
 	var band := UiStyle.panel("card")
 	band.bg_color = head
 	band.corner_radius_bottom_left = 0

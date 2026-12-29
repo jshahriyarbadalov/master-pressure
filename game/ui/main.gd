@@ -35,6 +35,8 @@ const Ads = preload("res://game/ui/ads.gd")
 const HintPrice = preload("res://game/logic/hint_price.gd")
 const Rival = preload("res://game/logic/rival.gd")
 const Tools = preload("res://game/logic/tools.gd")
+const Districts = preload("res://game/logic/districts.gd")
+const CITY_PRIZE := 500  ## все районы города твои
 
 ## Высота нижней панели. Экран — 720 px по ширине, на телефоне это ≈ 411 dp,
 ## так что 1 px ≈ 0,57 dp и кнопка 84 px ≈ 48 dp (минимум для пальца).
@@ -49,6 +51,9 @@ var levels: Array = []      ## словари уровней (JSON)
 var index := 0
 var level = null
 var start_rots := PackedByteArray()
+var districts := []       ## T-99: районы, отобранные у Рауфа (номера глав; награда выдана)
+var won_cities := []      ## города, где твои все районы
+var _captured := -1       ## район, который только что стал твоим: окно после победы
 var parts := 0            ## T-98: детали, из которых собирают инструменты
 var tools := Tools.empty()  ## собранные и купленные инструменты
 var placing := ""         ## выбирает место для инструмента: "pump" / "torch"
@@ -398,6 +403,10 @@ func _apply_save(d: Dictionary) -> void:
 	var td: Dictionary = d["tools"] if d.get("tools") is Dictionary else {}
 	for k in Tools.KINDS:
 		tools[k] = int(td.get(k, 0))
+	var n_ch := levels.size() / 10 if not levels.is_empty() else 11
+	# до 1.1.0 районов не было: прежние победы засчитываются без окон и наград
+	districts = Array(d.get("districts", Districts.owned(done, 0, n_ch))).map(func(v): return int(v))
+	won_cities = Array(d.get("won_cities", ["baku"] if _all_mine("baku") else [])).map(func(v): return String(v))
 	tickets = Array(d.get("tickets", [])).map(func(v): return String(v))
 	hint_paid = {}
 	for k in d.get("hint_paid", {}):
@@ -707,7 +716,7 @@ func save_dict() -> Dictionary:
 	var dd := {}
 	for k in done:
 		dd[str(k)] = done[k]
-	return {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold, "owned": owned, "look": look, "seen_coach": seen_coach, "valves": valves, "chapters_done": chapters_done, "scenes_seen": scenes_seen, "tickets": tickets, "city": city, "parts": parts, "tools": tools, "hint_paid": hint_paid, "ads_day": ads_day, "uid": save_uid, "rev": save_rev}
+	return {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold, "owned": owned, "look": look, "seen_coach": seen_coach, "valves": valves, "chapters_done": chapters_done, "scenes_seen": scenes_seen, "tickets": tickets, "city": city, "parts": parts, "tools": tools, "districts": districts, "won_cities": won_cities, "hint_paid": hint_paid, "ads_day": ads_day, "uid": save_uid, "rev": save_rev}
 
 
 ## Пришло облачное сохранение (другой телефон или переустановка): взять лучшее из двух.
@@ -841,6 +850,9 @@ func reset_progress() -> void:
 	tickets = []
 	parts = 0
 	tools = Tools.empty()
+	districts = []
+	won_cities = []
+	_captured = -1
 	city = "baku"
 	scenes_seen = []
 	hint_paid = {}
@@ -1160,6 +1172,8 @@ func _show_win(first: bool) -> void:
 		rows.append([texts.ui("rival_beat_row" if beat else "rival_lost_row"), "%d : %d" % [moves, rival], Rival.FACE, "upset" if beat else "happy"])
 	if _parts_won > 0:
 		rows.append([texts.ui("row_part"), "+%d (%d)" % [_parts_won, parts]])
+	if rival > 0 and (_captured >= 0 or not districts.has(index / 10)):  # T-99: сколько осталось до района
+		rows.append([texts.ui("row_district", {"name": chapter_name(index / 10)}), "%d / %d" % [mini(Districts.beaten(done, index / 10), Districts.NEED), Districts.NEED]])
 	var wl: Label = card.wallet_l
 	var target: Vector2 = card.position + wl.position + Vector2(wl.size.x - 20, 10)
 	var buttons := []
@@ -1234,6 +1248,50 @@ func boss_count() -> int:
 	return maxi(n, 1)
 
 
+func chapter_name(ch: int) -> String:
+	var names: Array = texts.ui_list("chapters")
+	return String(names[ch]) if ch < names.size() else str(ch + 1)
+
+
+## Все районы города твои (T-99).
+func _all_mine(id: String) -> bool:
+	var c := Tour.get_city(id)
+	if not c.has("first"):
+		return false
+	for ch in range(int(c["first"]) / 10, int(c["end"]) / 10):
+		if not Districts.mine(done, ch):
+			return false
+	return true
+
+
+## Обошёл Рауфа в шестом заказе района — район твой: насос в подарок, окно после победы.
+func _check_district() -> void:
+	var ch := index / 10
+	if districts.has(ch) or not Districts.mine(done, ch):
+		return
+	districts.append(ch)
+	tools["pump"] = int(tools["pump"]) + 1
+	_captured = ch
+
+
+func _show_captured() -> void:
+	var ch := _captured
+	_captured = -1
+	var id := Tour.city_of(ch * 10)
+	var title: String = texts.ui("district_title")
+	var line: String = texts.ui("district_won", {"name": chapter_name(ch)})
+	if not won_cities.has(id) and _all_mine(id):
+		won_cities.append(id)
+		money += CITY_PRIZE
+		title = texts.ui("city_title", {"city": texts.ui("city_" + id)})
+		line = texts.ui("city_won", {"n": CITY_PRIZE})
+		play("win")
+	save_progress()
+	_update_info()
+	popup.open("district", {"title": title, "line": line, "face": Rival.FACE},
+		[[texts.ui("btn_map"), "map", "normal"], [texts.ui("btn_next"), "next", "primary"]])
+
+
 ## Глава закрыта (все 10 заказов) — награда один раз.
 func _check_chapter() -> void:
 	if daily_key != "" or levels.size() < 10:
@@ -1258,7 +1316,14 @@ func _on_popup(act: String) -> void:
 			reset()
 		"next":
 			popup.close()
-			next_level()
+			if _captured >= 0:
+				_show_captured()
+			else:
+				next_level()
+		"map":
+			popup.close()
+			open_menu()
+			menu.open("map")
 		"share":
 			_next_or_hint()
 		"menu":
@@ -1722,6 +1787,7 @@ func _refresh() -> void:
 				_after_order(int(done.get(index, 0)))
 				done[index] = maxi(int(done.get(index, 0)), last_stars)
 				_check_chapter()
+				_check_district()
 			if first and not hint_used and tool_used.is_empty() and moves == int(level.order.get("min_moves", -1)):
 				perfect += 1
 				if perfect >= GOLD_AFTER and not gold:
