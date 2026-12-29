@@ -41,7 +41,27 @@ static func next_lang(l: String) -> String:
 	return LANGS[(LANGS.find(l) + 1) % LANGS.size()]
 
 
+## Клиенты первых заказов в выбранном городе (T-96): те же люди, что потом в главе города,
+## но со своими простыми бедами.
+const START_IDS := {"istanbul": "i%02d", "moscow": "m%02d", "london": "l%02d", "newyork": "n%02d"}
+
+
+func _start_client(st: Dictionary) -> Dictionary:
+	var k := int(st["k"])
+	if k >= 9:
+		return data["start_boss"]
+	var id: String = START_IDS[st["city"]] % (k + 1)
+	for c in data["clients_more"]:
+		if c["id"] == id:
+			var out: Dictionary = c.duplicate()
+			out.merge(data["starts"][st["city"]][k], true)
+			return out
+	return data["clients"][k]
+
+
 func client(order: Dictionary) -> Dictionary:
+	if order.has("start"):
+		return _start_client(order["start"])
 	if order.has("boss"):  # босс главы (T-46)
 		return data["bosses"][int(order["boss"])]
 	if order.has("winter"):  # новогодний заказ (T-52)

@@ -538,7 +538,12 @@
   "pgs_restored": "İlerleme buluttan geri yüklendi",
   "set_scenes": "Sahneler: {v}",
   "set_numbers": "Musluklarda sayılar: {v}",
-  "shop_boards": "Arka plan"
+  "shop_boards": "Arka plan",
+  "start_title": "Nereden başlıyorsun?",
+  "start_sub": "İlk 10 sipariş senin şehrinde. Sonra bütün dünya.",
+  "start_done": "{city} tamam! Sırada Bakü var, dünya turu başlıyor.\n+100 {coin}",
+  "tour_after_start": "{city} bittikten sonra",
+  "tour_home_free": "Kendi şehrin bedava"
  },
  "secret": {
   "master": {
@@ -1291,5 +1296,166 @@
    "thanks": "Sen sunucumuzdan hızlısın!",
    "theme": "school"
   }
- ]
+ ],
+ "starts": {
+  "istanbul": [
+   {
+    "complaint": "Çamaşır leğende, musluk kuru. Yardım eder misin?",
+    "thanks": "Ellerine sağlık! Yine çağırırım."
+   },
+   {
+    "complaint": "Günün ilk çaydanlığı ama su yok!",
+    "thanks": "Çay hazır. Pencerenin yanına otur!"
+   },
+   {
+    "complaint": "Mermer sıcak ama su gelmiyor.",
+    "thanks": "İşte şimdi hamam oldu!"
+   },
+   {
+    "complaint": "Fırın yanıyor, hamur kuru. İmdat!",
+    "thanks": "Al bir simit, daha sıcak!"
+   },
+   {
+    "complaint": "Av güzel ama yıkayacak su yok.",
+    "thanks": "Martılar bile alkışlıyor!"
+   },
+   {
+    "complaint": "Halıya çay döküldü. Su lazım!",
+    "thanks": "Desen yine yeni gibi!"
+   },
+   {
+    "complaint": "Bir saate açıyorum, lavaboda su yok.",
+    "thanks": "İlk kahve senin!"
+   },
+   {
+    "complaint": "Güller su istiyor, hortum sessiz.",
+    "thanks": "Bahçe yine nefes alıyor. Sağ ol!"
+   },
+   {
+    "complaint": "Çocuklar boya içinde, el yıkayacak yer yok!",
+    "thanks": "Sınıf tertemiz. Sana yüz puan!"
+   }
+  ],
+  "moscow": [
+   {
+    "complaint": "Çorba yapacaktım, musluk sustu.",
+    "thanks": "Çorba hazır! İlk tabak senin."
+   },
+   {
+    "complaint": "Susuz sulu boya sadece toz!",
+    "thanks": "Gökyüzü oldu. Senin sayende!"
+   },
+   {
+    "complaint": "Misafirler oturdu, çaydanlık hâlâ boş.",
+    "thanks": "Kaynıyor! Çekinme, doldur."
+   },
+   {
+    "complaint": "Demetleri ıslatacak su yok!",
+    "thanks": "İşte basınç diye buna derim!"
+   },
+   {
+    "complaint": "Kabinde çay bitti, vardiya uzun.",
+    "thanks": "Tarifeye uygun gidiyoruz! Sağ ol."
+   },
+   {
+    "complaint": "Provadan sonra duşta damla yok.",
+    "thanks": "Su hafif, adım hafif!"
+   },
+   {
+    "complaint": "Balon boş ama deney başladı bile!",
+    "thanks": "Formül doğru: usta artı su."
+   },
+   {
+    "complaint": "Süzgeç boş, fideler bekliyor.",
+    "thanks": "Bahara salatalığın hazır!"
+   },
+   {
+    "complaint": "Patenleri bileyecek var, yıkayacak su yok!",
+    "thanks": "Parlıyor! Piste bekleriz."
+   }
+  ],
+  "london": [
+   {
+    "complaint": "Canım, bulaşıklar sabahtan beri lavaboda!",
+    "thanks": "Harika! Kurabiye masada."
+   },
+   {
+    "complaint": "Ön cam toz içinde, sefer yakın.",
+    "thanks": "Yolu görüyorum! Seni gezdiririm."
+   },
+   {
+    "complaint": "Lavabo kuru, millet kapıda.",
+    "thanks": "Limonata dolduruyorum. Otur!"
+   },
+   {
+    "complaint": "Süzgeç boş, güller bekliyor.",
+    "thanks": "Bak: başlarını kaldırdılar bile!"
+   },
+   {
+    "complaint": "Kumaşı buharlayamıyorum. Efendim, yardım!",
+    "thanks": "Kusursuz. Tıpkı dikişim gibi."
+   },
+   {
+    "complaint": "Mürekkep var, çay için su yok.",
+    "thanks": "Bölüm bitti. Teşekkürler!"
+   },
+   {
+    "complaint": "Tezgâhı yıkayacak su yok, pazar açıldı!",
+    "thanks": "Tertemiz! Al bir limon."
+   },
+   {
+    "complaint": "Çaydanlık boş, prova geceye kadar.",
+    "thanks": "Bam-bam-tss! Bu sana."
+   },
+   {
+    "complaint": "Düşünmek için çay lazım. Su yok.",
+    "thanks": "Şimdi fikirler akıyor!"
+   }
+  ],
+  "newyork": [
+   {
+    "complaint": "Bulaşıklar dünden kaldı, musluk kuru!",
+    "thanks": "Sen bir meleksin! Akşam yemeğine gel."
+   },
+   {
+    "complaint": "Fırın hazır, hamur yoğuracak su yok!",
+    "thanks": "Vardiyanın ilk pizzası sana!"
+   },
+   {
+    "complaint": "Camlar kirli, yolcular şehri göremiyor.",
+    "thanks": "Atla! Bir turda her yeri gösteririm."
+   },
+   {
+    "complaint": "Boğazım kuru, musluk daha da kuru.",
+    "thanks": "Duyuyor musun? Şimdi oldu!"
+   },
+   {
+    "complaint": "Sabah koşusu ama çeşme sessiz.",
+    "thanks": "Bir tur daha! Sağ ol usta."
+   },
+   {
+    "complaint": "Sesim kısıldı, çay demleyemiyorum.",
+    "thanks": "Mi-mi-mi! Sesim geri geldi!"
+   },
+   {
+    "complaint": "Aracı yıkayacak su yok. Rezalet!",
+    "thanks": "Işıl ışıl! Çak bir beşlik."
+   },
+   {
+    "complaint": "Tohum ektim, sulayacak su yok.",
+    "thanks": "Filiz göründü bile!"
+   },
+   {
+    "complaint": "Günaydın derdim ama kahve yok.",
+    "thanks": "Kahve var, kod çalışıyor!"
+   }
+  ]
+ },
+ "start_boss": {
+  "name": "İş merkezi müdürü",
+  "place": "Merkez, iş merkezi",
+  "complaint": "Bütün merkez susuz, bir saate heyet geliyor. En iyi usta lazım.",
+  "thanks": "Heyet memnun. İtibarımı kurtardın!",
+  "theme": "marble"
+ }
 }

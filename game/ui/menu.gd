@@ -45,7 +45,7 @@ func close() -> void:
 func _process(_d: float) -> void:
 	if visible and (screen == "home" or screen == "orders" or screen == "shop" or (screen == "winter_orders" and _winter_on())):
 		queue_redraw()  # вода в трубе заголовка течёт, идёт снег
-	if visible and screen == "tour":
+	if visible and (screen == "tour" or screen == "start"):
 		for b in tour_cards:
 			if is_instance_valid(b):
 				b.queue_redraw()  # в плитках городов огни, паром, часы
@@ -148,6 +148,7 @@ func _rebuild() -> void:
 		"winter_orders": _build_winter()
 		"reset": _build_reset()
 		"tour": _build_tour()
+		"start": _build_start()
 		"lang": _build_lang()
 	queue_redraw()
 
@@ -266,14 +267,13 @@ func _draw_card(b: Button) -> void:
 	var font := get_theme_default_font()
 	var w := b.size.x
 	var ch: int = game.next_unsolved() / 10
-	var names: Array = game.texts.ui_list("chapters")
-	var head := _t("tour_card", {"city": _t("city_" + String(game.city))})
+	var head := _t("tour_card", {"city": _t("city_" + game.shown_city())})
 	var cr := city_chapters()
-	var sp := Tour.span(game.city, game.levels.size())
+	var sp: Vector2i = game.shown_span()
 	b.draw_texture_rect(_ui_icon("map", PixelArt.C["text"]), Rect2(22, 16, 36, 36), false)
 	b.draw_string(font, Vector2(70, 44), head, HORIZONTAL_ALIGNMENT_LEFT, w - 120, 28, PixelArt.C["text"])
 	b.draw_string(font, Vector2(w - 44, 46), "›", HORIZONTAL_ALIGNMENT_LEFT, -1, 40, PixelArt.C["text_dim"])
-	var sub := _t("chapter_title", {"n": ch - cr.x + 1, "name": names[ch] if ch < names.size() else ""})
+	var sub := _t("chapter_title", {"n": ch - cr.x + 1, "name": game.chapter_name(ch)})
 	var d := 0
 	for k in game.done:
 		if int(k) >= sp.x and int(k) < sp.y:
@@ -449,6 +449,8 @@ func chapters_count() -> int:
 
 ## Главы текущего города тура: [первая, после последней) (1.0.13).
 func city_chapters() -> Vector2i:
+	if game.shown_city() != String(game.city):  # T-96: пока игрок в своём городе — только его глава
+		return Vector2i(0, 1)
 	return Tour.chapters(String(game.city), game.levels.size())
 
 
@@ -769,7 +771,7 @@ func _build_reset() -> void:
 
 func _reset() -> void:
 	game.reset_progress()
-	open("home")
+	open("start")  # T-96: можно начать в другом городе
 
 
 func _draw() -> void:
@@ -779,19 +781,18 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	match screen:
 		"home":
-			CityView.draw(self, home_city_rect, String(game.city), Time.get_ticks_msec() / 1000.0)
+			CityView.draw(self, home_city_rect, game.shown_city(), Time.get_ticks_msec() / 1000.0)
 			_draw_title(font)
 			if _winter_on():
 				_draw_snow()
 		"winter_orders":
 			_draw_winter(font)
 		"orders":
-			var names: Array = game.texts.ui_list("chapters")
 			var cd := 0
 			for i in _tile_idx:
 				if game.done.has(i):
 					cd += 1
-			_draw_header(font, _t("chapter_title", {"n": chapter - city_chapters().x + 1, "name": names[chapter] if chapter < names.size() else ""}), _t("chapter_sub", {"d": cd}))
+			_draw_header(font, _t("chapter_title", {"n": chapter - city_chapters().x + 1, "name": game.chapter_name(chapter)}), _t("chapter_sub", {"d": cd}))
 			_draw_pipeline()
 			_draw_tiles(font)
 			_draw_chapter_drops()
@@ -813,6 +814,9 @@ func _draw() -> void:
 			_draw_shop(font)
 		"lang":
 			_draw_header(font, _t("lang_title"), "")
+		"start":
+			draw_string(font, Vector2(32, 92), _t("start_title"), HORIZONTAL_ALIGNMENT_LEFT, size.x - 64, 48, PixelArt.C["text"])
+			draw_multiline_string(font, Vector2(32, 134), _t("start_sub"), HORIZONTAL_ALIGNMENT_LEFT, size.x - 64, 24, 2, PixelArt.C["text_dim"])
 		"tour":
 			_draw_header(font, _t("tour_title"), "")
 			_draw_wallet(font)
@@ -1150,7 +1154,55 @@ func _build_tour() -> void:
 	_stack([_button(_t("btn_back"), func(): open("home"))])
 
 
+## T-96: первый экран новой игры — откуда начать. Город языка телефона стоит первым.
+func _build_start() -> void:
+	tour_cards.clear()
+	var pad := 32.0
+	var gap := 20.0
+	var side := floorf((size.x - 2 * pad - gap * (TOUR_COLS - 1)) / TOUR_COLS)
+	var ids := Tour.start_order(game.texts.lang)
+	var rows := ceili(ids.size() / float(TOUR_COLS))
+	var top := 190.0
+	var h := minf(side, (size.y - top - pad - gap * (rows - 1)) / rows)  # низкий экран — плитки ниже, но все видны
+	for k in ids.size():
+		var id := String(ids[k])
+		var b := _button("", _start_tap.bind(id), false, "card")
+		b.position = Vector2(pad + (k % TOUR_COLS) * (side + gap), top + (k / TOUR_COLS) * (h + gap))
+		b.size = Vector2(side, h)
+		b.set_meta("no_clamps", true)
+		b.set_meta("city", id)
+		b.draw.connect(_draw_start_card.bind(b, id))
+		tour_cards.append(b)
+
+
+func _start_tap(id: String) -> void:
+	game.choose_home(id)
+	open("home")
+	game._maybe_tutorial()
+
+
+func _draw_start_card(b: Button, id: String) -> void:
+	if not is_instance_valid(b):
+		return
+	var w := b.size.x
+	var h := b.size.y
+	var pic := Rect2(10, 10, w - 20, h - 70)
+	b.draw_rect(pic, GameTheme.c("bg"))
+	CityView.draw(b, pic, id, Time.get_ticks_msec() / 1000.0)
+	b.draw_rect(pic, GameTheme.g("outline"), false, 3.0)
+	b.draw_string(get_theme_default_font(), Vector2(16, h - 22), _t("city_" + id), HORIZONTAL_ALIGNMENT_LEFT, w - 32, 32, PixelArt.C["text"])
+
+
 func _tour_tap(id: String) -> void:
+	match tour_state(id):
+		"start":  # первые заказы своего города
+			game.set_city("baku")
+			chapter = 0
+			open("orders")
+			return
+		"after":
+			game.show_toast(_t("tour_after_start", {"city": _t("city_" + String(game.home))}))
+			return
 	if not game.has_ticket(id):
 		var res: String = game.buy_ticket(id)
 		if res == "need":
@@ -1163,14 +1215,28 @@ func _tour_tap(id: String) -> void:
 	open("orders")
 
 
-## Состояние карточки города: "here" / "open" / "buy" / "need" / "soon".
+## Состояние карточки города: "here" / "open" / "buy" / "need" / "soon",
+## а пока не пройдены первые заказы своего города — "start" у него и "after" у Баку.
 func tour_state(id: String) -> String:
 	var c := Tour.get_city(id)
 	if c.get("soon", false) or int(c.get("first", 0)) >= game.levels.size():
 		return "soon"
+	if game.start_left():  # T-96: игрок ещё в своём городе, Баку — следующая остановка
+		if id == String(game.home):
+			return "start"
+		if id == "baku":
+			return "after"
 	if game.has_ticket(id):
 		return "here" if String(game.city) == id else "open"
 	return "buy" if game.baku_done() >= Tour.need(id) else "need"
+
+
+## Подпись плитки: длинная («Bakü'de 50 siparişten sonra») мельче, а не обрезана.
+static func tour_sub_size(font: Font, sub: String, room: float) -> int:
+	var fs := 22
+	while fs > 15 and font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > room:
+		fs -= 1
+	return fs
 
 
 func _draw_tour_card(b: Button, id: String) -> void:
@@ -1180,7 +1246,7 @@ func _draw_tour_card(b: Button, id: String) -> void:
 	var w := b.size.x
 	var h := b.size.y
 	var st := tour_state(id)
-	var dim := st == "soon" or st == "need"
+	var dim := st == "soon" or st == "need" or st == "after"
 	# картинка города в верхней части плитки
 	var pic := Rect2(10, 10, w - 20, h - 96)
 	b.draw_rect(pic, GameTheme.c("bg"))
@@ -1194,24 +1260,26 @@ func _draw_tour_card(b: Button, id: String) -> void:
 	var sub := ""
 	var sub_col: Color = PixelArt.C["text_dim"]
 	match st:
-		"here", "open":
-			var sp := Tour.span(id, game.levels.size())
+		"here", "open", "start":
+			var sp: Vector2i = game.shown_span() if st == "start" else Tour.span(id, game.levels.size())
 			var d := 0
 			for k in game.done:
 				if int(k) >= sp.x and int(k) < sp.y:
 					d += 1
-			sub = "%s · %d/%d" % [_t("tour_here") if st == "here" else _t("tour_go"), d, sp.y - sp.x]
-			sub_col = GameTheme.c("success") if st == "here" else PixelArt.C["text"]
+			sub = "%s · %d/%d" % [_t("tour_go") if st == "open" else _t("tour_here"), d, sp.y - sp.x]
+			sub_col = GameTheme.c("success") if st != "open" else PixelArt.C["text"]
 		"buy":
-			sub = _t("tour_ticket", {"cost": Tour.price(id)})
+			sub = _t("tour_ticket", {"cost": game.ticket_price(id)}) if game.ticket_price(id) > 0 else _t("tour_home_free")
 			sub_col = GameTheme.c("gold")
 		"need":
 			sub = _t("tour_need", {"n": Tour.need(id)})
+		"after":
+			sub = _t("tour_after_start", {"city": _t("city_" + String(game.home))})
 		"soon":
 			sub = _t("tour_soon")
-	b.draw_string(font, Vector2(16, h - 18), sub, HORIZONTAL_ALIGNMENT_LEFT, w - 32, 22, sub_col)
+	b.draw_string(font, Vector2(16, h - 18), sub, HORIZONTAL_ALIGNMENT_LEFT, w - 28, tour_sub_size(font, sub, w - 28), sub_col)
 	# текущий город — зелёная рамка; закрытый — замочек в углу картинки
-	if st == "here":
+	if st == "here" or st == "start":
 		b.draw_rect(Rect2(3, 3, w - 6, h - 6), GameTheme.c("success"), false, 5.0)
 	if dim:
 		var lc: Color = PixelArt.C["text"]
