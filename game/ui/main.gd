@@ -101,7 +101,7 @@ var sound_on := true
 var vibration_on := true
 ## Тесты и скриншоты могут скрыть строку отладки и в отладочной сборке.
 var show_debug := true
-var settings := {"sound": true, "vibration": true, "left_hand": false, "seen_howto": false, "lang": "", "scenes": true, "seen_ice": false}
+var settings := {"sound": true, "vibration": true, "left_hand": false, "seen_howto": false, "lang": "", "scenes": true, "seen_ice": false, "numbers": false}
 var done := {}             ## индекс уровня -> 1 выполнен, 2 выполнен с премией
 var pgs: PlayGames = null  ## вход, достижения, облако (T-55, T-58)
 var ads: Ads = null        ## ролик за подсказку (T-90); без плагина выключен
@@ -400,6 +400,7 @@ func _apply_save(d: Dictionary) -> void:
 func set_lang(l: String) -> void:
 	settings["lang"] = l
 	texts = OrderTexts.new(l if l != "" else OrderTexts.detect(OS.get_locale()))
+	texts.dial = not settings["numbers"]
 	card.texts = texts
 	_apply_lang_texts()
 	if level != null:
@@ -705,6 +706,11 @@ func apply_settings() -> void:
 	apply_look()
 	sound_on = settings["sound"]
 	vibration_on = settings["vibration"]
+	board.numbers = settings["numbers"]
+	if texts.dial == board.numbers:  # тексты с числами или без — вместе с кранами
+		texts.dial = not board.numbers
+		if level != null:
+			_refresh()
 	_layout()
 
 
@@ -1343,6 +1349,7 @@ func _load_current() -> void:
 	board.target_tap = -1
 	if level.order.get("hard", {}).get("type", "") == "tap_min":
 		board.target_tap = int(level.order["hard"]["tap"])
+		board.target_need = int(level.order["hard"]["n"])
 	board.set_level(level)
 	board.valve = int(level.order.get("valve", -1)) if level.order.has("boss") and not valves.has(int(level.order["boss"])) else -1
 	_refresh()

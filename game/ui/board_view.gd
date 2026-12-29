@@ -10,6 +10,7 @@ const Dir = preload("res://addons/master_core/grid/dir.gd")
 const PixelArt = preload("res://game/ui/pixel_art.gd")
 const Themes = preload("res://game/ui/themes.gd")
 const GlassPipe = preload("res://game/ui/glass_pipe.gd")
+const Gauge = preload("res://game/ui/gauge.gd")
 const UiStyle = preload("res://game/ui/ui_style.gd")
 
 ## Минимальный размер клетки в пикселях дизайна (ширина 720): ≈48 dp на телефоне 360 dp.
@@ -29,6 +30,9 @@ const UNREACHED := -1000000
 
 var level = null
 var target_tap := -1  ## кран из условия «сильный напор здесь» — золотое кольцо
+var target_need := 0   ## сколько напора нужно клиенту на этом кране
+var numbers := false   ## T-92: писать на кранах «есть/нужно» (настройка «Числа на кранах»)
+var _needle := {}      ## кран -> где сейчас стрелка манометра, 0..1
 var room := "kitchen"  ## помещение клиента: пол под трубами (не «theme» — так называется свойство Control)
 var result := {}  ## результат PressureEval.evaluate для текущих поворотов
 var cell := MIN_CELL
@@ -88,7 +92,8 @@ static func back_out(t: float) -> float:
 	return 1.0 + c3 * pow(t - 1.0, 3) + c1 * pow(t - 1.0, 2)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_move_needles(delta)
 	# вода течёт и капли летят всегда, когда есть мокрая сеть
 	if level != null and (not result.is_empty() or not _rot_start.is_empty() or not _thaw_start.is_empty() or not marks.is_empty() or now() - _hint_start < HINT_TIME):
 		queue_redraw()
@@ -98,6 +103,7 @@ func set_level(lv) -> void:
 	level = lv
 	result = {}
 	marks = []
+	_needle.clear()
 	_fit()
 	queue_redraw()
 
@@ -324,7 +330,7 @@ func _draw_cell(i: int) -> void:
 		var c := r.get_center()
 		draw_set_transform(c, angle, Vector2(sc, sc))
 		var wa := wet_amount(i)
-		GlassPipe.draw(self, Vector2.ZERO, cell, m, wa, _water(i) if wa > 0.0 else GameTheme.g("glass"), _flow_out(i, m), t)
+		GlassPipe.draw(self, Vector2.ZERO, cell, m, wa, _water(i) if wa > 0.0 else GameTheme.g("glass"), _flow_out(i, m), t, true, "", _thick(i))
 		draw_set_transform(Vector2.ZERO, 0.0)
 		if level.is_pump(i):
 			_draw_pump(i, r, wa > 0.0, t)
@@ -335,10 +341,7 @@ func _draw_cell(i: int) -> void:
 	elif k == Pieces.SOURCE:
 		_draw_tank(i, r, t)
 	elif k == Pieces.TAP:
-		var p = tap_pressure(i)
-		var state := "dry"
-		if p != null:
-			state = "ok" if int(p) >= int(level.req[i]) else "low"
+		var state := tap_state(i)
 		if i == target_tap:
 			draw_arc(r.get_center(), cell * 0.47, 0.0, TAU, 32, GameTheme.g("outline"), cell * 0.12)
 			draw_arc(r.get_center(), cell * 0.47, 0.0, TAU, 32, GameTheme.c("gold"), cell * 0.07)
@@ -346,7 +349,8 @@ func _draw_cell(i: int) -> void:
 			var star: Texture2D = Themes.small("star")
 			draw_texture_rect(star, Rect2(r.position + Vector2(cell * 0.70, cell * 0.02), Vector2.ONE * cell * 0.28), false)
 		_draw_gauge(i, r, state, t)
-		_draw_tap_label(i, r.get_center())
+		if numbers:
+			_draw_tap_label(i, r.get_center() + Vector2(0, cell * 0.27))
 
 
 ## Насос (1.0.13): медный корпус на трубе, крыльчатка крутится, когда через него идёт вода;
@@ -362,6 +366,13 @@ func _draw_pump(_i: int, r: Rect2, wet: bool, t: float) -> void:
 		var a := spin + TAU * k / 3.0
 		draw_line(c, c + Vector2(cos(a), sin(a)) * rad * 0.62, GameTheme.g("copper_hi"), maxf(2.0, cell * 0.05))
 	draw_circle(c, rad * 0.16, GameTheme.g("copper_hi"))
+	if not numbers:  # две стрелки вверх: насос усиливает напор
+		var o := r.position + Vector2(cell * 0.82, cell * 0.20)
+		draw_circle(o, cell * 0.17, GameTheme.g("outline"))
+		for k in 2:
+			var q := o + Vector2(0, cell * (0.01 + 0.09 * k))
+			draw_polyline(PackedVector2Array([q + Vector2(-cell * 0.08, 0), q + Vector2(0, -cell * 0.08), q + Vector2(cell * 0.08, 0)]), GameTheme.g("copper_hi"), maxf(2.0, cell * 0.04), true)
+		return
 	var font := get_theme_default_font()
 	var txt := "+%d" % level.boost
 	var fs := int(cell * 0.27)
@@ -403,9 +414,6 @@ func _draw_tank(i: int, r: Rect2, t: float) -> void:
 ## Кран-манометр: круг с контуром; дошёл напор — из крана льётся струя с брызгами.
 func _draw_gauge(i: int, r: Rect2, state: String, t: float) -> void:
 	var c := r.get_center()
-	var col := GameTheme.c("tap") if state == "dry" else (GameTheme.c("success") if state == "ok" else GameTheme.c("tap_low"))
-	if state == "dry":
-		col = Color(PixelArt.C["gauge_dry"])
 	if state == "ok":
 		# струя вниз из-под крана
 		var x := c.x
@@ -423,9 +431,50 @@ func _draw_gauge(i: int, r: Rect2, state: String, t: float) -> void:
 			var ph := fposmod(t * 1.4 + k * 0.33 + i * 0.17, 1.0)
 			var dx := (k - 1) * cell * 0.12 * ph
 			draw_rect(Rect2(Vector2(x + dx, y1 - cell * 0.1 * sin(ph * PI)) - Vector2.ONE * cell * 0.02, Vector2.ONE * cell * 0.04), Color(water, 1.0 - ph))
-	draw_circle(c, cell * 0.36, GameTheme.g("outline"))
-	draw_circle(c, cell * 0.30, col)
-	draw_arc(c, cell * 0.25, PI * 1.1, PI * 1.6, 12, GameTheme.c("light", 0.5), maxf(1.5, cell * 0.025))
+	var f: float = _needle.get(i, needle_target(i))
+	if state == "low":
+		f += 0.012 * sin(t * 9.0 + i)  # слабая струя: стрелка дрожит
+	Gauge.draw(self, c, cell, state, f)
+
+
+## Сколько напора нужно крану: у крана со звездой — сколько просит клиент.
+func tap_need(i: int) -> int:
+	return maxi(int(level.req[i]), target_need) if i == target_tap else int(level.req[i])
+
+
+## dry — вода не дошла, low — мало, ok — хватает.
+func tap_state(i: int) -> String:
+	var p = tap_pressure(i)
+	if p == null:
+		return "dry"
+	return "ok" if int(p) >= tap_need(i) else "low"
+
+
+## Где стрелке остановиться: мало — всегда левее зелёной зоны, хватает — всегда внутри неё.
+func needle_target(i: int) -> float:
+	var p = tap_pressure(i)
+	if p == null:
+		return 0.02
+	var need := maxi(tap_need(i), 1)
+	if int(p) < need:
+		return 0.08 + 0.46 * clampf(float(int(p)) / need, 0.0, 1.0)
+	return minf(0.72 + 0.05 * (int(p) - need), 0.94)
+
+
+func _move_needles(delta: float) -> void:
+	if level == null or result.is_empty():
+		return
+	for i in level.taps:
+		var to := needle_target(i)
+		var was: float = _needle.get(i, to)
+		_needle[i] = lerpf(was, to, 1.0 - exp(-9.0 * delta)) if absf(to - was) > 0.002 else to
+
+
+## Вода тоньше там, где напор слабее: видно, что она слабеет по дороге от бака.
+func _thick(i: int) -> float:
+	if result.is_empty() or int(result["cell_p"][i]) == UNREACHED:
+		return 1.0
+	return lerpf(0.5, 1.2, clampf(float(result["cell_p"][i]) / maxf(1.0, float(level.H)), 0.0, 1.0))
 
 
 ## Осколки льда: четыре кусочка разлетаются из центра и тают.
@@ -499,7 +548,7 @@ func _draw_leaks() -> void:
 func _draw_tap_label(i: int, c: Vector2) -> void:
 	var font := get_theme_default_font()
 	var p = tap_pressure(i)
-	var txt := "%s/%d" % ["–" if p == null else str(maxi(int(p), 0)), int(level.req[i])]
-	var fs := int(cell * 0.21)
+	var txt := "%s/%d" % ["–" if p == null else str(maxi(int(p), 0)), tap_need(i)]
+	var fs := int(cell * 0.18)
 	var w := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_CENTER, -1, fs).x
 	draw_string(font, c + Vector2(-w / 2.0, fs * 0.35), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, GameTheme.c("ink"))

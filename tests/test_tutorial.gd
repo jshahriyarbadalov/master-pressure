@@ -41,7 +41,7 @@ func test_lessons_valid() -> bool:
 
 
 ## Полный проход: окно на баке → кране → «коснись трубы» (другие клетки не крутятся) →
-## победа → «есть / нужно» → урок 2 с протечкой → кампания с подсказкой о премии.
+## победа → манометр (T-92) → урок 2 с протечкой → кампания с подсказкой о премии.
 func test_tutorial_flow() -> bool:
 	var m := _make()
 	m.start_tutorial()
@@ -56,14 +56,16 @@ func test_tutorial_flow() -> bool:
 	check(not m.hint() and m.btn_next.disabled, "в уроке подсказки нет")
 	check(m.tap_cell(4), "трубу в окне — можно")
 	check(m.won, "урок 1 решён")
-	check(m.coach.text.contains("дошло 3, нужно 2"), "объяснение «есть / нужно» с числами: " + m.coach.text)
+	check(m.coach.text.contains("манометр") and m.coach.text.contains("в зелёном"), "объяснение манометра: " + m.coach.text)
+	check(not _digits(m.coach.text), "без чисел: " + m.coach.text)
 	m.coach.next_pressed.emit()
 	check_eq(m.tut_lesson, 1, "урок 2")
 	check(m.coach.text.contains("протечка"), "про протечку")
 	m.coach.next_pressed.emit()
 	check(m.tap_cell(6), "закрыть протечку")
 	check(m.won, "урок 2 решён")
-	check(m.coach.text.contains("в баке 5, на кране 3"), "потери напора с числами: " + m.coach.text)
+	check(m.coach.text.contains("слабеет по дороге"), "потери напора: " + m.coach.text)
+	check(not _digits(m.coach.text), "без чисел: " + m.coach.text)
 	m.coach.next_pressed.emit()
 	check(m.tut_lesson == -1 and m.settings["seen_howto"], "обучение пройдено и запомнено")
 	check(m.daily_key == "" and m.index == 0, "дальше — первый заказ кампании")
@@ -75,6 +77,30 @@ func test_tutorial_flow() -> bool:
 	check(not m.coach.visible, "второй раз не показывается")
 	m.queue_free()
 	return ok()
+
+
+## С включёнными «Числами на кранах» обучение объясняет «есть / нужно», как до T-92.
+func test_tutorial_with_numbers() -> bool:
+	var m := _make()
+	m.settings["numbers"] = true
+	m.apply_settings()
+	m.start_tutorial()
+	m.coach.next_pressed.emit()
+	m.coach.next_pressed.emit()
+	check(m.tap_cell(4) and m.won, "урок 1 решён")
+	check(m.coach.text.contains("дошло 3, нужно 2"), "объяснение «есть / нужно» с числами: " + m.coach.text)
+	m.coach.next_pressed.emit()
+	m.coach.next_pressed.emit()
+	check(m.tap_cell(6) and m.won, "урок 2 решён")
+	check(m.coach.text.contains("в баке 5, на кране 3"), "потери напора с числами: " + m.coach.text)
+	m.queue_free()
+	return ok()
+
+
+func _digits(t: String) -> bool:
+	var re := RegEx.new()
+	re.compile("[0-9]")
+	return re.search(t) != null
 
 
 ## Первое условие клиента в кампании — подсказка на плашке условия; «Пропустить» в уроке.

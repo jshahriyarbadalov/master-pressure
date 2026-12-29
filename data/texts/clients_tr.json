@@ -262,6 +262,12 @@
    "Yıldızlı musluk benim gözdem. En az {n}, lütfen.",
    "İşaretli musluk en önemlisi: basınç en az {n}."
   ],
+  "tap_min_dial": [
+   "Yıldızlı musluk en önemlisi: oraya güçlü basınç ver.",
+   "Yıldız neredeyse mutfak orada: oraya daha çok su ver.",
+   "Yıldızlı musluk benim gözdem. Güçlü aksın, lütfen.",
+   "İşaretli musluk en önemlisi: orada güçlü basınç gerekiyor."
+  ],
   "max_pipes": [
    "En fazla {n} boru — malzeme şimdi pahalı.",
    "En fazla {n} parça, fazlasını çekme.",
@@ -290,14 +296,17 @@
    "no_leaks": "sızıntı {v}",
    "max_tees": "T {v}/{n}",
    "max_pipes": "boru {v}/{n}",
-   "tap_min": "basınç {v}/{n}"
+   "tap_min": "basınç {v}/{n}",
+   "tap_min_dial": "basınç: az",
+   "tap_min_ok": "basınç: yeterli"
   },
   "fail_what": {
    "no_leaks": "{v} yerden sızıyor — müşteri sızıntısız istedi",
    "no_leaks_one": "{v} yerden sızıyor — müşteri sızıntısız istedi",
    "max_tees": "{v} T parçası var, en fazla {n} olabilir",
    "max_pipes": "{v} boru var, en fazla {n} olabilir",
-   "tap_min": "işaretli muslukta {v} var, {n} gerekiyor"
+   "tap_min": "işaretli muslukta {v} var, {n} gerekiyor",
+   "tap_min_dial": "yıldızlı muslukta basınç az"
   },
   "lang_name": "Türkçe",
   "app_title": "BASINÇ",
@@ -326,6 +335,13 @@
    "Her boru basınçtan 1 götürür, suyun her dirseği 1 daha, her T parçası 1 daha.",
    "Muslukta “var / gerekli” yazar. Yeşil — basınç yeterli, turuncu — az.",
    "Sızıntı bütün tesisatın basıncını 2 düşürür. Boruların açık uçlarını kapat.",
+   "Müşterinin şartını yerine getir, hamle sınırına sığ — ödül kazan."
+  ],
+  "howto_dial": [
+   "Boruya dokunup döndür — suyu depodan bütün musluklara ulaştır.",
+   "Su yolda zayıflar: her boru, dirsek ve T parçası basıncı düşürür.",
+   "Muslukta manometre var. İbre yeşildeyse basınç yeterli, kırmızıdaysa az.",
+   "Sızıntı bütün musluklarda basıncı düşürür. Boruların açık uçlarını kapat.",
    "Müşterinin şartını yerine getir, hamle sınırına sığ — ödül kazan."
   ],
   "btn_undo": "Geri al",
@@ -382,9 +398,12 @@
   "tut_tap": "Bu müşterinin musluğu. Suyu buraya ulaştırmak gerekiyor.",
   "tut_rotate": "Boruya dokun — döner.",
   "tut_gauge": "Su ulaştı! Muslukta “var / gerekli”: {have} geldi, {need} gerekiyor. Yeşil — basınç yeterli.",
+  "tut_gauge_dial": "Su ulaştı! Manometreye bak: ibre yeşildeyse basınç yeterli.",
   "tut_leak": "Damlalar — sızıntı: su akıp gidiyor, bütün tesisatın basıncı 2 düşüyor.",
+  "tut_leak_dial": "Damlalar — sızıntı: su akıp gidiyor, bütün musluklarda basınç düşüyor.",
   "tut_fix": "Sızıntıyı kapatmak için boruyu döndür.",
   "tut_loss": "Her boru basınçtan 1 götürür: depoda {h}, muslukta {have}. Dirsekler ve T parçaları da götürür.",
+  "tut_loss_dial": "Su yolda zayıflar: her boru, dirsek ve T parçası basıncı düşürür.",
   "coach_bonus": "{n} hamleye sığ — ×1,5 ödül kazan.",
   "coach_hard": "Müşterinin şartı. Sağdaki sayaç yeşil olmalı, yoksa sipariş sayılmaz.",
   "coach_next": "Anladım",
@@ -408,7 +427,8 @@
    "no_leaks": "Sızıntı olmasın",
    "max_tees": "En fazla {n} T parçası",
    "max_pipes": "En fazla {n} boru",
-   "tap_min": "★ muslukta basınç en az {n}"
+   "tap_min": "★ muslukta basınç en az {n}",
+   "tap_min_dial": "★ muslukta ibre yeşilde olsun"
   },
   "btn_menu": "Menü",
   "win_title": "Sipariş tamam!",
@@ -468,8 +488,10 @@
   "tour_here": "buradasın",
   "tour_go": "Git",
   "tour_welcome": "Hoş geldin: {city}!\nPompadan sonra basınç +{b}",
+  "tour_welcome_dial": "Hoş geldin: {city}!\nBurada pompa basıncı artırır",
   "tour_bought": "Bilet alındı — uçuyoruz!",
   "coach_pump": "Pompa: ondan sonra suyun basıncı +{b} artar. Tesisatı pompadan geçir!",
+  "coach_pump_dial": "Pompa basıncı artırır. Tesisatı ondan geçir!",
   "item_pump": "pompa +{b}",
   "lang_title": "Dil",
   "helper_name": "Usta",
@@ -486,12 +508,16 @@
    "reach_tap": "Bu musluğa su ulaşmadı. Boruyu ona doğru götür.",
    "ice": "Bu boru buz tuttu. İlk dokunuş buzu kırar, sonra döndürebilirsin.",
    "low_leak": "Muslukta {have} var, {need} gerekiyor. Burada sızıntı var: her biri bütün musluklardan {l} götürür. Ucu kapat.",
+   "low_leak_dial": "Muslukta basınç az. Burada sızıntı var: bütün musluklardan su götürüyor. Ucu kapat.",
    "low_pump": "Muslukta {have} var, {need} gerekiyor. Suyu pompadan geçir — {b} ekler.",
+   "low_pump_dial": "Muslukta basınç az. Suyu pompadan geçir — basıncı artırır.",
    "low_path": "Muslukta {have} var, {need} gerekiyor. Her boru ve dirsek basıncı düşürür. Daha kısa bir yol bul.",
+   "low_path_dial": "Muslukta basınç az. Her boru ve dirsek onu düşürür. Daha kısa bir yol bul.",
    "no_leaks": "Su yetiyor, ama müşteri sızıntısız istedi. Açık ucu kapat.",
    "max_tees": "{v} T parçası var, en fazla {n} olabilir. Fazlasını kullanma.",
    "max_pipes": "{v} boru var, en fazla {n} olabilir. Fazla kolu kaldır ya da daha kısa bir yol bul.",
-   "tap_min": "Yıldızlı muslukta {v} var, müşteriye {n} gerekiyor. Bu musluğa daha kısa bir yol ver."
+   "tap_min": "Yıldızlı muslukta {v} var, müşteriye {n} gerekiyor. Bu musluğa daha kısa bir yol ver.",
+   "tap_min_dial": "Yıldızlı muslukta basınç az. Bu musluğa daha kısa bir yol ver."
   },
   "lang_auto": "Telefondaki gibi",
   "pgs_sign_in": "Play Games'e giriş yap",
@@ -499,6 +525,7 @@
   "pgs_failed": "Play Games'e giriş yapılamadı",
   "pgs_restored": "İlerleme buluttan geri yüklendi",
   "set_scenes": "Sahneler: {v}",
+  "set_numbers": "Musluklarda sayılar: {v}",
   "shop_boards": "Arka plan"
  },
  "secret": {
