@@ -36,7 +36,7 @@ func test_home_opens_step_by_step() -> bool:
 	var m := _make()
 	load("res://game/logic/winter.gd").force = 1
 	m.home = "baku"
-	var want := {0: [["challenge", "orders"], false, 0], 3: [["shop", "challenge", "orders"], true, 0], 5: [["shop", "challenge", "orders"], true, 2], 10: [["shop", "challenge", "race", "orders"], true, 2]}
+	var want := {0: [["challenge", "orders"], false, 0], 3: [["shop", "challenge", "race", "orders"], true, 0], 5: [["shop", "challenge", "race", "orders"], true, 2], 10: [["shop", "challenge", "race", "orders"], true, 2]}
 	for n in want:
 		m.done = {}
 		for k in n:
@@ -60,6 +60,10 @@ func test_home_opens_step_by_step() -> bool:
 	check(m.is_new("race"), "на новой кнопке точка")
 	m.menu.open("race")
 	check(not m.is_new("race"), "зашёл — точки нет")
+	m.show_toast("Новое")
+	m.toast.set_meta("home", true)
+	m.menu.open("shop")
+	check(not m.toast.visible, "на другом экране надпись не мешает")
 	load("res://game/logic/winter.gd").force = -1
 	m.queue_free()
 	return ok()
