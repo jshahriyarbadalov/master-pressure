@@ -872,7 +872,7 @@ func _build_challenge() -> void:
 
 ## Гонка на время (T-104): разряд и рейтинг, лестница соперников, кнопки.
 func _build_race() -> void:
-	var stack := [_button(_t("race_bot"), func(): game.new_race(true), true),
+	var stack := [[_button(_t("race_bot"), func(): game.new_race(true), true), _button(_t("race_five"), func(): game.new_five(), true)],
 		[_button(_t("race_invite"), func(): game.new_race(false)), _button(_t("race_code"), func(): open("challenge"))]]
 	if game.pgs != null and game.pgs.has_rating_board():
 		stack.append(_button(_t("race_board" if game.pgs.signed_in else "pgs_sign_in"), func(): game.pgs.show_rating()))

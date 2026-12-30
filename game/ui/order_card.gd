@@ -11,6 +11,7 @@ const GameTheme = preload("res://game/ui/game_theme.gd")
 const UiStyle = preload("res://game/ui/ui_style.gd")
 const Face = preload("res://game/ui/face.gd")
 const Race = preload("res://game/logic/race.gd")
+const GiftArt = preload("res://game/ui/gift_art.gd")
 
 const PAPER := Color(GameTheme.C["paper"])
 const PAPER_EDGE := Color(GameTheme.C["paper_edge"])
@@ -109,6 +110,7 @@ func show_order(d: Dictionary) -> void:
 	said_l.add_theme_color_override("font_color", RED if d.get("said_is_error", false) else UiStyle.col("ink"))
 	pay_l.text = texts.ui("pay", {"pay": int(d.get("pay", 0))})
 	wallet_l.text = texts.ui("wallet", {"money": int(d.get("money", 0))})
+	said_l.visible = not _five()  # в гонке из пяти заказов на этом месте дорожки
 	goal_l.text = texts.ui("goal")
 	goal_cnt.text = texts.ui("goal_cnt", {"ok": int(d.get("taps_ok", 0)), "t": int(d.get("taps_total", 0))})
 	hard_l.text = d.get("cond", "")
@@ -148,6 +150,34 @@ func show_order(d: Dictionary) -> void:
 		_prev_cnt[key] = cnt.text + r["state"]
 	_layout()
 	queue_redraw()
+
+
+func _five() -> bool:
+	return data.has("race") and data["race"].has("splits")
+
+
+## Две дорожки рядом (T-106): сверху ты, снизу соперник. Пять отрезков — пять заказов, на финише кубок.
+func _lanes(b: Rect2, t: float) -> void:
+	var rc: Dictionary = data["race"]
+	var x0 := b.position.x + 34.0
+	var x1 := b.end.x - 78.0
+	for lane in 2:
+		var y := b.position.y + 26.0 + lane * 46.0
+		var p: float = float(rc["mine"]) if lane == 0 else Race.place(rc["splits"], float(rc["t"]))
+		var solo: bool = lane == 1 and float(rc["limit"]) <= 0.0
+		if solo:
+			continue
+		var col := GameTheme.kit("primary", 0) if lane == 0 else GameTheme.g("copper")
+		draw_line(Vector2(x0, y), Vector2(x1, y), GameTheme.g("outline"), 16.0, true)
+		draw_line(Vector2(x0, y), Vector2(x1, y), GameTheme.g("glass"), 10.0, true)
+		draw_line(Vector2(x0, y), Vector2(lerpf(x0, x1, p), y), col, 10.0, true)
+		for k in range(1, 6):
+			var c := Vector2(lerpf(x0, x1, k / 5.0), y)
+			draw_circle(c, 9.0, GameTheme.g("outline"))
+			draw_circle(c, 6.0, col if p >= k / 5.0 - 0.001 else GameTheme.g("glass"))
+		Face.draw(self, Vector2(lerpf(x0, x1, p), y), 19, "mentor" if lane == 0 else String(rc["face"]), "happy" if p >= 1.0 else "calm", t,
+			UiStyle.room("garage").lightened(0.4), GameTheme.g("outline"))
+	GiftArt.draw(self, "cup", Vector2(b.end.x - 34.0, b.get_center().y), 62.0)
 
 
 ## Часы гонки: зовёт main раз в десятую секунды.
@@ -304,7 +334,10 @@ func _draw() -> void:
 		bub.set_border_width_all(3)
 		bub.border_color = UiStyle.col("card_border")
 	bub.draw(get_canvas_item(), b)
-	draw_colored_polygon(PackedVector2Array([Vector2(50, b.position.y + 2), Vector2(58, b.position.y - 12), Vector2(70, b.position.y + 2)]), UiStyle.col("bubble"))
+	if _five():
+		_lanes(b, t)
+	else:
+		draw_colored_polygon(PackedVector2Array([Vector2(50, b.position.y + 2), Vector2(58, b.position.y - 12), Vector2(70, b.position.y + 2)]), UiStyle.col("bubble"))
 	# задачи
 	for r in _rows:
 		var rr := row_rect(r["label"])
@@ -337,7 +370,7 @@ func _draw() -> void:
 				g.set_corner_radius_all(22)
 				g.draw(get_canvas_item(), pill.grow(4 + 10 * pt))
 	# штамп «ВЫПОЛНЕНО» — с покачиванием
-	if data.get("done", false):
+	if data.get("done", false) and not _five():  # дорожки не закрываем
 		var wob := 0.03 * sin(t * 3.0)
 		_stamp(Vector2(w * 0.7, HEAD_H + 12 + BUBBLE_LINES * LINE_H * 0.6), texts.ui("stamp_done") + ("  ★" if data.get("bonus_ok", false) else ""), Color(GREEN, 0.9), 34, -0.12 + wob)
 

@@ -24,6 +24,7 @@ func _make() -> Control:
 	m.set_lang("ru")
 	m.reset_progress()
 	m.owned = ["copper", "blue", "steel", "night"]
+	m.daily = {}
 	m.menu.close()
 	m.popup.close()
 	m.coach.hide_coach()
@@ -141,7 +142,7 @@ func test_shelf_screen() -> bool:
 	for l in OrderTexts.LANGS:
 		m.set_lang(l)
 		m.menu.open_shelf()
-		check_eq(m.menu._tiles.size(), 11, "%s: места на полке: события нет — шара тоже" % l)
+		check_eq(m.menu._tiles.size(), 12, "%s: места на полке: 11 боссов и кубок, события нет — шара тоже" % l)
 		check_eq(m.menu.shelf_sel, 0, "%s: выбран первый будущий" % l)
 		var back: Button = m.menu._buttons.back()
 		for tb in m.menu._buttons.slice(0, 5):  # пять вкладок: слово должно остаться крупным

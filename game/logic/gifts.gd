@@ -6,7 +6,8 @@ extends RefCounted
 const KINDS := ["armudu", "carpet", "yacht", "medal", "pomegranate", "towers", "skates", "train", "shell", "derrick", "nazar"]
 ## Особые подарки — не от боссов. Номера с запасом: боссы новых городов до них не дойдут.
 const GLOBE := 1000  ## снежный шар: все 7 новогодних заказов (T-105), после события его не получить
-const SPECIAL := {GLOBE: "globe"}
+const CUP := 1001    ## кубок: первая победа в гонке из пяти заказов (T-106)
+const SPECIAL := {GLOBE: "globe", CUP: "cup"}
 const PRIZE := "caspian"  ## фон поля за полную полку Баку
 
 

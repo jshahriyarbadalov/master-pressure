@@ -46,7 +46,10 @@ func _make() -> Control:
 
 func _solve(m: Control) -> void:
 	var sols: Array = Order.from_rots(m.level, Order.decode_rots(m._cur_dict()["winners"]))
+	var lv = m.level
 	for guard in 200:
+		if m.level != lv:
+			return  # в гонке из пяти уже открылся следующий заказ
 		var h: Dictionary = Order.hint(m.level, m.level.order, sols, m.result["wet"])
 		if m.won or h.is_empty():
 			return
@@ -240,5 +243,131 @@ func test_texts_fit() -> bool:
 			for o in rects:
 				check(not r.intersects(o), "%s: кнопки не налезают" % l)
 			rects.append(r)
+	m.queue_free()
+	return ok()
+
+
+## ---------- Пять заказов подряд (T-106) ----------
+
+func test_five_math() -> bool:
+	var code := Challenge.encode(0, 4711)
+	var legs := Race.legs(code)
+	check_eq(legs.size(), 5, "пять заказов")
+	for s in 300:
+		var l := Race.leg_codes(Challenge.encode(0, s * 9973))
+		check(l.size() == 5 and l.all(func(c): return l.count(c) == 1), "без повторов")
+	check_eq(JSON.stringify(legs), JSON.stringify(Race.legs(code)), "у друга те же")
+	var cuts := Race.splits(legs, 2, 99)
+	for k in 4:
+		check(cuts[k + 1] > cuts[k], "соперник идёт вперёд")
+	var fr := Race.splits(legs, 0, 0, 200.0)
+	check(absf(fr.back() - 200.0) < 0.2, "друг: общее время сходится")
+	check_eq([Race.place(cuts, 0.0), Race.place(cuts, cuts[1]), Race.place(cuts, cuts[4] + 1.0)], [0.0, 0.4, 1.0], "место на дорожке")
+	var full := Challenge.with_total(code, 215.4)
+	check_eq(Challenge.parse(full), {"code": code, "moves": 0, "total": 215.4}, "код пяти заказов")
+	check(not Challenge.parse(full.replace("M2154", "M1154")).has("total"), "исправленное не принимаем")
+	for l in OrderTexts.LANGS:
+		check_eq(Challenge.parse(OrderTexts.new(l).ui("five_share", {"code": full, "t": "3:35.4"})).get("total", 0.0), 215.4, "%s: сообщение целиком" % l)
+	return ok()
+
+
+func _run_five(m: Control) -> void:
+	for k in 5:
+		_solve(m)
+
+
+## Готовый набор: код открывает то, что построил бы генератор, у каждого поля есть решение.
+func test_pack() -> bool:
+	var pack := Race.pack()
+	for p in 3:
+		check(Race._by_preset[p].size() >= 50, "полей размера %d: %d" % [p, Race._by_preset[p].size()])
+	for c in pack:
+		var d: Dictionary = pack[c]
+		check(d["meta"]["challenge"] == c and int(d["order"]["min_moves"]) > 0 and not d["winners"].is_empty(), "поле %s" % c)
+	var one: String = Race._by_preset[0][0]
+	check_eq(JSON.stringify(JSON.parse_string(JSON.stringify(Challenge.generate(one)))), JSON.stringify(JSON.parse_string(JSON.stringify(pack[one]))), "генератор строит то же самое")
+	return ok()
+
+
+func test_five_win_and_gifts() -> bool:
+	var m := _make()
+	m.new_five(true)
+	check(m.is_five() and m.popup.kind == "race" and not m.board.visible, "окно старта, поле закрыто")
+	check_eq(m.race_opp["time"], m.relay["splits"].back(), "время соперника — на все пять")
+	m._on_popup("race_go")
+	var t0: int = m._race_t0
+	var first: Dictionary = m.daily_level
+	_solve(m)
+	check_eq(m.relay["k"], 1, "решил первый — сразу второй")
+	check(m.daily_level != first and not m.won and m.race_running() and m._race_t0 == t0, "часы не останавливались")
+	check(not m.popup.visible, "без окон по дороге")
+	check(absf(m.relay_place() - 0.2) < 0.2 and m.card.data["race"].has("splits") and not m.card.said_l.visible, "дорожки на карточке")
+	for k in 4:
+		_solve(m)
+	check(m.won and m.race["n"] == 1 and m.race["w"] == 1 and m.race["five"] == 1, "победа, рейтинг один раз за всю гонку")
+	check_eq(m.money, Race.PAY_FIVE, "оплата один раз")
+	check_eq([m.popup.kind, m.popup.gift], ["gift", "cup"], "сначала подарок — кубок")
+	check(m.has_gift(1001), "он на полке")
+	m._on_popup("race_prize")
+	check_eq(m.popup.kind, "race_end", "потом итог")
+	check(Challenge.parse(m.share_race()).has("total"), "можно позвать друга")
+	var got := []
+	for n in 4:
+		m._on_popup("race_again")
+		m.new_five(true)
+		m._on_popup("race_go")
+		_run_five(m)
+		got.append(m.popup.gift)
+		m._on_popup("race_prize")
+	check_eq(got, Race.GIFTS, "дальше — детали и инструменты по кругу")
+	check_eq([m.tools["pump"], m.tools["torch"]], [1, 1], "они в ящике")
+	m.queue_free()
+	return ok()
+
+
+func test_five_lose() -> bool:
+	var m := _make()
+	m.new_five(true)
+	m._on_popup("race_go")
+	_solve(m)
+	m._race_t0 -= int(float(m.race_opp["time"]) * 1000.0) + 300
+	m.race_tick()
+	check(m.popup.kind == "race_end" and not m.popup.good and m.race["five"] == 0 and m.money == 0, "соперник первый — подарка нет")
+	check(m.popup.rows[0][1].contains("1"), "видно, сколько успел: %s" % m.popup.rows[0][1])
+	m._relay_next()
+	check_eq(m.relay["k"], 1, "после финиша дальше не пускаем")
+	var r: int = m.race["r"]
+	m.new_five(true)
+	m._on_popup("race_go")
+	_solve(m)
+	m.open_menu()
+	check(int(m.race["r"]) < r, "вышел посреди — поражение")
+	m.new_race(true, true)
+	check(not m.is_five() and m.relay.is_empty(), "обычная гонка после — обычная")
+	m.queue_free()
+	return ok()
+
+
+func test_five_friend() -> bool:
+	var m := _make()
+	var msg: String = "вот " + Challenge.with_total(Challenge.encode(0, 777), 300.0)
+	m.play_challenge(msg, true)
+	check(m.is_five() and m.race_opp["kind"] == "friend" and absf(float(m.race_opp["time"]) - 300.0) < 0.3, "код друга открывает пять заказов")
+	m._on_popup("race_go")
+	_run_five(m)
+	check_eq(m.popup.gift, "cup", "обогнал друга — подарок")
+	m._on_popup("race_prize")
+	m.play_challenge(msg, true)
+	m._on_popup("race_go")
+	_run_five(m)
+	check_eq([m.popup.kind, m.race["five"]], ["race_end", 1], "за тот же код второй раз — без подарка")
+	var UiFont: Font = m.menu.get_theme_default_font()
+	for l in OrderTexts.LANGS:
+		var u := OrderTexts.new(l)
+		var a: String = u.ui("five_vs_bot", {"name": u.ui_list("race_bots")[7], "r": 2100, "t": "3:45.3"})
+		check(UiFont.get_multiline_string_size(a, HORIZONTAL_ALIGNMENT_CENTER, 604.0, 28).y <= 5 * 40.0, "%s: окно старта — пять строк" % l)
+		check(UiFont.get_multiline_string_size(u.ui("race_hint"), HORIZONTAL_ALIGNMENT_LEFT, 672.0, 22).y <= 2 * 32.0, "%s: подсказка — две строки" % l)
+		for b in u.ui_list("race_bots"):
+			check(UiFont.get_string_size(u.ui("five_row", {"k": 5, "name": b}), HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x <= 430.0, "%s: строка заказа" % l)
 	m.queue_free()
 	return ok()
