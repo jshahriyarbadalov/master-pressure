@@ -34,7 +34,7 @@ static func rim_color(mat: String = "") -> Color:
 ## wet: 0 — сухо, 0..1 — вода (доля ширины при заливке), out_dirs — битовая маска
 ## концов, куда вода вытекает (для направления бликов).
 static func draw(ci: CanvasItem, c: Vector2, cell: float, mask: int, wet: float, water: Color,
-		out_dirs: int = 0, t: float = 0.0, clamps := true, mat: String = "") -> void:
+		out_dirs: int = 0, t: float = 0.0, clamps := true, mat: String = "", water_k := 1.0) -> void:
 	var w := widths(cell)
 	var h := cell / 2.0
 	var outline := GameTheme.g("outline")
@@ -51,7 +51,7 @@ static func draw(ci: CanvasItem, c: Vector2, cell: float, mask: int, wet: float,
 		ci.draw_circle(c, layer[1] / 2.0, layer[0])
 	# вода внутри
 	if wet > 0.0:
-		var ww: float = float(w["water"]) * clampf(wet, 0.0, 1.0)
+		var ww: float = float(w["water"]) * clampf(wet, 0.0, 1.0) * water_k
 		for dv in ends:
 			ci.draw_line(c, c + dv * h, water, ww)
 		ci.draw_circle(c, ww / 2.0, water)

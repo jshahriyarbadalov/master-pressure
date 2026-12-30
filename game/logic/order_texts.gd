@@ -18,6 +18,14 @@ var data := {}
 var lang := "ru"
 
 
+## T-92: на кранах манометры, а не числа — тексты берём без чисел (ключ с хвостом «_dial»).
+var dial := true
+
+
+func _t(d: Dictionary, key: String) -> Variant:
+	return d[key + "_dial"] if dial and d.has(key + "_dial") else d[key]
+
+
 func _init(l: String = "ru") -> void:
 	lang = l if LANGS.has(l) else "en"
 	data = JsonIo.read("res://data/texts/clients_%s.json" % lang)
@@ -55,7 +63,7 @@ func hard_text(order: Dictionary) -> String:
 	if not order.has("hard"):
 		return ""
 	var h: Dictionary = order["hard"]
-	var t := _variant(data["hard"][h["type"]], order, 0)
+	var t := _variant(_t(data["hard"], h["type"]), order, 0)
 	return t.format({"n": h.get("n", "")})
 
 
@@ -70,14 +78,16 @@ func cond_text(order: Dictionary) -> String:
 	if not order.has("hard"):
 		return ""
 	var h: Dictionary = order["hard"]
-	return String(data["ui"]["cond"][h["type"]]).format({"n": int(h.get("n", 0))})
+	return String(_t(data["ui"]["cond"], h["type"])).format({"n": int(h.get("n", 0))})
 
 
 ## Короткий счётчик условия для плашки: «труб 7/6».
 func measure_text(m: Dictionary) -> String:
 	if m.is_empty():
 		return ""
-	return String(data["ui"]["measure"][m["type"]]).format({"v": m["value"], "n": m["n"]})
+	if dial and m["type"] == "tap_min" and m.get("ok", false):
+		return String(data["ui"]["measure"]["tap_min_ok"])
+	return String(_t(data["ui"]["measure"], m["type"])).format({"v": m["value"], "n": m["n"]})
 
 
 ## Реплика при победе без выполненного условия — с конкретными числами.
@@ -86,7 +96,7 @@ func fail_text(m: Dictionary) -> String:
 	var key := String(m["type"])
 	if fw.has(key + "_one") and is_one(int(m["value"])):
 		key += "_one"  # «течёт в 1 месте», а не «в 1 местах»
-	var what := String(fw[key]).format({"v": m["value"], "n": m["n"]})
+	var what := String(_t(fw, key)).format({"v": m["value"], "n": m["n"]})
 	return String(data["ui"]["hard_failed_detail"]).format({"what": what})
 
 
@@ -102,11 +112,11 @@ func is_one(v: int) -> bool:
 
 ## Совет мастера (T-61): ui.advice[key] с подстановками.
 func advice(a: Dictionary) -> String:
-	return coins(String(data["ui"]["advice"][a["key"]]).format(a["args"]))
+	return coins(String(_t(data["ui"]["advice"], a["key"])).format(a["args"]))
 
 
 func ui(key: String, args: Dictionary = {}) -> String:
-	return coins(String(data["ui"][key]).format(args))
+	return coins(String(_t(data["ui"], key)).format(args))
 
 
 ## «{coin}» → знак монеты, «20 {coin}» не переносится на две строки.
@@ -120,4 +130,4 @@ static func money(n: int, sign := "") -> String:
 
 
 func ui_list(key: String) -> Array:
-	return data["ui"][key]
+	return _t(data["ui"], key)

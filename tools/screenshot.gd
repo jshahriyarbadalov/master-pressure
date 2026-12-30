@@ -12,6 +12,7 @@ var every := 3        ## --every K: каждый K-й кадр
 var taps := []        ## --taps "i,j,k": касания по ходу съёмки (для анимации поворота)
 var menu_screen := ""
 var open_helper := false
+var no_popup := false
 
 
 func _initialize() -> void:
@@ -33,6 +34,7 @@ func _initialize() -> void:
 		main._ready()
 	main.settings["seen_howto"] = true  # без обучения поверх кадра
 	main.settings["scenes"] = false  # и без сценок: их снимает tools/scene_sheet.gd
+	no_popup = a.has("nopopup")  # --nopopup 1: окно результата не закрывает поле
 	if a.has("done"):  # --done N: выполнены первые N заказов (звёзды вперемешку); и для меню, и для игры
 		main.done = {}
 		for i in int(a["done"]):
@@ -143,6 +145,8 @@ func _initialize() -> void:
 
 func _process(_delta: float) -> bool:
 	frames += 1
+	if no_popup and main.popup != null:
+		main.popup.visible = false
 	if frames == 3 and open_helper:
 		main.ask_master()
 	if frames == 1 and menu_screen != "":
@@ -160,7 +164,7 @@ func _process(_delta: float) -> bool:
 				print("saved %d frames" % series)
 				return true
 		return false
-	if frames == 5:
+	if frames == (60 if no_popup else 5):  # вода успевает дотечь до кранов
 		var img := root.get_texture().get_image()
 		img.save_png(out)
 		print("saved ", out, " ", img.get_size())
