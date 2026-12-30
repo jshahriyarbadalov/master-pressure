@@ -111,7 +111,7 @@ func test_saves() -> bool:
 
 
 func test_map_screen() -> bool:
-	var m := _make(1, {0: 2, 1: 2})
+	var m := _make(1, {0: 2, 1: 2, 2: 1})
 	m.menu.open("home")
 	check(m.menu.home_map != null, "картинка города — кнопка")
 	m.menu.home_map.pressed.emit()

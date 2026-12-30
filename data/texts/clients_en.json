@@ -405,7 +405,7 @@
   "tut_fix": "Rotate the pipe to close the leak.",
   "tut_loss": "Every pipe costs 1 pressure: {h} in the tank, {have} at the tap. Bends and junctions cost too.",
   "tut_loss_dial": "Water weakens on the way: every pipe, bend and junction costs pressure.",
-  "coach_bonus": "Finish in {n} moves to earn a ×1.5 bonus.",
+  "coach_bonus": "Every turn of a pipe is one move. Finish within {n} to earn a ×1.5 bonus.",
   "coach_hard": "The client's condition. The counter on the right must turn green, or the order won't count.",
   "coach_next": "Got it",
   "coach_skip": "Skip tutorial",
@@ -423,7 +423,7 @@
   "goal": "Water to every tap",
   "goal_cnt": "taps {ok}/{t}",
   "bonus_row": "×1.5 bonus: at most {n} moves",
-  "moves_cnt": "{moves}/{limit}",
+  "moves_cnt": "moves {moves}/{limit}",
   "cond": {
    "no_leaks": "No leaks",
    "max_tees": "At most {n} junctions",
@@ -541,7 +541,7 @@
   "shop_boards": "Board",
   "rival_title": "Rival",
   "rival_intro": "\"I'm Rauf, the best plumber in Baku. Every district here is mine. Try to be faster than me!\"",
-  "coach_rival": "Rauf needs {r} moves for this order. Be faster and the bonus is yours.",
+  "coach_rival": "Every turn of a pipe is one move. Rauf does this order in {r}. Use fewer and the bonus is yours.",
   "rival_row": "Beat Rauf: ×1.5 bonus",
   "rival_lost": "Rauf finished first",
   "rival_won": "Rauf is behind! ×1.5 bonus",
@@ -731,7 +731,9 @@
   "tour_home_free": "Your home city: free",
   "rival_intro_start": "\"I'm Rauf, the best plumber in Baku. I came to see who's faster around here. Think you can beat me?\"",
   "district_won_start": "{name}: your first district, +1 pump.\n{story}",
-  "gift_line_start": "I brought this from Baku. Go there: they need water even more."
+  "gift_line_start": "I brought this from Baku. Go there: they need water even more.",
+  "home_daily": "Daily order",
+  "home_new": "New on the home screen: {list}"
  },
  "secret": {
   "master": {

@@ -405,7 +405,7 @@
   "tut_fix": "Sızıntıyı kapatmak için boruyu döndür.",
   "tut_loss": "Her boru basınçtan 1 götürür: depoda {h}, muslukta {have}. Dirsekler ve T parçaları da götürür.",
   "tut_loss_dial": "Su yolda zayıflar: her boru, dirsek ve T parçası basıncı düşürür.",
-  "coach_bonus": "{n} hamleye sığ — ×1,5 ödül kazan.",
+  "coach_bonus": "Boruyu her çevirişin bir hamle. {n} hamleye sığ ve ×1,5 ödül kazan.",
   "coach_hard": "Müşterinin şartı. Sağdaki sayaç yeşil olmalı, yoksa sipariş sayılmaz.",
   "coach_next": "Anladım",
   "coach_skip": "Eğitimi geç",
@@ -423,7 +423,7 @@
   "goal": "Su bütün musluklara",
   "goal_cnt": "musluklar {ok}/{t}",
   "bonus_row": "×1,5 ödül: en fazla {n} hamle",
-  "moves_cnt": "{moves}/{limit}",
+  "moves_cnt": "hamle {moves}/{limit}",
   "cond": {
    "no_leaks": "Sızıntı olmasın",
    "max_tees": "En fazla {n} T parçası",
@@ -541,7 +541,7 @@
   "shop_boards": "Zemin",
   "rival_title": "Rakip",
   "rival_intro": "«Ben Rauf, Bakü'nün en iyi ustasıyım. Bütün mahalleler benim. Hadi, benden hızlı çöz!»",
-  "coach_rival": "Rauf bu siparişi {r} hamlede bitirir. Daha hızlı olursan ödül senin.",
+  "coach_rival": "Boruyu her çevirişin bir hamle. Rauf bu siparişi {r} hamlede bitirir. Daha az hamleyle bitir, ödül senin.",
   "rival_row": "Rauf'u geç: ödül ×1,5",
   "rival_lost": "Rauf önce bitirdi",
   "rival_won": "Rauf geride kaldı! Ödül ×1,5",
@@ -731,7 +731,9 @@
   "tour_home_free": "Kendi şehrin bedava",
   "rival_intro_start": "«Ben Rauf, Bakü'nün en iyi ustasıyım. Burada kim daha hızlı, görmeye geldim. Beni geçebilir misin?»",
   "district_won_start": "{name}: ilk mahalle senin, +1 pompa.\n{story}",
-  "gift_line_start": "Bunu Bakü'den getirdim. Oraya git: suyu orada daha çok bekliyorlar."
+  "gift_line_start": "Bunu Bakü'den getirdim. Oraya git: suyu orada daha çok bekliyorlar.",
+  "home_daily": "Günün siparişi",
+  "home_new": "Ana ekranda yeni: {list}"
  },
  "secret": {
   "master": {

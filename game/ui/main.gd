@@ -101,6 +101,7 @@ var daily_key := ""    ## "" — кампания; иначе дата зака�
 var daily_level := {}  ## словарь уровня дня
 var daily := {}        ## дата -> {moves, min, bonus, hint}: сыгранные заказы дня
 var toast: Label
+var _toast_tw: Tween = null
 ## Пасхалки (T-38, docs/EASTER_EGGS.md)
 var clock_hour := -1   ## для тестов: подменить час; -1 — часы телефона
 var perfect := 0       ## заказы, решённые ровно за минимум касаний без подсказки (с первого раза)
@@ -192,6 +193,19 @@ func _ready() -> void:
 	toast.add_theme_color_override("font_outline_color", GameTheme.c("shade", 0.8))
 	toast.add_theme_constant_override("outline_size", 8)
 	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	toast.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var tb := StyleBoxFlat.new()  # T-107: своя плашка — текст читается на любом фоне
+	tb.bg_color = GameTheme.g("glass_dark")
+	tb.border_color = GameTheme.g("copper")
+	tb.set_border_width_all(3)
+	tb.set_corner_radius_all(16)
+	tb.anti_aliasing = true
+	tb.content_margin_left = 18
+	tb.content_margin_right = 18
+	tb.content_margin_top = 8
+	tb.content_margin_bottom = 8
+	toast.add_theme_stylebox_override("normal", tb)
 	debug = Label.new()
 	debug.add_theme_font_size_override("font_size", 18)
 	debug.add_theme_color_override("font_color", PixelArt.C["text_dim"])
@@ -417,6 +431,11 @@ func _apply_save(d: Dictionary) -> void:
 		if not owned.has(id):
 			owned.append(id)
 	seen_coach = Array(d.get("seen_coach", []))
+	if not d.has("race") and not Dictionary(d.get("done", {})).is_empty():  # играл до 1.1.0: новое для него — только районы и гонка
+		for id in ["shop", "daily", "winter", "challenge"]:
+			for k in ["new_" + id, "home_" + id]:
+				if not seen_coach.has(k):
+					seen_coach.append(k)
 	valves = Array(d.get("valves", [])).map(func(v): return int(v))
 	chapters_done = Array(d.get("chapters_done", [])).map(func(v): return int(v))
 	scenes_seen = Array(d.get("scenes_seen", [])).map(func(v): return int(v))
@@ -630,6 +649,54 @@ func fit_tools() -> Array:
 	if level == null or won or daily_key != "" or tut_lesson >= 0 or level.order.is_empty() or not tool_used.is_empty():
 		return []
 	return Tools.KINDS.filter(func(k): return not Tools.targets(level, k).is_empty())
+
+
+## T-107: главная открывается постепенно — сколько заказов надо сделать, чтобы появилась кнопка.
+## Кто этим уже пользовался, видит её и раньше.
+const UNLOCK := {"map": 3, "shop": 3, "daily": 5, "winter": 5, "race": 10, "challenge": 10}
+
+
+func unlocked(id: String) -> bool:
+	if done.size() >= int(UNLOCK.get(id, 0)):
+		return true
+	match id:
+		"shop":
+			return owned.any(func(x): return not Shop.item(x).is_empty() and Shop.price(x) != 0)
+		"daily":
+			return daily.keys().any(func(k): return not String(k).contains(":"))
+		"winter":
+			return Winter.done_count(daily) > 0
+		"race":
+			return int(race["n"]) > 0
+		"challenge":
+			return daily.keys().any(func(k): return String(k).begins_with("challenge:"))
+	return false
+
+
+## Кнопка открылась, но игрок в неё ещё не заходил — точка на ней.
+func is_new(id: String) -> bool:
+	return unlocked(id) and not seen_coach.has("new_" + id)
+
+
+func mark_seen(id: String) -> void:
+	if is_new(id):
+		seen_coach.append("new_" + id)
+		save_progress()
+
+
+## Один раз сказать, что появилось на главной.
+func announce_new() -> void:
+	var names := PackedStringArray()
+	for id in UNLOCK:
+		if id == "winter" and not Winter.active(Daily.today_key()):
+			continue
+		if unlocked(id) and not seen_coach.has("home_" + id):
+			seen_coach.append("home_" + id)
+			names.append(texts.ui({"map": "map_title", "shop": "btn_shop", "daily": "home_daily", "winter": "tile_winter", "race": "icon_race", "challenge": "icon_challenge"}[id]))
+	if names.is_empty():
+		return
+	save_progress()
+	show_toast(texts.ui("home_new", {"list": ", ".join(names)}))
 
 
 ## Игрок уже знает про инструменты: был хоть один или деталей хватило на первый (T-103).
@@ -2002,11 +2069,30 @@ func show_toast(msg: String) -> void:
 	toast.text = msg
 	toast.visible = true
 	toast.modulate.a = 1.0
+	_place_toast()
+	if _toast_tw != null:
+		_toast_tw.kill()  # иначе прежняя надпись погасит новую раньше времени
 	if is_inside_tree():
-		var tw := create_tween()
-		tw.tween_interval(1.6)
-		tw.tween_property(toast, "modulate:a", 0.0, 0.4)
-		tw.tween_callback(func(): toast.visible = false)
+		_toast_tw = create_tween()
+		_toast_tw.tween_interval(1.6 + minf(msg.length() * 0.015, 1.6))  # длинное читают дольше
+		_toast_tw.tween_property(toast, "modulate:a", 0.0, 0.4)
+		_toast_tw.tween_callback(func(): toast.visible = false)
+
+
+## T-107: на заказе надпись встаёт на реплику клиента, а не поверх труб; в меню — посередине.
+func _place_toast() -> void:
+	if toast == null:
+		return
+	var w := size.x - 60.0
+	var font := toast.get_theme_font("font")
+	var h := maxf(62.0, font.get_multiline_string_size(toast.text, HORIZONTAL_ALIGNMENT_CENTER, w - 36.0, 28).y + 24.0)
+	var on_order: bool = card != null and card.visible and (menu == null or not menu.visible)
+	var y := size.y * 0.5 - h / 2.0
+	if on_order:
+		y = card.base_y + OrderCard.HEAD_H + 12.0
+		h = maxf(h, OrderCard.BUBBLE_LINES * OrderCard.LINE_H + 20.0)
+	toast.position = Vector2(30, y)
+	toast.size = Vector2(w, h)
 
 
 ## Отступ сверху под камеру/вырез экрана (в единицах окна игры). На телефоне — из безопасной
@@ -2051,9 +2137,7 @@ func _layout() -> void:
 	if popup != null:
 		popup.position = Vector2.ZERO
 		popup.size = size
-	if toast != null:
-		toast.position = Vector2(24, size.y * 0.5 - 30)
-		toast.size = Vector2(size.x - 48, 60)
+	_place_toast()
 	board.refit()
 	if menu != null:
 		menu.position = Vector2(0, st)  # заголовки меню — под камерой
