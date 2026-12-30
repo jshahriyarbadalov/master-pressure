@@ -392,7 +392,8 @@
    "steel": "Steel",
    "sky": "Sky",
    "sand": "Sand",
-   "night": "Night"
+   "night": "Night",
+   "caspian": "Caspian"
   },
   "tut_tank": "This is the tank. Water comes from here.",
   "tut_tap": "This is the client's tap. Get the water here.",
@@ -526,7 +527,7 @@
   "pgs_restored": "Progress restored from the cloud",
   "set_scenes": "Scenes: {v}",
   "set_numbers": "Numbers on taps: {v}",
-  "shop_boards": "Background",
+  "shop_boards": "Board",
   "rival_title": "Rival",
   "rival_intro": "\"I'm Rauf, the best plumber in Baku. Every district here is mine. Try to be faster than me!\"",
   "coach_rival": "Rauf needs {r} moves for this order. Be faster and the bonus is yours.",
@@ -594,7 +595,42 @@
    "The two of you opened the main valve together. Water is running all over Baku."
   ],
   "city_won_baku": "You opened the main valve together and water runs all over Baku. Rauf takes off his cap: \"The teacher was right about you.\"\n+{n} {coin}",
-  "district_won_plain": "{name} is yours now, +1 pump."
+  "district_won_plain": "{name} is yours now, +1 pump.",
+  "shop_gifts": "Shelf",
+  "gift_title": "A gift!",
+  "gift_empty": "A gift goes here",
+  "gift_goal": "Finish order {n}",
+  "shelf_goal": "Baku: {k} of {n}. Collect them all for the Caspian board",
+  "shelf_done": "The Baku shelf is full and the Caspian board is yours",
+  "shelf_full": "The Baku shelf is full! The Caspian board is waiting in the Workshop.",
+  "shop_by_gifts": "for gifts",
+  "boss_pay_gift": "Double pay and a gift for your shelf",
+  "gifts": [
+   "Armudu glass",
+   "Carpet",
+   "Model yacht",
+   "Medal",
+   "Pomegranate",
+   "Model towers",
+   "Ice skates",
+   "Toy train",
+   "Seashell",
+   "Oil derrick",
+   "Nazar charm"
+  ],
+  "gift_lines": [
+   "Our tea is hot again. This is for you.",
+   "Woven by hand in Quba. I only give these to friends.",
+   "The real one won the regatta. This one is yours.",
+   "For saving the building. And my job.",
+   "The first fruit from the tree you saved.",
+   "The water reached the very top. Remember that.",
+   "The first lap was yours. So are the skates.",
+   "Trains running, tea hot. From the whole station!",
+   "Hold it to your ear: that's our pool.",
+   "Now they know your name out at sea too.",
+   "Hang it by the door: it stops bad luck and leaks."
+  ]
  },
  "secret": {
   "master": {

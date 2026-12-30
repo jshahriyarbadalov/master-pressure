@@ -450,7 +450,7 @@ func test_workshop() -> bool:
 	m.look = {"pipe": "copper", "water": "blue"}
 	m.money = 100
 	m.menu.open("shop")
-	for tab in [["pipe", 8], ["water", 9], ["board", 4]]:
+	for tab in [["pipe", 8], ["water", 9], ["board", 5]]:
 		m.menu.open_shop_tab(tab[0])
 		check_eq(m.menu._tiles.size(), tab[1], "товаров на вкладке " + tab[0])
 		for t in m.menu._tiles:

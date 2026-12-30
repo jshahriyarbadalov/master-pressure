@@ -88,6 +88,7 @@ const BOARDS := {
 	"sky": ["6685ab", "9db6d3", "a8c0db"],
 	"sand": ["a8977a", "e0d2b2", "e8dcc0"],
 	"night": ["1b2638", "20304a", "233450"],
+	"caspian": ["3f7d78", "7dbcb0", "89c6ba"],
 }
 static var board := "steel"  ## выбранный фон; ставит main.apply_look()
 

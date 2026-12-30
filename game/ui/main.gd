@@ -37,6 +37,7 @@ const Rival = preload("res://game/logic/rival.gd")
 const Tools = preload("res://game/logic/tools.gd")
 const Districts = preload("res://game/logic/districts.gd")
 const Week = preload("res://game/logic/week.gd")
+const Gifts = preload("res://game/logic/gifts.gd")
 const FRIEND_PARTS := 3   ## деталей за победы над друзьями в день
 const CITY_PRIZE := 500  ## все районы города твои
 
@@ -58,6 +59,7 @@ var friend_moves := 0     ## результат друга в этом вызо�
 var friend_day := {}      ## детали за победы над друзьями сегодня: {"day", "n"}
 var districts := []       ## T-99: районы, отобранные у Рауфа (номера глав; награда выдана)
 var won_cities := []      ## города, где твои все районы
+var _gift := -1           ## подарок босса, который только что получен: окно после победы (T-102)
 var _captured := -1       ## район, который только что стал твоим: окно после победы
 var parts := 0            ## T-98: детали, из которых собирают инструменты
 var tools := Tools.empty()  ## собранные и купленные инструменты
@@ -207,6 +209,7 @@ func _ready() -> void:
 	if String(settings["lang"]) != "":
 		set_lang(String(settings["lang"]))
 	load_pack(pack, start)
+	_shelf_prize()  # при чтении сохранения заказы ещё не загружены
 	apply_settings()
 	menu = Menu.new()
 	menu.game = self
@@ -415,6 +418,7 @@ func _apply_save(d: Dictionary) -> void:
 	friend_day = {"day": String(d["friend_day"].get("day", "")), "n": int(d["friend_day"].get("n", 0))} if d.get("friend_day") is Dictionary else {}
 	won_cities = Array(d.get("won_cities", ["baku"] if _all_mine("baku") else [])).map(func(v): return String(v))
 	tickets = Array(d.get("tickets", [])).map(func(v): return String(v))
+	_shelf_prize()  # полка могла собраться до 1.1.0 или на другом телефоне
 	hint_paid = {}
 	for k in d.get("hint_paid", {}):
 		hint_paid[String(k)] = int(d["hint_paid"][k])
@@ -860,6 +864,7 @@ func reset_progress() -> void:
 	districts = []
 	won_cities = []
 	_captured = -1
+	_gift = -1
 	city = "baku"
 	scenes_seen = []
 	hint_paid = {}
@@ -1221,7 +1226,7 @@ func _show_boss() -> void:
 		_boss_seen.erase(index)  # успел уйти в меню за время паузы — покажем в следующий раз
 		return
 	var c: Dictionary = texts.client(level.order)
-	popup.open("boss", {"title": texts.ui("boss_title"), "line": "%s\n«%s»\n%s" % [c["name"], c["complaint"], texts.ui("boss_pay")], "face": face_key()},
+	popup.open("boss", {"title": texts.ui("boss_title"), "line": "%s\n«%s»\n%s" % [c["name"], c["complaint"], texts.ui("boss_pay") if done.has(index) or not gift_orders().has(int(level.order["boss"])) else texts.ui("boss_pay_gift")], "face": face_key()},
 		[[texts.ui("btn_accept"), "fix", "primary"]])
 
 
@@ -1329,6 +1334,43 @@ func _check_chapter() -> void:
 	save_progress()
 
 
+## Подарки (T-102): номер подарка -> его заказ в паке.
+func gift_orders() -> Dictionary:
+	return Gifts.boss_orders(levels)
+
+
+## Полка Баку: сколько подарков уже есть и сколько всего.
+func shelf_count() -> Vector2i:
+	var all := gift_orders()
+	var sp := Tour.span("baku", levels.size())
+	var baku := Gifts.of_span(all, sp.x, sp.y)
+	var got := Gifts.have(all, done)
+	return Vector2i(baku.filter(func(b): return got.has(b)).size(), baku.size())
+
+
+## Полка Баку полная — фон «Каспий». true — открыт только что.
+func _shelf_prize() -> bool:
+	var n := shelf_count()
+	if n.y == 0 or n.x < n.y or owned.has(Gifts.PRIZE):
+		return false
+	owned.append(Gifts.PRIZE)
+	return true
+
+
+func _show_gift() -> void:
+	var b := _gift
+	_gift = -1
+	var line: String = "«%s»" % texts.ui_list("gift_lines")[b]
+	if _shelf_prize():
+		line += "\n" + texts.ui("shelf_full")
+		play("win")
+		save_progress()
+	var btns := [[texts.ui("btn_next"), "next", "primary"]]
+	if _captured < 0:  # впереди ещё окно района — на полку не уводим
+		btns.push_front([texts.ui("shop_gifts"), "shelf", "normal"])
+	popup.open("gift", {"title": texts.ui("gift_title"), "line": line, "face": face_key(), "gift": Gifts.KINDS[b], "gift_name": texts.ui_list("gifts")[b]}, btns)
+
+
 func _on_popup(act: String) -> void:
 	match act:
 		"again":
@@ -1336,7 +1378,9 @@ func _on_popup(act: String) -> void:
 			reset()
 		"next":
 			popup.close()
-			if _captured >= 0:
+			if _gift >= 0:
+				_show_gift()
+			elif _captured >= 0:
 				_show_captured()
 			else:
 				next_level()
@@ -1344,6 +1388,10 @@ func _on_popup(act: String) -> void:
 			popup.close()
 			open_menu()
 			menu.open("map")
+		"shelf":
+			popup.close()
+			open_menu()
+			menu.open_shelf()
 		"share":
 			_next_or_hint()
 		"menu":
@@ -1816,6 +1864,8 @@ func _refresh() -> void:
 			if daily_key == "":
 				week = Week.add(week, Week.now_id(), Week.for_order(int(done.get(index, 0)), last_stars, level.order.has("boss")))
 				_after_order(int(done.get(index, 0)))
+				if first and level.order.has("boss") and gift_orders().has(int(level.order["boss"])):
+					_gift = int(level.order["boss"])
 				done[index] = maxi(int(done.get(index, 0)), last_stars)
 				_check_chapter()
 				_check_district()

@@ -19,6 +19,8 @@ const Week = preload("res://game/logic/week.gd")
 const SceneArt = preload("res://game/ui/scene_art.gd")
 const Face = preload("res://game/ui/face.gd")
 const ToolArt = preload("res://game/ui/tool_art.gd")
+const GiftArt = preload("res://game/ui/gift_art.gd")
+const Gifts = preload("res://game/logic/gifts.gd")
 const CityView = preload("res://game/ui/city_view.gd")
 
 const TILE := 112.0
@@ -551,7 +553,7 @@ func _build_orders() -> void:
 ## Мастерская (T-32, T-84): вкладки «Трубы / Вода / Фон», сверху — живой образец поля.
 ## Касание по товару, на который не хватает монет, — примерка: образец показывает его.
 const Shop = preload("res://game/logic/shop.gd")
-const SHOP_TITLES := {"tool": "shop_tools", "pipe": "shop_pipes", "water": "shop_water", "board": "shop_boards"}
+const SHOP_TITLES := {"tool": "shop_tools", "pipe": "shop_pipes", "water": "shop_water", "board": "shop_boards", "gift": "shop_gifts"}
 const SHOP_PREVIEW_Y := 128.0
 ## Образец: вода идёт слева направо, вокруг сухие трубы. [маска, мокрая, куда течёт]
 const SHOP_SAMPLE := [
@@ -573,7 +575,7 @@ func _build_shop() -> void:
 	var gap := 12.0
 	var pr := _shop_preview_rect()
 	var y := pr.end.y + 14.0
-	var tabs := Shop.KINDS + ["tool"]  # «Инструменты» (T-98) — первая слева
+	var tabs := ["gift"] + Shop.KINDS + ["tool"]  # «Ящик» (T-98) — первый слева, «Полка» (T-102) — вторая
 	var tw := (pr.size.x - gap * (tabs.size() - 1)) / tabs.size()
 	for k in tabs.size():
 		var kind: String = tabs[k]
@@ -585,10 +587,15 @@ func _build_shop() -> void:
 		_build_tools(y, pr)
 		_stack([_button(_t("btn_back"), func(): open("home"))])
 		return
+	if shop_tab == "gift":
+		_build_shelf(y, pr)
+		_stack([_button(_t("btn_back"), func(): open("home"))])
+		return
 	var ids := Shop.ITEMS.filter(func(it): return it[1] == shop_tab).map(func(it): return it[0])
 	var cols := 2 if shop_tab == "board" else 4  # фонов мало — образцы крупнее
 	var tile := (pr.size.x - gap * (cols - 1)) / cols
-	var th := 214.0 if shop_tab == "board" else minf(tile + 14.0, 176.0)
+	var rows := ceilf(ids.size() / float(cols))
+	var th := minf(214.0, (size.y - 14.0 - 88.0 - 16.0 - y) / rows - gap) if shop_tab == "board" else minf(tile + 14.0, 176.0)
 	for k in ids.size():
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
@@ -644,6 +651,85 @@ func _draw_shop_sample(at: Vector2, s: float, sample: Array, mat: String, wat: S
 					GlassPipe.draw(self, r.get_center(), s, it[0], float(it[1]), PixelArt.water_color(0.85, wat), it[2], t, true, mat)
 
 
+## Вкладка «Полка» (T-102): подарки боссов; чего ещё нет — силуэт. Касание — от кого и за что.
+const SHELF_COLS := 4
+var shelf_sel := -1
+var _shelf_orders := {}
+var _shelf_have := []
+var _shelf_top := 0.0
+
+
+func open_shelf() -> void:
+	shop_tab = "gift"
+	shop_try = {}
+	shelf_sel = -1
+	open("shop")
+
+
+func _build_shelf(y: float, pr: Rect2) -> void:
+	_shelf_orders = game.gift_orders()
+	_shelf_have = Gifts.have(_shelf_orders, game.done)
+	_shelf_top = y
+	if not _shelf_orders.has(shelf_sel):  # самый свежий подарок, а если их нет — первый будущий
+		shelf_sel = _shelf_have.back() if not _shelf_have.is_empty() else (_shelf_orders.keys().front() if not _shelf_orders.is_empty() else -1)
+	var ids := _shelf_orders.keys()
+	var rows := ceili(ids.size() / float(SHELF_COLS))
+	var top := y + 64.0
+	var w := pr.size.x / SHELF_COLS
+	var h := minf((size.y - 14.0 - 88.0 - 20.0 - top) / maxi(rows, 1), 190.0)
+	for k in ids.size():
+		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.position = Vector2(pr.position.x + (k % SHELF_COLS) * w, top + (k / SHELF_COLS) * h)
+		b.size = Vector2(w, h)
+		for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+			b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+		var id: int = ids[k]
+		b.pressed.connect(func():
+			shelf_sel = id
+			queue_redraw())
+		add_child(b)
+		_tiles.append(b)
+		_shop_ids.append(id)
+
+
+func _draw_shelf(font: Font) -> void:
+	var pr := _shop_preview_rect()
+	_round(pr.grow(4), GameTheme.g("outline"), 20)
+	_round(pr, GameTheme.g("glass_dark"), 16)
+	if shelf_sel < 0:
+		return
+	var got := _shelf_have.has(shelf_sel)
+	GiftArt.draw(self, Gifts.KINDS[shelf_sel], pr.position + Vector2(118, pr.size.y / 2.0), 180.0, got)
+	var boss: Dictionary = game.texts.data["bosses"][shelf_sel]
+	var x := pr.position.x + 226.0
+	var w := pr.size.x - 226.0 - 18.0
+	var y := pr.position.y + 50.0
+	draw_string(font, Vector2(x, y), game.texts.ui_list("gifts")[shelf_sel] if got else _t("gift_empty"), HORIZONTAL_ALIGNMENT_LEFT, w, 32, GameTheme.c("gold") if got else PixelArt.C["text"])
+	var note: String = "«%s»" % game.texts.ui_list("gift_lines")[shelf_sel] if got else _t("gift_goal", {"n": int(_shelf_orders[shelf_sel]) + 1})
+	draw_multiline_string(font, Vector2(x, y + 38), note, HORIZONTAL_ALIGNMENT_LEFT, w, 23, 3, PixelArt.C["text"])
+	y += 38.0 + font.get_multiline_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, w, 23, 3).y + 8.0
+	draw_multiline_string(font, Vector2(x, y), "%s\n%s" % [boss["name"], boss["place"]], HORIZONTAL_ALIGNMENT_LEFT, w, 20, 3, PixelArt.C["text_dim"])
+	var n: Vector2i = game.shelf_count()
+	var goal := _t("shelf_done") if n.x >= n.y else _t("shelf_goal", {"k": n.x, "n": n.y})
+	var fs := 24
+	while fs > 18 and font.get_string_size(goal, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > pr.size.x:
+		fs -= 1
+	draw_string(font, Vector2(pr.position.x, _shelf_top + 32), goal, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x, fs, GameTheme.c("gold"))
+	for k in _tiles.size():
+		var r := Rect2(_tiles[k].position, _tiles[k].size)
+		var id: int = _shop_ids[k]
+		if k % SHELF_COLS == 0:  # доска под всем рядом
+			var plank := Rect2(pr.position.x, r.end.y - 20.0, pr.size.x, 12.0)
+			_round(plank.grow(3), GameTheme.g("outline"), 6)
+			_round(plank, GameTheme.g("copper"), 4)
+		var s := minf(r.size.y - 34.0, r.size.x - 24.0)
+		var c := Vector2(r.get_center().x, r.end.y - 23.0 - s * 0.47)
+		if id == shelf_sel:
+			_round(Rect2(c - Vector2(s, s) * 0.56, Vector2(s, s) * 1.08), GameTheme.g("shine", 0.13), 16)
+		GiftArt.draw(self, Gifts.KINDS[id], c, s, _shelf_have.has(id))
+
+
 ## Вкладка «Инструменты» (T-98): две карточки — собрать из деталей или купить.
 var tool_rects := {}
 
@@ -697,6 +783,9 @@ func _draw_shop(font: Font) -> void:
 	if shop_tab == "tool":
 		_draw_tools(font)
 		return
+	if shop_tab == "gift":
+		_draw_shelf(font)
+		return
 	var names: Dictionary = game.texts.data["ui"]["items"]
 	var pr := _shop_preview_rect()
 	_round(pr.grow(4), GameTheme.g("outline"), 20)
@@ -726,7 +815,7 @@ func _draw_shop(font: Font) -> void:
 		_draw_shop_sample(win.get_center() - Vector2(n, 1) * ps / 2.0, ps, [row], mat, wat, board)
 		var plain: bool = have and not sel and Shop.price(id) == 0  # бесплатное: «куплено» не пишем
 		draw_string(font, r.position + Vector2(8, r.size.y - (26 if plain else 40)), names[id], HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16, 22, PixelArt.C["text"])
-		var label := _t("shop_selected") if sel else (_t("shop_owned") if have else (_t("shop_egg") if Shop.secret(id) else OrderTexts.money(Shop.price(id))))
+		var label := _t("shop_selected") if sel else (_t("shop_owned") if have else ((_t("shop_by_gifts") if id == Gifts.PRIZE else _t("shop_egg")) if Shop.secret(id) else OrderTexts.money(Shop.price(id))))
 		if plain:
 			label = ""
 		var col := GameTheme.c("gold") if sel else (GameTheme.c("success") if have else (PixelArt.C["text"] if game.money >= Shop.price(id) else GameTheme.c("short")))

@@ -1,0 +1,27 @@
+## Подарки от боссов (T-102, 1.1.0): каждый важный клиент дарит вещь на полку в Мастерской.
+## Номер подарка — номер босса. Отдельно не сохраняется: босс выполнен — подарок твой,
+## поэтому у старых игроков и после облака полка сразу правильная.
+extends RefCounted
+
+const KINDS := ["armudu", "carpet", "yacht", "medal", "pomegranate", "towers", "skates", "train", "shell", "derrick", "nazar"]
+const PRIZE := "caspian"  ## фон поля за полную полку Баку
+
+
+## Номер босса -> номер его заказа в паке. Боссы без подарка (новые города) не попадают.
+static func boss_orders(levels: Array) -> Dictionary:
+	var out := {}
+	for i in levels.size():
+		var o: Dictionary = levels[i].get("order", {})
+		if o.has("boss") and int(o["boss"]) < KINDS.size():
+			out[int(o["boss"])] = i
+	return out
+
+
+## Какие подарки уже на полке.
+static func have(orders: Dictionary, done: Dictionary) -> Array:
+	return orders.keys().filter(func(b): return done.has(orders[b]))
+
+
+## Подарки заказов [from, to) — например, одного города.
+static func of_span(orders: Dictionary, from: int, to: int) -> Array:
+	return orders.keys().filter(func(b): return int(orders[b]) >= from and int(orders[b]) < to)
