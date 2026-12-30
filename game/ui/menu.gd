@@ -21,6 +21,7 @@ const Face = preload("res://game/ui/face.gd")
 const ToolArt = preload("res://game/ui/tool_art.gd")
 const GiftArt = preload("res://game/ui/gift_art.gd")
 const Gifts = preload("res://game/logic/gifts.gd")
+const Race = preload("res://game/logic/race.gd")
 const CityView = preload("res://game/ui/city_view.gd")
 
 const TILE := 112.0
@@ -157,6 +158,7 @@ func _rebuild() -> void:
 		"reset": _build_reset()
 		"tour": _build_tour()
 		"map": _build_map()
+		"race": _build_race()
 		"story": _stack([_button(_t("btn_back"), func(): open("map"))])
 		"lang": _build_lang()
 	queue_redraw()
@@ -166,7 +168,7 @@ func _rebuild() -> void:
 ## Сверху вниз: шестерёнка и монеты; «ДАВЛЕНИЕ» + «мастер по вызову»; плитки события
 ## и заказа дня (иконка, две строки, текст слева); карточка «Мировой тур · Баку» с главой,
 ## «N/60» и полоской (тап — заказы, позже — карта); пустое место; широкая «▶ Продолжить»;
-## ряд квадратных иконок с подписями под ними: Мастерская, Вызов, Заказы.
+## ряд квадратных иконок с подписями под ними: Мастерская, Вызов, Гонка (T-104), Заказы.
 const HOME_PAD := 14.0
 var home_card: Button = null   ## карточка тура (для тестов и отрисовки)
 var home_city_rect := Rect2()  ## пустое место между карточкой тура и «Продолжить» — картинка города (1.0.13)
@@ -238,11 +240,12 @@ func _build_home() -> void:
 	var box := 84.0
 	var cap_h := 40.0
 	var by := size.y - pad - cap_h - box
-	var bw := (W - pad * 4) / 3.0
+	var bw := (W - pad * 5) / 4.0
 	var row := [_icon_box("wrench", _t("btn_shop"), _open_shop),
 		_icon_box("duel", _t("icon_challenge"), func(): open("challenge")),
+		_icon_box("race", _t("icon_race"), func(): open("race")),
 		_icon_box("orders", _t("btn_orders"), func(): open("orders"))]
-	for k in 3:
+	for k in row.size():
 		row[k].position = Vector2(pad + k * (bw + pad), by)
 		row[k].size = Vector2(bw, box)
 	var cont_h := 140.0
@@ -860,6 +863,52 @@ func _build_challenge() -> void:
 		tb.size = neu.size
 
 
+## Гонка на время (T-104): разряд и рейтинг, лестница соперников, кнопки.
+func _build_race() -> void:
+	var stack := [_button(_t("race_bot"), func(): game.new_race(true), true),
+		[_button(_t("race_invite"), func(): game.new_race(false)), _button(_t("race_code"), func(): open("challenge"))]]
+	if game.pgs != null and game.pgs.has_rating_board():
+		stack.append(_button(_t("race_board" if game.pgs.signed_in else "pgs_sign_in"), func(): game.pgs.show_rating()))
+	stack.append(_button(_t("btn_back"), func(): open("home")))
+	_stack(stack)
+
+
+func _draw_race(font: Font) -> void:
+	var r: Dictionary = game.race
+	var rating := int(r["r"])
+	var names: Array = game.texts.ui_list("race_ranks")
+	var k := Race.rank(rating)
+	var pr := Rect2(20, 140, size.x - 40, 220)
+	_round(pr.grow(4), GameTheme.g("outline"), 20)
+	_round(pr, GameTheme.g("glass_dark"), 16)
+	draw_string(font, pr.position + Vector2(28, 54), names[k], HORIZONTAL_ALIGNMENT_LEFT, pr.size.x - 240, 36, GameTheme.c("gold"))
+	draw_string(font, pr.position + Vector2(28, 98), _t("race_score", {"w": int(r["w"]), "n": int(r["n"])}), HORIZONTAL_ALIGNMENT_LEFT, pr.size.x - 240, 24, PixelArt.C["text_dim"])
+	draw_string(font, pr.position + Vector2(28, 72), str(rating), HORIZONTAL_ALIGNMENT_RIGHT, pr.size.x - 56, 60, PixelArt.C["text"])
+	draw_string(font, pr.position + Vector2(28, 102), _t("race_row_rating"), HORIZONTAL_ALIGNMENT_RIGHT, pr.size.x - 56, 22, PixelArt.C["text_dim"])
+	var bar := Rect2(pr.position + Vector2(28, 134), Vector2(pr.size.x - 56, 22))
+	_round(bar.grow(3), GameTheme.g("outline"), 13)
+	_round(bar, GameTheme.g("glass"), 10)
+	var part := Race.rank_part(rating)
+	if part > 0.02:
+		_round(Rect2(bar.position, Vector2(maxf(bar.size.x * part, 20.0), bar.size.y)), GameTheme.kit("primary", 0), 10)
+	var next := _t("race_top") if k + 1 >= names.size() else _t("race_next", {"rank": names[k + 1], "d": int(Race.RANKS[k + 1]) - rating})
+	draw_string(font, pr.position + Vector2(28, 194), next, HORIZONTAL_ALIGNMENT_LEFT, pr.size.x - 56, 24, PixelArt.C["text"])
+	# лестница: кого уже перерос — с зелёной рамкой
+	var y := pr.end.y + 48.0
+	draw_string(font, Vector2(24, y), _t("race_ladder"), HORIZONTAL_ALIGNMENT_LEFT, size.x - 48, 24, PixelArt.C["text_dim"])
+	var bots: Array = game.texts.ui_list("race_bots")
+	var w := (size.x - 40.0) / 4.0
+	for i in Race.BOTS.size():
+		var c := Vector2(20.0 + (i % 4 + 0.5) * w, y + 76.0 + (i / 4) * 172.0)
+		var over := rating >= int(Race.BOTS[i][1])
+		draw_circle(c, 52.0, GameTheme.c("success") if over else GameTheme.g("outline"))
+		Face.draw(self, c, 46, Race.BOTS[i][0], "upset" if over else "calm", Time.get_ticks_msec() / 1000.0, GameTheme.g("tile_b").lightened(0.35), GameTheme.g("outline"))
+		draw_string(font, Vector2(c.x - w / 2.0, c.y + 78), bots[i], HORIZONTAL_ALIGNMENT_CENTER, w, 22, PixelArt.C["text"])
+		draw_string(font, Vector2(c.x - w / 2.0, c.y + 102), str(Race.BOTS[i][1]), HORIZONTAL_ALIGNMENT_CENTER, w, 20, GameTheme.c("success") if over else PixelArt.C["text_dim"])
+	if size.y >= 1180.0 and not (game.pgs != null and game.pgs.has_rating_board()):
+		draw_multiline_string(font, Vector2(24, y + 384), _t("race_hint"), HORIZONTAL_ALIGNMENT_LEFT, size.x - 48, 22, 2, PixelArt.C["text_dim"])
+
+
 func _build_settings() -> void:
 	var s: Dictionary = game.settings
 	var lang := _button(_t("set_lang", {"v": _t("lang_name")}), func(): open("lang"))
@@ -1005,6 +1054,9 @@ func _draw() -> void:
 			var cr := city_chapters()  # счёт — как на главной: по текущему городу
 			_draw_header(font, _t("map_title"), _t("map_sub", {"city": _t("city_" + String(game.city)), "k": Districts.owned(game.done, cr.x, cr.y).size(), "n": cr.y - cr.x}))
 			draw_multiline_string(font, Vector2(32, 172), _t("map_hint", {"n": Districts.NEED}), HORIZONTAL_ALIGNMENT_LEFT, size.x - 64, 20, 2, PixelArt.C["text_dim"])
+		"race":
+			_draw_header(font, _t("race_title"), "")
+			_draw_race(font)
 		"story":
 			_draw_header(font, _t("btn_story"), "")
 			_draw_story(font)

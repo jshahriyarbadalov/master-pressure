@@ -16,6 +16,7 @@ const SINGLETON := "GodotPlayGameServices"
 const SLOT := "progress"
 const Week = preload("res://game/logic/week.gd")
 const SPAN_WEEK := 1            ## таблица за неделю (LeaderboardVariant.TIME_SPAN_WEEKLY)
+const SPAN_ALL := 2             ## таблица за всё время: рейтинг гонок (T-104)
 const PUSH_DELAY := 3.0         ## сохранения подряд уходят в облако одним
 const RETRY_MS := 60000         ## облако не ответило (нет сети) — спросить снова не раньше
 
@@ -26,6 +27,7 @@ var _ids := {}
 var _boards := {}
 var _sent := {}
 var _week_sent := {}            ## очки недели, которые уже отправлены: {"id", "pts"}
+var _rating_sent := 0           ## лучший рейтинг, который уже отправлен
 var _asked := false
 var _cloud_known := false       ## облако прочитано: до этого писать нельзя — затрём прогресс со старого телефона
 var _load_at := -RETRY_MS
@@ -95,12 +97,40 @@ func _sync_week() -> void:
 	_api.submitScore(String(_boards["week"]), pts)
 
 
+## Таблица рейтинга гонок (T-104): Google хранит лучший результат игрока.
+func has_rating_board() -> bool:
+	return _api != null and String(_boards.get("rating", "")) != ""
+
+
+func show_rating() -> void:
+	if not has_rating_board():
+		return
+	if signed_in:
+		_sync_rating()
+		_api.showLeaderboardForTimeSpan(String(_boards["rating"]), SPAN_ALL)
+	else:
+		_asked = true
+		_api.signIn()
+
+
+func _sync_rating() -> void:
+	if not has_rating_board():
+		return
+	var r: Dictionary = state.call().get("race", {})
+	var best := int(r.get("best", 0))
+	if int(r.get("n", 0)) <= 0 or best <= _rating_sent:
+		return
+	_rating_sent = best
+	_api.submitScore(String(_boards["rating"]), best)
+
+
 ## Прогресс сохранён на телефоне — открыть достижения и отправить в облако.
 func progress_saved() -> void:
 	if not signed_in:
 		return
 	_sync_achievements()
 	_sync_week()
+	_sync_rating()
 	if _cloud_known:
 		_wait = PUSH_DELAY
 	else:
@@ -116,6 +146,7 @@ func _on_auth(ok: bool) -> void:
 	if ok and not was:
 		_sync_achievements()
 		_sync_week()
+		_sync_rating()
 		_load()
 	if ok != was:
 		changed.emit()

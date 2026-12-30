@@ -10,6 +10,7 @@ const Themes = preload("res://game/ui/themes.gd")
 const GameTheme = preload("res://game/ui/game_theme.gd")
 const UiStyle = preload("res://game/ui/ui_style.gd")
 const Face = preload("res://game/ui/face.gd")
+const Race = preload("res://game/logic/race.gd")
 
 const PAPER := Color(GameTheme.C["paper"])
 const PAPER_EDGE := Color(GameTheme.C["paper_edge"])
@@ -131,15 +132,37 @@ func show_order(d: Dictionary) -> void:
 		bstate = "fail"
 	elif d.get("done", false):
 		bstate = "ok" if d.get("bonus_ok", false) else "fail"
+	if d.has("race"):  # T-104: вместо поворотов — часы
+		var rc: Dictionary = d["race"]
+		bonus_l.text = rc["label"]
+		bstate = "ok" if d.get("done", false) and not rc["lost"] else ("fail" if rc["lost"] else "wait")
+		_race_clock()
 	_rows.append({"label": bonus_l, "cnt": moves_l, "state": bstate})
 	for r in _rows:
 		var cnt: Label = r["cnt"]
 		var key := str(cnt.get_instance_id())
+		if cnt == moves_l and d.has("race"):
+			continue  # часы меняются сами — не мигать
 		if _prev_cnt.has(key) and _prev_cnt[key] != cnt.text + r["state"]:
 			_pulse[key] = _now()
 		_prev_cnt[key] = cnt.text + r["state"]
 	_layout()
 	queue_redraw()
+
+
+## Часы гонки: зовёт main раз в десятую секунды.
+func tick(t: float) -> void:
+	if not data.has("race"):
+		return
+	data["race"]["t"] = t
+	_race_clock()
+	queue_redraw()
+
+
+func _race_clock() -> void:
+	var rc: Dictionary = data["race"]
+	var lim := float(rc["limit"])
+	moves_l.text = Race.clock(rc["t"]) + (" / " + Race.clock(lim) if lim > 0.0 else "")
 
 
 func _now() -> float:
@@ -288,7 +311,10 @@ func _draw() -> void:
 		var row := UiStyle.panel("row", 0.6)
 		row.draw(get_canvas_item(), rr)
 		var st: String = r["state"]
-		if r["label"] == bonus_l and int(data.get("rival", 0)) > 0 and not data.get("hint_used", false):
+		if r["label"] == bonus_l and data.has("race"):
+			var rc: Dictionary = data["race"]
+			_track(rr, st, t, float(rc["t"]) / float(rc["limit"]) if float(rc["limit"]) > 0.0 else 0.0, String(rc["face"]))
+		elif r["label"] == bonus_l and int(data.get("rival", 0)) > 0 and not data.get("hint_used", false):
 			_rival_track(rr, st, t)
 		else:
 			_badge(rr.position + Vector2(26, ROW_H / 2), st)
@@ -319,13 +345,17 @@ func _draw() -> void:
 ## Гонка с Рауфом (T-97): строка заполняется с каждым поворотом — это его работа. Дошла до края —
 ## он закончил первым. Лицо вместо кружка: довольный — обогнал, злой — обогнали его.
 func _rival_track(rr: Rect2, st: String, t: float) -> void:
-	var k := clampf(float(data.get("moves", 0)) / maxf(1.0, float(data["rival"])), 0.0, 1.0)
+	_track(rr, st, t, float(data.get("moves", 0)) / maxf(1.0, float(data["rival"])), "friend" if data.get("friend", false) else "rauf")
+
+
+func _track(rr: Rect2, st: String, t: float, part: float, who: String) -> void:
+	var k := clampf(part, 0.0, 1.0)
 	if k > 0.0:
 		var fill := UiStyle.panel("row", 0.6)
 		fill.bg_color = GREEN if st == "ok" else (RED if st == "fail" else GameTheme.g("copper"))
 		fill.bg_color.a = 0.45
 		fill.draw(get_canvas_item(), Rect2(rr.position, Vector2(maxf(rr.size.x * k, 30.0), rr.size.y)))
-	Face.draw(self, rr.position + Vector2(26, ROW_H / 2), 21, "friend" if data.get("friend", false) else "rauf", {"ok": "upset", "fail": "happy"}.get(st, "calm"), t,
+	Face.draw(self, rr.position + Vector2(26, ROW_H / 2), 21, who, {"ok": "upset", "fail": "happy"}.get(st, "calm"), t,
 		UiStyle.room("garage").lightened(0.4), GameTheme.g("outline"))
 
 
