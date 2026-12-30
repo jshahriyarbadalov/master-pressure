@@ -47,6 +47,7 @@ var _win_start := -100.0
 const THAW_TIME := 0.35     ## T-52: осколки льда разлетаются, секунды
 const HINT_TIME := 1.6      ## золотая рамка вокруг клетки из подсказки
 var _hint_cell := -1
+var targets := []  ## T-98: клетки, куда можно поставить инструмент
 var marks := []  ## T-61: клетки, на которые показывает мастер; первая — главная
 var valve := -1  ## пасхалка босса: клетка «золотого вентиля» (-1 — нет или найден)
 
@@ -95,7 +96,7 @@ static func back_out(t: float) -> float:
 func _process(delta: float) -> void:
 	_move_needles(delta)
 	# вода течёт и капли летят всегда, когда есть мокрая сеть
-	if level != null and (not result.is_empty() or not _rot_start.is_empty() or not _thaw_start.is_empty() or not marks.is_empty() or now() - _hint_start < HINT_TIME):
+	if level != null and (not result.is_empty() or not _rot_start.is_empty() or not _thaw_start.is_empty() or not marks.is_empty() or not targets.is_empty() or now() - _hint_start < HINT_TIME):
 		queue_redraw()
 
 
@@ -103,6 +104,7 @@ func set_level(lv) -> void:
 	level = lv
 	result = {}
 	marks = []
+	targets = []
 	_needle.clear()
 	_fit()
 	queue_redraw()
@@ -212,6 +214,7 @@ func _draw() -> void:
 	_draw_leaks()
 	_draw_win_rings()
 	_draw_hint()
+	_draw_targets()
 	_draw_marks()
 	_draw_valve()
 
@@ -240,6 +243,18 @@ func _draw_hint() -> void:
 	var hr := cell_rect(_hint_cell).grow(-cell * 0.04)
 	draw_rect(hr, GameTheme.g("outline", a), false, maxf(5.0, cell * 0.13))  # тёмный кант: золото видно и на светлом фоне
 	draw_rect(hr, GameTheme.c("gold", a), false, maxf(3.0, cell * 0.08))
+
+
+## Выбор места для инструмента: подходящие клетки светятся.
+func _draw_targets() -> void:
+	var a := 0.55 + 0.35 * sin(now() * 5.0)
+	for i in targets:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = GameTheme.c("water_hi", 0.18 * a)
+		sb.border_color = GameTheme.c("water_hi", a)
+		sb.set_border_width_all(int(maxf(3.0, cell * 0.06)))
+		sb.set_corner_radius_all(int(cell * 0.16))
+		draw_style_box(sb, cell_rect(int(i)).grow(-cell * 0.02))
 
 
 ## Совет мастера: золотые рамки пульсируют, пока открыта его панель;

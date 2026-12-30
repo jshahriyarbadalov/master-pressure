@@ -278,13 +278,13 @@ func test_menu_flow() -> bool:
 	var menu = m.menu
 	menu.open("home")
 	check(menu.visible, "меню открыто")
-	# T-63: шестерёнка, заказ дня, карточка прогресса, «Продолжить», Мастерская, Вызов, Заказы
-	check_eq(menu._buttons.size(), 7, "на главном 7 элементов")
+	# T-63: шестерёнка, заказ дня, карточка прогресса, «Продолжить», Мастерская, Вызов, Гонка, Заказы
+	check_eq(menu._buttons.size(), 8, "на главном 8 элементов")
 	var texts: Array = menu._buttons.map(func(b): return b.text)
 	check(texts.any(func(t): return t.begins_with("Заказ дня №")), "есть плитка заказа дня")
 	check(texts.has("Продолжить"), "есть «Продолжить» (T-51: без номера заказа)")
 	var caps: Array = menu.home_icons.map(func(b): return String(b.get_meta("caption", "")))
-	check_eq(caps, ["Мастерская", "Вызов", "Заказы"], "нижний ряд — квадратные иконки с подписями")
+	check_eq(caps, ["Мастерская", "Вызов", "Гонка", "Заказы"], "нижний ряд — квадратные иконки с подписями")
 	# открыт только первый заказ
 	menu.open("orders")
 	check_eq(menu._tiles.size(), 11, "первая глава — «0 · Обучение» и 10 заказов")
@@ -450,7 +450,7 @@ func test_workshop() -> bool:
 	m.look = {"pipe": "copper", "water": "blue"}
 	m.money = 100
 	m.menu.open("shop")
-	for tab in [["pipe", 8], ["water", 9], ["board", 4]]:
+	for tab in [["pipe", 8], ["water", 9], ["board", 5]]:
 		m.menu.open_shop_tab(tab[0])
 		check_eq(m.menu._tiles.size(), tab[1], "товаров на вкладке " + tab[0])
 		for t in m.menu._tiles:
@@ -708,7 +708,7 @@ func test_winter_event_flow() -> bool:
 	m.popup_delay = 0.0
 	Winter.force = 1
 	m.menu.open("home")
-	check_eq(m.menu._buttons.size(), 8, "на главном +1 плитка события")
+	check_eq(m.menu._buttons.size(), 9, "на главном +1 плитка события")
 	check(m.menu._buttons.any(func(b): return b.text.begins_with("Новый год")), "плитка «Новый год 0/7»")
 	m.menu.open("winter_orders")
 	check_eq(m.menu._tiles.size(), 7, "экран события: 7 заказов")

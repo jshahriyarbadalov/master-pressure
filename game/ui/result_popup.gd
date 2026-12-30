@@ -10,6 +10,9 @@ const Themes = preload("res://game/ui/themes.gd")
 const UiStyle = preload("res://game/ui/ui_style.gd")
 const OrderTexts = preload("res://game/logic/order_texts.gd")
 const Face = preload("res://game/ui/face.gd")
+const GiftArt = preload("res://game/ui/gift_art.gd")
+const ToolArt = preload("res://game/ui/tool_art.gd")
+const TOOL_ROW := 168.0  ## строка инструмента в окне ящика (T-103)
 
 signal action(name: String)
 
@@ -17,6 +20,13 @@ var kind := ""          ## "win" / "almost"
 var title := ""
 var line := ""          ## реплика клиента или что не так
 var face := ""          ## лицо клиента над окном (T-61)
+var gift := ""          ## рисунок подарка (T-102)
+var gift_name := ""
+var items := []         ## строки ящика: [{kind, name, have, note}]
+var purse := ""         ## сколько у игрока монет и деталей
+var good := true         ## итог гонки: победа или нет (T-104)
+var bad := false        ## line — про нехватку, красным
+var _slots := []        ## место кнопки в строке ящика: [строка, номер, всего] или []
 var stars := 0          ## 1–3
 var rows := []          ## [[подпись, сумма]] — оплата, премия, ночная смена
 var total := 0
@@ -49,10 +59,31 @@ func _layout_buttons() -> void:
 		return
 	var pr := panel_rect()
 	var gap := 14.0
+	if kind == "tools":
+		for i in n:
+			var s: Array = _slots[i]
+			if s.is_empty():  # «Закрыть» — внизу во всю ширину
+				_buttons[i].position = Vector2(pr.position.x + 20, pr.end.y - 20 - 84)
+				_buttons[i].size = Vector2(pr.size.x - 40, 84)
+				continue
+			var r := tool_row(int(s[0]))
+			var room := r.size.x - 170.0 - 16.0
+			var w := room if int(s[2]) == 1 else (room - gap) * (0.42 if int(s[1]) == 0 else 0.58)  # цена короче, чем «Собрать»
+			_buttons[i].position = Vector2(r.position.x + 170.0 + (0.0 if int(s[1]) == 0 else (room - gap) * 0.42 + gap), r.end.y - 84 - 12)
+			for pas in 2:  # крупный шрифт не даёт кнопке сжаться: подогнать и поставить ещё раз
+				_buttons[i].size = Vector2(w, 84)
+				UiStyle.fit(_buttons[i])
+		return
 	var bw := (pr.size.x - 40 - gap * (n - 1)) / n
 	for i in n:
 		_buttons[i].position = Vector2(pr.position.x + 20 + i * (bw + gap), pr.end.y - 20 - 92)
 		_buttons[i].size = Vector2(bw, 92)
+
+
+## Строка инструмента в окне ящика.
+func tool_row(i: int) -> Rect2:
+	var pr := panel_rect()
+	return Rect2(pr.position.x + 16, pr.position.y + 212 + i * (TOOL_ROW + 12), pr.size.x - 32, TOOL_ROW)
 
 
 func _now() -> float:
@@ -64,12 +95,19 @@ func panel_rect() -> Rect2:
 	var h := 446.0 + 32.0 * rows.size() if kind == "win" else 400.0
 	if kind == "win" and total == 0:
 		h -= 44.0  # повтор без оплаты — итога «+0» нет
+	if kind == "gift":
+		h = 640.0
+	elif kind == "race_end":
+		h = 380.0 + 36.0 * rows.size()
+	elif kind == "tools":
+		h = 212.0 + items.size() * (TOOL_ROW + 12.0) + 8.0 + 84.0 + 20.0
 	return Rect2(28, size.y - h - 40, size.x - 56, h)
 
 
 ## Иконка кнопки окна по действию.
 const ICONS := {"menu": "menu", "again": "restart", "restart": "restart", "next": "next", "winter_next": "next",
-	"share": "share", "hint": "hint", "fix": "wrench"}
+	"share": "share", "hint": "hint", "fix": "wrench",
+	"race_go": "race", "race_again": "race", "race_menu": "menu", "race_share": "share", "map": "map", "shelf": "shelf", "tool_pump": "pump", "tool_torch": "torch"}
 
 
 ## buttons: [[текст, действие, "primary"|"normal"|"hint"|иконка-цвет]]
@@ -78,6 +116,13 @@ func open(k: String, data: Dictionary, buttons: Array) -> void:
 	title = data.get("title", "")
 	line = data.get("line", "")
 	face = String(data.get("face", ""))
+	gift = String(data.get("gift", ""))
+	gift_name = String(data.get("gift_name", ""))
+	items = data.get("tools", [])
+	purse = String(data.get("purse", ""))
+	bad = bool(data.get("bad", false))
+	good = bool(data.get("good", true))
+	_slots = buttons.map(func(s): return s.slice(3))
 	stars = int(data.get("stars", 0))
 	rows = data.get("rows", [])
 	total = int(data.get("total", 0))
@@ -92,6 +137,10 @@ func open(k: String, data: Dictionary, buttons: Array) -> void:
 		b.reparent(self)
 		# T-60: как нижняя полоса — иконка с контуром над подписью, у подсказки ценник
 		var act := String(spec[1])
+		if kind == "tools":  # в строках — только подпись: цена и «Собрать»
+			UiStyle.apply(b, String(spec[2]), "", 28)
+			_buttons.append(b)
+			continue
 		_main.dress_icon_button(b, String(ICONS.get(act, "next")), String(spec[2]), 24 if n < 3 else 21)
 		# цвет «Меню» / «Ещё раз» берётся по иконке (menu, restart) — как у spec[3]
 		_buttons.append(b)
@@ -129,7 +178,7 @@ func _draw() -> void:
 	if Face.has(face):
 		var fk := clampf((t - 0.12) / 0.35, 0.0, 1.0)
 		var fc := Vector2(pr.get_center().x, pr.position.y - 48.0 + 90.0 * pow(1.0 - fk, 3))
-		Face.draw(self, fc, 68, face, {"win": "happy", "almost": "upset"}.get(kind, "worried"), _now(), GameTheme.g("tile_b").lightened(0.35), GameTheme.g("outline"))
+		Face.draw(self, fc, 68, face, {"win": "happy", "gift": "happy", "race": "calm", "race_end": "upset" if good else "happy", "almost": "upset", "rival": "calm", "district": "upset", "tools": "calm"}.get(kind, "worried"), _now(), GameTheme.g("tile_b").lightened(0.35), GameTheme.g("outline"))
 	var panel := UiStyle.panel("card")
 	panel.set_border_width_all(4)
 	panel.border_color = UiStyle.col("card_border")
@@ -137,7 +186,7 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	var ink := UiStyle.col("ink")
 	# T-51: шапка окна в цветах кнопок игры — медь (выполнен), кирпич (босс), латунь (почти)
-	var head := GameTheme.kit("primary", 0) if kind == "win" else (GameTheme.kit("restart", 0) if kind == "boss" else GameTheme.kit("hint", 0))
+	var head := GameTheme.kit("primary", 0) if kind == "win" or kind == "district" or kind == "gift" or kind == "race" or (kind == "race_end" and good) else (GameTheme.kit("restart", 0) if kind == "boss" or kind == "rival" or kind == "race_end" else GameTheme.kit("hint", 0))
 	var band := UiStyle.panel("card")
 	band.bg_color = head
 	band.corner_radius_bottom_left = 0
@@ -158,12 +207,8 @@ func _draw() -> void:
 		y += 90
 		draw_multiline_string(font, Vector2(pr.position.x + 30, y), line, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x - 60, 24, 2, ink)
 		y += 64
-		# строки оплаты и итог, который «набегает»
-		for row in rows:
-			draw_string(font, Vector2(pr.position.x + 40, y), String(row[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UiStyle.col("ink_dim"))
-			var v := OrderTexts.money(int(row[1]), "+") if row[1] is int or row[1] is float else String(row[1])
-			draw_string(font, Vector2(pr.position.x + 40, y), v, HORIZONTAL_ALIGNMENT_RIGHT, pr.size.x - 80, 24, ink)
-			y += 32
+		_draw_rows(font, pr, y, ink)
+		y += 32.0 * rows.size()
 		if total == 0:
 			return  # «+0» и летящие монеты на повторе не нужны
 		var cnt := int(round(total * clampf((t - 0.9) / 0.8, 0.0, 1.0)))
@@ -177,8 +222,53 @@ func _draw() -> void:
 				var mid := (from + coin_target) / 2 + Vector2(80 - i * 20, -120)
 				var p := from.lerp(mid, ct).lerp(mid.lerp(coin_target, ct), ct)
 				draw_texture_rect(Themes.small("coin"), Rect2(p - Vector2(14, 14), Vector2(28, 28)), false)
+	elif kind == "race_end":
+		draw_multiline_string(font, Vector2(pr.position.x + 30, y + 10), line, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x - 60, 26, 2, ink)
+		_draw_rows(font, pr, y + 100, ink, 28, 36.0)
+	elif kind == "gift":
+		var gk := clampf((t - 0.25) / 0.35, 0.0, 1.0)
+		var gc := Vector2(pr.get_center().x, y + 100)
+		draw_circle(gc, 112.0 * gk, UiStyle.col("card_shadow"))
+		if gk > 0.0:
+			GiftArt.draw(self, gift, gc, 190.0 * gk * (1.0 + 0.15 * sin(gk * PI)))
+		draw_string(font, Vector2(pr.position.x + 30, y + 256), gift_name, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x - 60, 34, GameTheme.c("gold"))
+		draw_multiline_string(font, Vector2(pr.position.x + 30, y + 296), line, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x - 60, 26, 4, ink)
+	elif kind == "tools":
+		draw_string(font, Vector2(pr.position.x + 30, y + 10), purse, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x - 60, 28, GameTheme.c("gold"))
+		draw_multiline_string(font, Vector2(pr.position.x + 30, y + 46), line, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x - 60, 23, 2, GameTheme.c("short") if bad else UiStyle.col("ink_dim"))
+		for i in items.size():
+			var r := tool_row(i)
+			r.position.y += off
+			draw_style_box(_row_box(), r)
+			ToolArt.draw(self, items[i]["kind"], r.position + Vector2(88, r.size.y / 2.0), 124.0, _now())
+			var note := String(items[i]["note"])
+			var nw := font.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+			draw_string(font, r.position + Vector2(172, 42), String(items[i]["name"]), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 190 - nw - 14, 28, ink)
+			draw_string(font, Vector2(r.end.x - 18 - nw, r.position.y + 42), note, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, GameTheme.c("gold") if int(items[i]["have"]) > 0 else UiStyle.col("ink_dim"))
 	else:
 		draw_multiline_string(font, Vector2(pr.position.x + 30, y + 10), line, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x - 60, 28, 5, ink)
+
+
+## Строки оплаты и счёта: подпись слева, число справа, у соперника — лицо.
+func _draw_rows(font: Font, pr: Rect2, y: float, ink: Color, fs := 24, step := 32.0) -> void:
+	for row in rows:
+		var rx := pr.position.x + 40
+		if row.size() > 2:  # строка с лицом: счёт с соперником (T-97)
+			Face.draw(self, Vector2(rx + 14, y - 9), 15, String(row[2]), String(row[3]), _now(), GameTheme.g("tile_b").lightened(0.35), GameTheme.g("outline"))
+			rx += 40
+		draw_string(font, Vector2(rx, y), String(row[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiStyle.col("ink_dim"))
+		var v := OrderTexts.money(int(row[1]), "+") if row[1] is int or row[1] is float else String(row[1])
+		draw_string(font, Vector2(pr.position.x + 40, y), v, HORIZONTAL_ALIGNMENT_RIGHT, pr.size.x - 80, fs, ink)
+		y += step
+
+
+func _row_box() -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = GameTheme.g("field")
+	sb.border_color = GameTheme.g("outline")
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(16)
+	return sb
 
 
 func _star(c: Vector2, r: float, col: Color) -> void:
