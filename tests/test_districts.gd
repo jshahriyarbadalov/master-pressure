@@ -137,3 +137,42 @@ func test_map_screen() -> bool:
 		check(font.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, 656, 20).y <= 60, "%s: пояснение в две строки" % l)
 	m.queue_free()
 	return ok()
+
+
+## T-101: сюжет идёт по порядку побед, целиком помещается на экран и в окно на всех языках.
+func test_story() -> bool:
+	var m := _make(1)
+	var font: Font = m.menu.get_theme_default_font()
+	for l in OrderTexts.LANGS:
+		m.set_lang(l)
+		var lines: Array = m.texts.ui_list("story")
+		check_eq(lines.size(), 10, "%s: по кусочку на район Баку" % l)
+		check(m.menu._story_height(font, lines, 604.0, 17) < 880.0, "%s: вся история на одном экране" % l)
+		for ch in 10:
+			var t: String = m.texts.ui("district_won", {"name": m.chapter_name(ch), "story": lines[ch]})
+			check(font.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_CENTER, 604.0, 28).y <= 5 * 40.0, "%s: окно района %d — не больше пяти строк" % [l, ch + 1])
+		check(font.get_multiline_string_size(m.texts.ui("city_won_baku", {"n": 500}), HORIZONTAL_ALIGNMENT_CENTER, 604.0, 28).y <= 5 * 40.0, "%s: финал помещается" % l)
+	m.set_lang("ru")
+	m.districts = [3]
+	m._captured = 3
+	m._show_captured()
+	check(m.popup.line.contains(m.texts.ui_list("story")[0]), "первая победа — начало истории, какой бы район ни был")
+	m.popup.close()
+	m.districts = [3, 10]
+	m._captured = 10
+	m._show_captured()
+	check_eq(m.story_open(), 1, "Стамбул бакинскую историю не двигает")
+	for s in m.texts.ui_list("story"):
+		check(not m.popup.line.contains(s), "и кусок истории за него не показываем")
+	for k in range(100, 110):
+		m.done[k] = 2
+	m.won_cities = []
+	m._captured = 10
+	m._show_captured()
+	check_eq(m.popup.line, m.texts.ui("city_won", {"n": m.CITY_PRIZE}), "финал Стамбула — без слов о Баку")
+	m.popup.close()
+	m.menu.open("map")
+	m.menu._buttons[m.menu._buttons.size() - 2].pressed.emit()
+	check_eq(m.menu.screen, "story", "с карты — история")
+	m.queue_free()
+	return ok()
