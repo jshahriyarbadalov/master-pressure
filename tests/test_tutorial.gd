@@ -18,6 +18,8 @@ func _make() -> Control:
 	scene.set_lang("ru")
 	scene.done = {}
 	scene.seen_coach = []
+	scene.parts = 0  # иначе подсказка про ящик (T-103) встрянет из старого сохранения
+	scene.tools = {"pump": 0, "torch": 0}
 	scene.settings["seen_howto"] = false
 	scene.settings["scenes"] = false  # сценки проверяет test_scenes.gd
 	scene.coach_delay = 0.0

@@ -45,6 +45,50 @@ static func decode(code: String) -> Dictionary:
 	return {"preset": preset, "seed": v >> 2}
 
 
+## Код с результатом друга: PP-7K3F2QX-12M — 12 поворотов и свой контрольный знак.
+static func with_result(code: String, moves: int) -> String:
+	return "%s-%d%s" % [code, moves, _sign(code, moves)]
+
+
+## Код гонки (T-104): PP-7K3F2QX-T453K — 45,3 секунды и контрольный знак.
+static func with_time(code: String, sec: float) -> String:
+	var t := clampi(roundi(sec * 10.0), 1, 9999)
+	return "%s-T%d%s" % [code, t, _sign(code, t + 1000)]
+
+
+## Пять заказов подряд (T-106): PP-7K3F2QX-M2154K — 215,4 секунды на все.
+static func with_total(code: String, sec: float) -> String:
+	var t := clampi(roundi(sec * 10.0), 1, 99999)
+	return "%s-M%d%s" % [code, t, _sign(code, t + 2000)]
+
+
+static func _sign(code: String, moves: int) -> String:
+	return ALPHA[(ALPHA.find(code[-1]) * 7 + moves * 13 + 5) % 32]
+
+
+## Код из любого текста: можно вставить всё сообщение друга целиком.
+## {"code", "moves"} — moves = 0, если результата нет или он испорчен; {} — кода нет.
+## У кода гонки вместо поворотов время: {"code", "moves": 0, "time"}, у пяти заказов — "total".
+static func parse(text: String) -> Dictionary:
+	var up := text.strip_edges().to_upper()
+	var re := RegEx.create_from_string("PP-([0-9A-Z]{7})(?:-([0-9]{1,3})([0-9A-Z]))?(?![0-9A-Z])")
+	var m := re.search(up)
+	var c := decode("PP-" + m.get_string(1)) if m != null else decode(text)
+	if c.is_empty():
+		return {}
+	var code := encode(int(c["preset"]), int(c["seed"]))
+	var moves := 0
+	if m != null and m.get_string(2) != "" and _sign(code, int(m.get_string(2))) == m.get_string(3):
+		moves = int(m.get_string(2))
+	var rt := RegEx.create_from_string("PP-[0-9A-Z]{7}-T([0-9]{1,4})([0-9A-Z])(?![0-9A-Z])").search(up)
+	if rt != null and _sign(code, int(rt.get_string(1)) + 1000) == rt.get_string(2):
+		return {"code": code, "moves": 0, "time": int(rt.get_string(1)) / 10.0}
+	var rm := RegEx.create_from_string("PP-[0-9A-Z]{7}-M([0-9]{1,5})([0-9A-Z])(?![0-9A-Z])").search(up)
+	if rm != null and _sign(code, int(rm.get_string(1)) + 2000) == rm.get_string(2):
+		return {"code": code, "moves": 0, "total": int(rm.get_string(1)) / 10.0}
+	return {"code": code, "moves": moves}
+
+
 static func _check(data: String) -> int:
 	var sum := 7
 	for k in data.length():
