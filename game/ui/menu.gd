@@ -13,6 +13,8 @@ const GlassPipe = preload("res://game/ui/glass_pipe.gd")
 const Gauge = preload("res://game/ui/gauge.gd")
 const OrderTexts = preload("res://game/logic/order_texts.gd")
 const Tour = preload("res://game/logic/tour.gd")
+const Tools = preload("res://game/logic/tools.gd")
+const ToolArt = preload("res://game/ui/tool_art.gd")
 const CityView = preload("res://game/ui/city_view.gd")
 
 const TILE := 112.0
@@ -228,7 +230,7 @@ func _build_home() -> void:
 	var cap_h := 40.0
 	var by := size.y - pad - cap_h - box
 	var bw := (W - pad * 4) / 3.0
-	var row := [_icon_box("wrench", _t("btn_shop"), func(): open("shop")),
+	var row := [_icon_box("wrench", _t("btn_shop"), _open_shop),
 		_icon_box("duel", _t("icon_challenge"), func(): open("challenge")),
 		_icon_box("orders", _t("btn_orders"), func(): open("orders"))]
 	for k in 3:
@@ -322,6 +324,9 @@ func _draw_icon_captions(font: Font) -> void:
 		while fs > 14 and font.get_string_size(cap, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > b.size.x:
 			fs -= 1
 		draw_string(font, Vector2(b.position.x, b.position.y + b.size.y + 30), cap, HORIZONTAL_ALIGNMENT_CENTER, b.size.x, fs, PixelArt.C["text_dim"])
+		if b == home_icons[0] and game.can_craft():  # можно собрать инструмент
+			draw_circle(Vector2(b.position.x + b.size.x - 8, b.position.y + 4), 15.0, GameTheme.g("outline"))
+			draw_circle(Vector2(b.position.x + b.size.x - 8, b.position.y + 4), 11.0, GameTheme.c("gold"))
 
 
 ## ---------- Новогоднее событие (T-52) ----------
@@ -526,7 +531,7 @@ func _build_orders() -> void:
 ## Мастерская (T-32, T-84): вкладки «Трубы / Вода / Фон», сверху — живой образец поля.
 ## Касание по товару, на который не хватает монет, — примерка: образец показывает его.
 const Shop = preload("res://game/logic/shop.gd")
-const SHOP_TITLES := {"pipe": "shop_pipes", "water": "shop_water", "board": "shop_boards"}
+const SHOP_TITLES := {"tool": "shop_tools", "pipe": "shop_pipes", "water": "shop_water", "board": "shop_boards"}
 const SHOP_PREVIEW_Y := 128.0
 ## Образец: вода идёт слева направо, вокруг сухие трубы. [маска, мокрая, куда течёт]
 const SHOP_SAMPLE := [
@@ -548,13 +553,18 @@ func _build_shop() -> void:
 	var gap := 12.0
 	var pr := _shop_preview_rect()
 	var y := pr.end.y + 14.0
-	var tw := (pr.size.x - gap * (Shop.KINDS.size() - 1)) / Shop.KINDS.size()
-	for k in Shop.KINDS.size():
-		var kind: String = Shop.KINDS[k]
+	var tabs := Shop.KINDS + ["tool"]  # «Инструменты» (T-98) — первая слева
+	var tw := (pr.size.x - gap * (tabs.size() - 1)) / tabs.size()
+	for k in tabs.size():
+		var kind: String = tabs[k]
 		var tb := _button(_t(SHOP_TITLES[kind]), func(): open_shop_tab(kind), kind == shop_tab)
-		tb.position = Vector2(pr.position.x + k * (tw + gap), y)
+		tb.position = Vector2(pr.position.x + ((k + 1) % tabs.size()) * (tw + gap), y)
 		tb.size = Vector2(tw, 84)
 	y += 84.0 + 16.0
+	if shop_tab == "tool":
+		_build_tools(y, pr)
+		_stack([_button(_t("btn_back"), func(): open("home"))])
+		return
 	var ids := Shop.ITEMS.filter(func(it): return it[1] == shop_tab).map(func(it): return it[0])
 	var cols := 2 if shop_tab == "board" else 4  # фонов мало — образцы крупнее
 	var tile := (pr.size.x - gap * (cols - 1)) / cols
@@ -573,6 +583,13 @@ func _build_shop() -> void:
 		_shop_ids.append(id)
 	var back := _button(_t("btn_back"), func(): open("home"))
 	_stack([back])
+
+
+## Из главной: если деталей хватает на инструмент — сразу на нужную вкладку.
+func _open_shop() -> void:
+	if game.can_craft():
+		shop_tab = "tool"
+	open("shop")
 
 
 func open_shop_tab(kind: String) -> void:
@@ -607,7 +624,59 @@ func _draw_shop_sample(at: Vector2, s: float, sample: Array, mat: String, wat: S
 					GlassPipe.draw(self, r.get_center(), s, it[0], float(it[1]), PixelArt.water_color(0.85, wat), it[2], t, true, mat)
 
 
+## Вкладка «Инструменты» (T-98): две карточки — собрать из деталей или купить.
+var tool_rects := {}
+
+
+func _build_tools(y: float, pr: Rect2) -> void:
+	tool_rects = {}
+	var gap := 16.0
+	var h := minf((size.y - 14.0 - 88.0 - 20.0 - y - gap) / Tools.KINDS.size(), 320.0)
+	for k in Tools.KINDS.size():
+		var kind: String = Tools.KINDS[k]
+		var r := Rect2(pr.position.x, y + k * (h + gap), pr.size.x, h)
+		tool_rects[kind] = r
+		var bw := (r.size.x - 16.0 * 3) / 2.0
+		var make := _button(_t("tool_make", {"n": Tools.PARTS[kind]}), _tool_get.bind(kind, false), game.parts >= int(Tools.PARTS[kind]))
+		var buy := _button(OrderTexts.money(int(Tools.PRICE[kind])), _tool_get.bind(kind, true))
+		make.position = Vector2(r.position.x + 16, r.end.y - 84 - 14)
+		make.size = Vector2(bw, 84)
+		buy.position = Vector2(make.position.x + bw + 16, make.position.y)
+		buy.size = make.size
+
+
+func _tool_get(kind: String, coins: bool) -> void:
+	game.get_tool(kind, coins)
+	_rebuild()
+
+
+func _draw_tools(font: Font) -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	var pr := _shop_preview_rect()
+	_round(pr.grow(4), GameTheme.g("outline"), 20)
+	_round(pr, GameTheme.g("glass_dark"), 16)
+	ToolArt.gear(self, pr.position + Vector2(112, pr.size.y / 2.0), 62.0, t)
+	draw_string(font, pr.position + Vector2(216, 82), _t("parts_have", {"n": int(game.parts)}), HORIZONTAL_ALIGNMENT_LEFT, pr.size.x - 236, 40, PixelArt.C["text"])
+	draw_multiline_string(font, pr.position + Vector2(216, 124), _t("parts_hint"), HORIZONTAL_ALIGNMENT_LEFT, pr.size.x - 236, 24, 3, PixelArt.C["text_dim"])
+	for kind in tool_rects:
+		var r: Rect2 = tool_rects[kind]
+		_round(r.grow(3), GameTheme.g("outline"), 20)
+		_round(r, GameTheme.g("glass_dark"), 17)
+		var art := r.size.y - 112.0
+		ToolArt.draw(self, kind, r.position + Vector2(92, 12 + art / 2.0), minf(art, 150.0), t)
+		var x := r.position.x + 186.0
+		var w := r.size.x - 186.0 - 20.0
+		var have := _t("tool_have", {"n": int(game.tools[kind])})
+		var hw := font.get_string_size(have, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		draw_string(font, Vector2(x, r.position.y + 46), _t("tool_" + kind), HORIZONTAL_ALIGNMENT_LEFT, w - hw - 12, 30, PixelArt.C["text"])
+		draw_string(font, Vector2(x + w - hw, r.position.y + 46), have, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, GameTheme.c("gold") if int(game.tools[kind]) > 0 else PixelArt.C["text_dim"])
+		draw_multiline_string(font, Vector2(x, r.position.y + 84), _t("tool_%s_text" % kind), HORIZONTAL_ALIGNMENT_LEFT, w, 22, int((art - 60.0) / 28.0), PixelArt.C["text_dim"])
+
+
 func _draw_shop(font: Font) -> void:
+	if shop_tab == "tool":
+		_draw_tools(font)
+		return
 	var names: Dictionary = game.texts.data["ui"]["items"]
 	var pr := _shop_preview_rect()
 	_round(pr.grow(4), GameTheme.g("outline"), 20)

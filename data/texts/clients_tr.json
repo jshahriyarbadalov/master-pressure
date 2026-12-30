@@ -540,7 +540,25 @@
    "Rauf: «Yine ben mi birinciyim?»",
    "Rauf: «Tamam. Sen hâlâ çeviriyor musun?»",
    "Rauf: «Benim mahallem, benim borularım.»"
-  ]
+  ],
+  "btn_tool": "Alet",
+  "shop_tools": "Aletler",
+  "tools_title": "Aletler",
+  "tools_pick": "Hangisini alıyorsun? Bir siparişe bir alet.",
+  "tool_pump": "Taşınabilir pompa",
+  "tool_torch": "Pürmüz",
+  "tool_pump_text": "Düz boruya koy: ondan sonra su daha güçlü akar.",
+  "tool_torch_text": "Bir borudaki buzu eritir. Hamle sayılmaz.",
+  "tool_place_pump": "Düz bir boruya dokun",
+  "tool_place_torch": "Buzlu boruya dokun",
+  "tool_got": "{name} kutuda!",
+  "tool_make": "Topla: {n} parça",
+  "tool_have": "var: {n}",
+  "parts_have": "Parçalar: {n}",
+  "parts_hint": "Yeni siparişte Rauf'u geç, bir parça kazan. Patron için iki.",
+  "parts_short": "Eksik parça: {n}",
+  "row_part": "Parça",
+  "coach_tool": "Aletlerin burada. Sipariş zorsa birini kullan: sadece çözünce harcanır."
  },
  "secret": {
   "master": {

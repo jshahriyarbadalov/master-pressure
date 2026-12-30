@@ -69,7 +69,8 @@ func panel_rect() -> Rect2:
 
 ## Иконка кнопки окна по действию.
 const ICONS := {"menu": "menu", "again": "restart", "restart": "restart", "next": "next", "winter_next": "next",
-	"share": "share", "hint": "hint", "fix": "wrench"}
+	"share": "share", "hint": "hint", "fix": "wrench",
+	"tool_pump": "pump", "tool_torch": "torch"}
 
 
 ## buttons: [[текст, действие, "primary"|"normal"|"hint"|иконка-цвет]]

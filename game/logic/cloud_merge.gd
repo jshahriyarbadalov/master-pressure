@@ -30,6 +30,13 @@ static func merge(local_in: Dictionary, cloud_in: Dictionary) -> Dictionary:
 		out[k] = m
 	for k in ["money", "perfect", "rev"]:
 		out[k] = maxi(int(a.get(k, 0)), int(b.get(k, 0)))
+	if a.has("parts") or b.has("parts"):  # инструменты (T-98): как монеты — где больше
+		out["parts"] = maxi(int(a.get("parts", 0)), int(b.get("parts", 0)))
+		var ta: Dictionary = a.get("tools", {})
+		var tb: Dictionary = b.get("tools", {})
+		out["tools"] = {}
+		for k in ["pump", "torch"]:
+			out["tools"][k] = maxi(int(ta.get(k, 0)), int(tb.get(k, 0)))
 	out["gold"] = bool(a.get("gold", false)) or bool(b.get("gold", false))
 	for k in ["owned", "seen_coach", "valves", "chapters_done", "scenes_seen", "tickets"]:
 		var l: Array = Array(a.get(k, [])).duplicate()
