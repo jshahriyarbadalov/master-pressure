@@ -10,6 +10,8 @@ const Themes = preload("res://game/ui/themes.gd")
 const GameTheme = preload("res://game/ui/game_theme.gd")
 const UiStyle = preload("res://game/ui/ui_style.gd")
 const Face = preload("res://game/ui/face.gd")
+const Race = preload("res://game/logic/race.gd")
+const GiftArt = preload("res://game/ui/gift_art.gd")
 
 const PAPER := Color(GameTheme.C["paper"])
 const PAPER_EDGE := Color(GameTheme.C["paper_edge"])
@@ -108,6 +110,7 @@ func show_order(d: Dictionary) -> void:
 	said_l.add_theme_color_override("font_color", RED if d.get("said_is_error", false) else UiStyle.col("ink"))
 	pay_l.text = texts.ui("pay", {"pay": int(d.get("pay", 0))})
 	wallet_l.text = texts.ui("wallet", {"money": int(d.get("money", 0))})
+	said_l.visible = not _five()  # в гонке из пяти заказов на этом месте дорожки
 	goal_l.text = texts.ui("goal")
 	goal_cnt.text = texts.ui("goal_cnt", {"ok": int(d.get("taps_ok", 0)), "t": int(d.get("taps_total", 0))})
 	hard_l.text = d.get("cond", "")
@@ -117,8 +120,11 @@ func show_order(d: Dictionary) -> void:
 	var lost: bool = d.get("hint_used", false)
 	var lim := int(d.get("bonus_n", 0))
 	var mv := int(d.get("moves", 0))
+	var rv := int(d.get("rival", 0))
 	bonus_l.text = texts.ui("bonus_lost") if lost else texts.ui("bonus_row", {"n": lim})
-	moves_l.text = texts.ui("moves_cnt", {"moves": mv, "limit": lim})
+	if rv > 0 and not lost:  # T-97: гонка с Рауфом вместо голого числа
+		bonus_l.text = texts.ui(("friend" if d.get("friend", false) else "rival") + ("_won" if d.get("done", false) and d.get("bonus_ok", false) else ("_lost" if mv > lim else "_row")))
+	moves_l.text = texts.ui("moves_cnt", {"moves": mv, "limit": rv if rv > 0 else lim})
 	status_l.text = d.get("status", "")
 	_rows = [{"label": goal_l, "cnt": goal_cnt, "state": "ok" if d.get("goal_ok", false) else "wait"}]
 	if hard_l.visible:
@@ -128,15 +134,65 @@ func show_order(d: Dictionary) -> void:
 		bstate = "fail"
 	elif d.get("done", false):
 		bstate = "ok" if d.get("bonus_ok", false) else "fail"
+	if d.has("race"):  # T-104: вместо поворотов — часы
+		var rc: Dictionary = d["race"]
+		bonus_l.text = rc["label"]
+		bstate = "ok" if d.get("done", false) and not rc["lost"] else ("fail" if rc["lost"] else "wait")
+		_race_clock()
 	_rows.append({"label": bonus_l, "cnt": moves_l, "state": bstate})
 	for r in _rows:
 		var cnt: Label = r["cnt"]
 		var key := str(cnt.get_instance_id())
+		if cnt == moves_l and d.has("race"):
+			continue  # часы меняются сами — не мигать
 		if _prev_cnt.has(key) and _prev_cnt[key] != cnt.text + r["state"]:
 			_pulse[key] = _now()
 		_prev_cnt[key] = cnt.text + r["state"]
 	_layout()
 	queue_redraw()
+
+
+func _five() -> bool:
+	return data.has("race") and data["race"].has("splits")
+
+
+## Две дорожки рядом (T-106): сверху ты, снизу соперник. Пять отрезков — пять заказов, на финише кубок.
+func _lanes(b: Rect2, t: float) -> void:
+	var rc: Dictionary = data["race"]
+	var x0 := b.position.x + 34.0
+	var x1 := b.end.x - 78.0
+	for lane in 2:
+		var y := b.position.y + 26.0 + lane * 46.0
+		var p: float = float(rc["mine"]) if lane == 0 else Race.place(rc["splits"], float(rc["t"]))
+		var solo: bool = lane == 1 and float(rc["limit"]) <= 0.0
+		if solo:
+			continue
+		var col := GameTheme.kit("primary", 0) if lane == 0 else GameTheme.g("copper")
+		draw_line(Vector2(x0, y), Vector2(x1, y), GameTheme.g("outline"), 16.0, true)
+		draw_line(Vector2(x0, y), Vector2(x1, y), GameTheme.g("glass"), 10.0, true)
+		draw_line(Vector2(x0, y), Vector2(lerpf(x0, x1, p), y), col, 10.0, true)
+		for k in range(1, 6):
+			var c := Vector2(lerpf(x0, x1, k / 5.0), y)
+			draw_circle(c, 9.0, GameTheme.g("outline"))
+			draw_circle(c, 6.0, col if p >= k / 5.0 - 0.001 else GameTheme.g("glass"))
+		Face.draw(self, Vector2(lerpf(x0, x1, p), y), 19, "mentor" if lane == 0 else String(rc["face"]), "happy" if p >= 1.0 else "calm", t,
+			UiStyle.room("garage").lightened(0.4), GameTheme.g("outline"))
+	GiftArt.draw(self, "cup", Vector2(b.end.x - 34.0, b.get_center().y), 62.0)
+
+
+## Часы гонки: зовёт main раз в десятую секунды.
+func tick(t: float) -> void:
+	if not data.has("race"):
+		return
+	data["race"]["t"] = t
+	_race_clock()
+	queue_redraw()
+
+
+func _race_clock() -> void:
+	var rc: Dictionary = data["race"]
+	var lim := float(rc["limit"])
+	moves_l.text = Race.clock(rc["t"]) + (" / " + Race.clock(lim) if lim > 0.0 else "")
 
 
 func _now() -> float:
@@ -278,14 +334,23 @@ func _draw() -> void:
 		bub.set_border_width_all(3)
 		bub.border_color = UiStyle.col("card_border")
 	bub.draw(get_canvas_item(), b)
-	draw_colored_polygon(PackedVector2Array([Vector2(50, b.position.y + 2), Vector2(58, b.position.y - 12), Vector2(70, b.position.y + 2)]), UiStyle.col("bubble"))
+	if _five():
+		_lanes(b, t)
+	else:
+		draw_colored_polygon(PackedVector2Array([Vector2(50, b.position.y + 2), Vector2(58, b.position.y - 12), Vector2(70, b.position.y + 2)]), UiStyle.col("bubble"))
 	# задачи
 	for r in _rows:
 		var rr := row_rect(r["label"])
 		var row := UiStyle.panel("row", 0.6)
 		row.draw(get_canvas_item(), rr)
 		var st: String = r["state"]
-		_badge(rr.position + Vector2(26, ROW_H / 2), st)
+		if r["label"] == bonus_l and data.has("race"):
+			var rc: Dictionary = data["race"]
+			_track(rr, st, t, float(rc["t"]) / float(rc["limit"]) if float(rc["limit"]) > 0.0 else 0.0, String(rc["face"]))
+		elif r["label"] == bonus_l and int(data.get("rival", 0)) > 0 and not data.get("hint_used", false):
+			_rival_track(rr, st, t)
+		else:
+			_badge(rr.position + Vector2(26, ROW_H / 2), st)
 		var cnt: Label = r["cnt"]
 		var pill := Rect2(cnt.position + Vector2(-4, 0), Vector2(cnt.size.x + 8, 36))
 		var pc := GREEN if st == "ok" else (RED if st == "fail" else GameTheme.g("glass"))
@@ -305,9 +370,26 @@ func _draw() -> void:
 				g.set_corner_radius_all(22)
 				g.draw(get_canvas_item(), pill.grow(4 + 10 * pt))
 	# штамп «ВЫПОЛНЕНО» — с покачиванием
-	if data.get("done", false):
+	if data.get("done", false) and not _five():  # дорожки не закрываем
 		var wob := 0.03 * sin(t * 3.0)
 		_stamp(Vector2(w * 0.7, HEAD_H + 12 + BUBBLE_LINES * LINE_H * 0.6), texts.ui("stamp_done") + ("  ★" if data.get("bonus_ok", false) else ""), Color(GREEN, 0.9), 34, -0.12 + wob)
+
+
+## Гонка с Рауфом (T-97): строка заполняется с каждым поворотом — это его работа. Дошла до края —
+## он закончил первым. Лицо вместо кружка: довольный — обогнал, злой — обогнали его.
+func _rival_track(rr: Rect2, st: String, t: float) -> void:
+	_track(rr, st, t, float(data.get("moves", 0)) / maxf(1.0, float(data["rival"])), "friend" if data.get("friend", false) else "rauf")
+
+
+func _track(rr: Rect2, st: String, t: float, part: float, who: String) -> void:
+	var k := clampf(part, 0.0, 1.0)
+	if k > 0.0:
+		var fill := UiStyle.panel("row", 0.6)
+		fill.bg_color = GREEN if st == "ok" else (RED if st == "fail" else GameTheme.g("copper"))
+		fill.bg_color.a = 0.45
+		fill.draw(get_canvas_item(), Rect2(rr.position, Vector2(maxf(rr.size.x * k, 30.0), rr.size.y)))
+	Face.draw(self, rr.position + Vector2(26, ROW_H / 2), 21, who, {"ok": "upset", "fail": "happy"}.get(st, "calm"), t,
+		UiStyle.room("garage").lightened(0.4), GameTheme.g("outline"))
 
 
 ## Настроение клиента: ждёт воду — встревожен, условие нарушено — недоволен, выполнено — рад.

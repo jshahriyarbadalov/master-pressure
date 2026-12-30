@@ -4,7 +4,9 @@
 ##   Баку     — три Пламенные башни, по фасаду бегут огни.
 ##   Стамбул  — Айя-София (купол, полукупола, четыре минарета), по Босфору плывёт паром
 ##              (выбор владельца 18.12).
-##   Москва   — Кремль: Спасская башня с идущими часами и зубчатая стена (к 1.0.14).
+##   Москва   — Кремль: Спасская башня с идущими часами и зубчатая стена.
+##   Лондон   — башня с часами и парламент, по мосту едет красный автобус (T-94).
+##   Нью-Йорк — небоскрёб со шпилем, статуя с факелом, внизу плывёт паром (T-95).
 ## Анимация от t (секунды): меню на главной перерисовывается каждый кадр.
 extends RefCounted
 
@@ -22,6 +24,10 @@ static func draw(ci: CanvasItem, r: Rect2, id: String, t: float) -> void:
 			_sophia(ci, Vector2(r.position.x + r.size.x * 0.5, ground), r.size.y * 0.74, t)
 		"moscow":
 			_kremlin(ci, Vector2(r.position.x + r.size.x * 0.5, ground), r.size.y * 0.76, r, t)
+		"london":
+			_london(ci, Vector2(r.position.x + r.size.x * 0.5, ground), r.size.y * 0.76, r, t)
+		"newyork":
+			_newyork(ci, Vector2(r.position.x + r.size.x * 0.5, ground), r.size.y * 0.8, t)
 		_:
 			_flames(ci, Vector2(r.position.x + r.size.x * 0.5, ground), r.size.y * 0.74, t)
 	_sea(ci, Rect2(r.position.x, ground, r.size.x, sea_h), t, id)
@@ -62,8 +68,8 @@ static func _sea(ci: CanvasItem, r: Rect2, t: float, id: String) -> void:
 	for k in 7:
 		var bx := fposmod(r.position.x + k * 97.0 + t * 18.0, r.size.x) + r.position.x
 		var by := r.position.y + r.size.y * (0.35 + 0.08 * (k % 4))
-		ci.draw_line(Vector2(bx, by), Vector2(bx + 22.0, by), GameTheme.c("water_hi", 0.45), 2.0)
-	if id == "istanbul":
+		ci.draw_line(Vector2(bx, by), Vector2(minf(bx + 22.0, r.end.x), by), GameTheme.c("water_hi", 0.45), 2.0)
+	if id == "istanbul" or id == "newyork":
 		var fx := r.position.x + fposmod(t * 22.0, r.size.x + 160.0) - 80.0
 		if fx - 42.0 >= r.position.x and fx + 42.0 <= r.end.x:  # не вылезать за картинку (плитки тура)
 			_ferry(ci, Vector2(fx, r.position.y + r.size.y * 0.42))
@@ -202,6 +208,129 @@ static func _sophia(ci: CanvasItem, base: Vector2, hmax: float, t: float) -> voi
 	ci.draw_line(Vector2(dc.x - bw * 0.27, dc.y), Vector2(dc.x + bw * 0.27, dc.y), GameTheme.g("copper"), 5.0)
 	ci.draw_line(dc + Vector2(0, -hmax * 0.2), dc + Vector2(0, -hmax * 0.2 - 12), GameTheme.g("outline"), 3.0)
 	ci.draw_circle(dc + Vector2(0, -hmax * 0.2 - 14), 4.0, GameTheme.g("copper_hi"))
+
+
+## Лондон: парламент с башенками, башня с часами (стрелки идут), перед ними мост с автобусом.
+static func _london(ci: CanvasItem, base: Vector2, hmax: float, r: Rect2, t: float) -> void:
+	var stone := GameTheme.f("skin2").darkened(0.18)
+	var line := GameTheme.g("outline")
+	# парламент
+	var pw := hmax * 1.05
+	var ph := hmax * 0.34
+	var px := base.x - pw * 0.72
+	var body := Rect2(maxf(px, r.position.x + 4), base.y - ph, pw * 0.86, ph)
+	ci.draw_rect(body, stone.darkened(0.1))
+	for k in 8:
+		for j in 2:
+			var lit := 0.45 + 0.35 * sin(t * 0.9 + k * 1.3 + j)
+			ci.draw_rect(Rect2(body.position.x + body.size.x * (k + 0.3) / 8.0, body.position.y + ph * (0.18 + 0.4 * j), body.size.x * 0.05, ph * 0.26), GameTheme.c("gold", lit))
+	ci.draw_rect(body, line, false, 3.0)
+	for k in 5:  # башенки со шпилями
+		var tx := body.position.x + body.size.x * k / 4.0
+		var sp := PackedVector2Array([Vector2(tx - 7, body.position.y), Vector2(tx + 7, body.position.y), Vector2(tx, body.position.y - hmax * 0.13)])
+		ci.draw_colored_polygon(sp, stone.lightened(0.05))
+		_outline(ci, sp, 2.0)
+	# башня с часами
+	var w := hmax * 0.19
+	var cx := base.x + hmax * 0.22
+	var h := hmax * 0.54
+	var shaft := Rect2(cx - w / 2, base.y - h, w, h)
+	ci.draw_rect(shaft, stone)
+	for k in 3:
+		ci.draw_line(Vector2(cx + (k - 1) * w * 0.26, base.y - 4), Vector2(cx + (k - 1) * w * 0.26, base.y - h + 6), stone.darkened(0.28), 3.0)
+	ci.draw_rect(shaft, line, false, 3.0)
+	var cap := Rect2(cx - w * 0.62, base.y - h - w * 1.1, w * 1.24, w * 1.1)
+	ci.draw_rect(cap, stone.lightened(0.08))
+	ci.draw_rect(cap, line, false, 3.0)
+	var cc := cap.get_center()
+	var cr := w * 0.43
+	ci.draw_circle(cc, cr + 3, GameTheme.g("copper"))
+	ci.draw_circle(cc, cr, GameTheme.c("paper_light"))
+	var a_min := t * TAU / 60.0
+	var a_hr := a_min / 12.0 + 1.7
+	ci.draw_line(cc, cc + Vector2(sin(a_hr), -cos(a_hr)) * cr * 0.55, GameTheme.c("ink"), 3.0)
+	ci.draw_line(cc, cc + Vector2(sin(a_min), -cos(a_min)) * cr * 0.85, GameTheme.c("ink"), 2.0)
+	var spire := PackedVector2Array([Vector2(cx - w * 0.6, cap.position.y), Vector2(cx - w * 0.3, cap.position.y - w * 0.5),
+		Vector2(cx, cap.position.y - w * 1.15), Vector2(cx + w * 0.3, cap.position.y - w * 0.5), Vector2(cx + w * 0.6, cap.position.y)])
+	ci.draw_colored_polygon(spire, GameTheme.f("c_teal").darkened(0.35))
+	_outline(ci, spire)
+	ci.draw_circle(Vector2(cx, cap.position.y - w * 1.15 - 5), 4.0, GameTheme.c("gold"))
+	# мост и автобус
+	var by := base.y - 12.0
+	ci.draw_rect(Rect2(r.position.x, by, r.size.x, 14), stone.darkened(0.3))
+	ci.draw_line(Vector2(r.position.x, by), Vector2(r.end.x, by), line, 3.0)
+	var bw := maxf(44.0, hmax * 0.2)
+	var bh := bw * 0.62
+	var bx := r.position.x + fposmod(t * 26.0, r.size.x + bw * 2.0) - bw
+	if bx >= r.position.x and bx + bw <= r.end.x:  # не вылезать за картинку (плитки тура)
+		var bus := Rect2(bx, by - bh - 4, bw, bh)
+		ci.draw_rect(bus, GameTheme.f("c_red"))
+		for j in 2:
+			for k in 4:
+				ci.draw_rect(Rect2(bx + bw * (0.07 + 0.23 * k), bus.position.y + bh * (0.12 + 0.44 * j), bw * 0.17, bh * 0.24), GameTheme.c("paper_light"))
+		ci.draw_rect(bus, line, false, 2.5)
+		for k in [0.22, 0.78]:
+			ci.draw_circle(Vector2(bx + bw * k, by - 4), bw * 0.09, line)
+
+
+## Небоскрёб уступами: основание, ярусы, шпиль; огни бегут вверх.
+static func _tower(ci: CanvasItem, base: Vector2, w: float, h: float, tiers: Array, t: float) -> void:
+	var y := base.y
+	for k in tiers.size():
+		var tw: float = w * float(tiers[k][0])
+		var th: float = h * float(tiers[k][1])
+		var rr := Rect2(base.x - tw / 2.0, y - th, tw, th)
+		ci.draw_rect(rr, GameTheme.g("glass").lightened(0.04 * k))
+		var cols := maxi(2, int(tw / 13.0))
+		var rows := maxi(1, int(th / 17.0))
+		for j in rows:
+			for i in cols:
+				var on := 0.25 + 0.6 * pow(0.5 + 0.5 * sin(t * 1.3 + i * 1.9 + j * 2.7 + k), 2.0)
+				ci.draw_rect(Rect2(rr.position.x + tw * (i + 0.28) / cols, rr.position.y + th * (j + 0.25) / rows, tw * 0.44 / cols, th * 0.5 / rows), GameTheme.g("copper_hi", on))
+		ci.draw_rect(rr, GameTheme.g("outline"), false, 3.0)
+		y -= th
+
+
+## Нью-Йорк: небоскрёб со шпилем в середине, башни по бокам, справа — статуя с факелом.
+static func _newyork(ci: CanvasItem, base: Vector2, hmax: float, t: float) -> void:
+	_tower(ci, base + Vector2(-hmax * 0.42, 0), hmax * 0.24, hmax * 0.6, [[1.0, 0.7], [0.7, 0.3]], t + 2.0)
+	_tower(ci, base + Vector2(hmax * 0.24, 0), hmax * 0.2, hmax * 0.46, [[1.0, 1.0]], t + 4.0)
+	_tower(ci, base + Vector2(-hmax * 0.08, 0), hmax * 0.32, hmax * 0.8, [[1.0, 0.42], [0.76, 0.34], [0.46, 0.16], [0.26, 0.08]], t)
+	var top := base + Vector2(-hmax * 0.08, -hmax * 0.8)
+	ci.draw_line(top, top + Vector2(0, -hmax * 0.17), GameTheme.g("outline"), 7.0)
+	ci.draw_line(top, top + Vector2(0, -hmax * 0.17), GameTheme.g("copper_hi"), 3.0)
+	ci.draw_circle(top + Vector2(0, -hmax * 0.17), 4.0, GameTheme.c("danger", 0.4 + 0.6 * pow(0.5 + 0.5 * sin(t * 3.0), 2.0)))
+	_statue(ci, base + Vector2(hmax * 0.52, 0), hmax * 0.52, t)
+
+
+## Статуя: ступенчатый пьедестал, складки платья, венец из лучей, поднятый факел.
+static func _statue(ci: CanvasItem, b: Vector2, h: float, t: float) -> void:
+	var line := GameTheme.g("outline")
+	var stone := GameTheme.f("skin2").darkened(0.25)
+	var green := GameTheme.f("c_teal").lightened(0.12)
+	for q in [[0.42, 0.0, 0.12], [0.28, 0.12, 0.26]]:
+		var rr := Rect2(b.x - h * float(q[0]) / 2.0, b.y - h * (float(q[1]) + float(q[2])), h * float(q[0]), h * float(q[2]))
+		ci.draw_rect(rr, stone)
+		ci.draw_rect(rr, line, false, 2.5)
+	var P := func(x: float, y: float) -> Vector2: return b + Vector2(x, -y) * h
+	var arm := PackedVector2Array([P.call(0.04, 0.68), P.call(0.13, 0.92), P.call(0.17, 0.90), P.call(0.09, 0.62)])
+	ci.draw_colored_polygon(arm, green)
+	_outline(ci, arm, 2.0)
+	var robe := PackedVector2Array([P.call(-0.12, 0.38), P.call(-0.09, 0.62), P.call(-0.05, 0.71), P.call(0.05, 0.71), P.call(0.09, 0.62), P.call(0.12, 0.38)])
+	ci.draw_colored_polygon(robe, green)
+	for k in [-0.05, 0.0, 0.05]:
+		ci.draw_line(P.call(k, 0.40), P.call(k * 0.6, 0.64), green.darkened(0.25), 2.0)
+	_outline(ci, robe, 2.0)
+	var head: Vector2 = P.call(0.0, 0.76)
+	for k in 5:
+		var d := Vector2.from_angle(-PI * (0.15 + 0.175 * k))
+		ci.draw_line(head, head + d * h * 0.12, line, 4.0)
+		ci.draw_line(head, head + d * h * 0.115, green, 2.0)
+	ci.draw_circle(head, h * 0.052 + 2, line)
+	ci.draw_circle(head, h * 0.052, green)
+	var fire: Vector2 = P.call(0.15, 0.95)
+	ci.draw_circle(fire, h * (0.09 + 0.01 * sin(t * 7.0)), GameTheme.c("gold", 0.3))
+	ci.draw_circle(fire, h * 0.045, GameTheme.c("gold"))
 
 
 ## Москва: зубчатая кремлёвская стена через весь кадр и Спасская башня с часами

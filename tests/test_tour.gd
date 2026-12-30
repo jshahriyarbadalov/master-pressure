@@ -31,13 +31,26 @@ func test_cities() -> bool:
 	check_eq(Tour.city_of(100), "istanbul", "заказ 101 — Стамбул")
 	check_eq(Tour.span("istanbul", 110), Vector2i(100, 110), "Стамбул — 10 заказов")
 	check_eq(Tour.chapters("istanbul", 110), Vector2i(10, 11), "Стамбул — глава 11")
-	check(Tour.get_city("moscow").get("soon", false), "Москва — скоро")
+	# города идут подряд, без дыр, по 10 заказов, и пак кончается вместе с последним
+	var levels: Array = JsonIo.read("res://levels/packs/proto.json")["levels"]
+	var at := 0
+	for c in Tour.CITIES:
+		if c.get("soon", false):
+			continue
+		check_eq(int(c["first"]), at, "%s начинается сразу после прошлого города" % c["id"])
+		at = int(c["end"])
+		check_eq(Tour.city_of(at - 1), String(c["id"]), "последний заказ — тоже %s" % c["id"])
+		if c["id"] != "baku":
+			check(Tour.price(c["id"]) > 0 and Tour.need(c["id"]) > 0, "%s: билет и порог" % c["id"])
+			for l in ["ru", "az", "tr", "en"]:
+				check(load("res://game/logic/order_texts.gd").new(l).data["ui"].has("city_" + String(c["id"])), "%s: название города %s" % [l, c["id"]])
+	check_eq(levels.size(), at, "в паке ровно заказы городов")
 	return ok()
 
 
 func test_istanbul_orders_have_pumps() -> bool:
 	var levels: Array = JsonIo.read("res://levels/packs/proto.json")["levels"]
-	check_eq(levels.size(), 110, "100 заказов Баку + 10 Стамбула")
+	check(levels.size() >= 110, "100 заказов Баку + 10 Стамбула")
 	for i in range(100, mini(110, levels.size())):
 		var lv = PressureLevel.from_dict(levels[i])
 		check(not lv.pumps.is_empty(), "заказ %d: есть насос" % (i + 1))
@@ -92,8 +105,15 @@ func test_tour_screen() -> bool:
 	check_eq(m.menu.tour_cards.size(), Tour.CITIES.size(), "карточка на каждый город")
 	check_eq(m.menu.tour_state("baku"), "here", "Баку — ты здесь")
 	check_eq(m.menu.tour_state("istanbul"), "need", "Стамбул — после 30 заказов")
-	check_eq(m.menu.tour_state("moscow"), "soon", "Москва — скоро")
-	check(m.menu.tour_cards[2].disabled, "Москву не нажать")
+	check_eq(m.menu.tour_state("moscow"), "need", "Москва — после 50 заказов")
+	for w in [720, 960, 1100]:  # телефон, планшет, раскладушка
+		m.menu.size = Vector2(w, 1280)
+		m.menu.open("tour")
+		var back: Button = m.menu._buttons.back()
+		for b in m.menu.tour_cards:
+			check(b.position.y + b.size.y <= back.position.y and b.position.x + b.size.x <= w, "ширина %d: %s не залезает на «Назад»" % [w, b.get_meta("city")])
+	m.menu.size = Vector2(720, 1280)
+	m.menu.open("tour")
 	for i in Tour.need("istanbul"):
 		m.done[i] = 1
 	m.money = 5000

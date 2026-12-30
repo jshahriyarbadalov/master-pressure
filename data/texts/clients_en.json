@@ -290,7 +290,6 @@
   "wallet": "wallet {money} {coin}",
   "call": "CALL #{n}",
   "stamp_done": "DONE",
-  "moves": "moves {moves}/{limit}",
   "hard_failed_detail": "The water's there, but {what}. Rearrange the pipes.",
   "measure": {
    "no_leaks": "leaks {v}",
@@ -348,7 +347,6 @@
   "btn_restart": "Restart",
   "btn_next": "Next",
   "status": "Pressure {h} − leaks {l}×{L} = {e} · taps {ok}/{t}",
-  "bonus_chip": "≤ {n} moves ×1.5",
   "btn_hint": "Hint",
   "bonus_lost": "the Master helped: no bonus",
   "btn_daily": "Daily order #{n}",
@@ -392,7 +390,8 @@
    "steel": "Steel",
    "sky": "Sky",
    "sand": "Sand",
-   "night": "Night"
+   "night": "Night",
+   "caspian": "Caspian"
   },
   "tut_tank": "This is the tank. Water comes from here.",
   "tut_tap": "This is the client's tap. Get the water here.",
@@ -404,25 +403,25 @@
   "tut_fix": "Rotate the pipe to close the leak.",
   "tut_loss": "Every pipe costs 1 pressure: {h} in the tank, {have} at the tap. Bends and junctions cost too.",
   "tut_loss_dial": "Water weakens on the way: every pipe, bend and junction costs pressure.",
-  "coach_bonus": "Finish in {n} moves to earn a ×1.5 bonus.",
+  "coach_bonus": "Every turn of a pipe is one move. Finish within {n} to earn a ×1.5 bonus.",
   "coach_hard": "The client's condition. The counter on the right must turn green, or the order won't count.",
   "coach_next": "Got it",
   "coach_skip": "Skip tutorial",
   "btn_tutorial": "Tutorial",
   "btn_challenge": "Challenge",
   "challenge_title": "Challenge a friend",
-  "challenge_sub": "The same order for you and your friend. Who needs fewer moves?",
+  "challenge_sub": "The same order for you and a friend. Beat them and get a part.",
   "challenge_new": "New challenge",
   "challenge_play": "Play a code",
-  "challenge_hint": "Friend's code, e.g. PP-7K3F2QX",
+  "challenge_hint": "Paste your friend's message or code",
   "challenge_bad": "Code has a typo — check the letters",
   "challenge_wait": "Preparing the order…",
-  "challenge_share": "Pipe Pressure — challenge {code} 🔧\n💧 my result: {m} moves (best path — {min})\nCan you beat it? Enter the code in «Challenge».",
+  "challenge_share": "Pipe Pressure — challenge {code} 🔧\n💧 my result: {m} moves (best path — {min})\nCan you beat it? Paste this message in the game: Friend's code or Challenge on the home screen. Beat me and you'll earn a tool part.",
   "challenge_stamp": "CHALLENGE {code}",
   "goal": "Water to every tap",
   "goal_cnt": "taps {ok}/{t}",
   "bonus_row": "×1.5 bonus: at most {n} moves",
-  "moves_cnt": "{moves}/{limit}",
+  "moves_cnt": "moves {moves}/{limit}",
   "cond": {
    "no_leaks": "No leaks",
    "max_tees": "At most {n} junctions",
@@ -451,7 +450,10 @@
    "Sabunchu",
    "Shikhov",
    "Oil Rocks",
-   "Balat"
+   "Balat",
+   "Arbat",
+   "Covent Garden",
+   "Brooklyn"
   ],
   "chapter_title": "Chapter {n} · {name}",
   "chapter_sub": "completed {d} of 10",
@@ -465,8 +467,7 @@
   "boss_stamp": "BOSS",
   "btn_winter": "New Year · {n}/7",
   "winter_title": "New Year orders",
-  "winter_sub": "Finish all 7 — «Frosty» water in the Workshop",
-  "winter_done": "All New Year orders done! «Frosty» water is in the Workshop",
+  "winter_sub": "Finish all 7 to get a snow globe for your shelf and Frosty water",
   "ice_tip": "Frozen pipe!\nThe first tap breaks the ice",
   "winter_tile": "Order {n}",
   "tile_daily_new": "new order",
@@ -481,6 +482,8 @@
   "city_baku": "Baku",
   "city_istanbul": "Istanbul",
   "city_moscow": "Moscow",
+  "city_london": "London",
+  "city_newyork": "New York",
   "tour_title": "World tour",
   "tour_ticket": "Ticket: {cost} {coin}",
   "tour_need": "After {n} orders in Baku",
@@ -489,9 +492,14 @@
   "tour_go": "Go",
   "tour_welcome": "Welcome to {city}!\n+{b} pressure after the pump",
   "tour_welcome_dial": "Welcome to {city}!\nThe pump here boosts pressure",
+  "tour_welcome_moscow": "Welcome to Moscow!\nThe pumps here are frozen: chip the ice first",
+  "tour_welcome_london": "Welcome to London!\nThere are plugs here: use them to close loose ends",
+  "tour_welcome_newyork": "Welcome to New York!\nYou'll need both pumps and plugs here",
   "tour_bought": "Ticket bought — let's fly!",
   "coach_pump": "Pump: water after it gets +{b} pressure. Route the network through the pump!",
   "coach_pump_dial": "The pump boosts pressure. Route the network through it!",
+  "coach_frozen_pump": "This pump is frozen and doesn't work. Tap it: the ice breaks and the pump boosts pressure.",
+  "coach_cap": "This is a plug. Turn it towards a loose pipe end and the water stops escaping.",
   "item_pump": "pump +{b}",
   "lang_title": "Language",
   "helper_name": "The Master",
@@ -509,6 +517,8 @@
    "ice": "This pipe is frozen. The first tap breaks the ice, then you can turn it.",
    "low_leak": "The tap has {have} of {need}. And there's a leak here: each one takes {l} from every tap. Close the end.",
    "low_leak_dial": "This tap has too little pressure. And there's a leak here: it takes water from every tap. Close the end.",
+   "low_cap": "Pressure is escaping through a leak. There's a plug next to it: turn it to the open end.",
+   "low_frozen": "Water runs through the pump, but it's frozen. Tap it to chip the ice.",
    "low_pump": "The tap has {have} of {need}. Run the water through the pump: it adds {b}.",
    "low_pump_dial": "This tap has too little pressure. Run the water through the pump to boost it.",
    "low_path": "The tap has {have} of {need}. Every pipe and bend costs pressure. Find a shorter way.",
@@ -526,7 +536,202 @@
   "pgs_restored": "Progress restored from the cloud",
   "set_scenes": "Scenes: {v}",
   "set_numbers": "Numbers on taps: {v}",
-  "shop_boards": "Background"
+  "shop_boards": "Board",
+  "rival_title": "Rival",
+  "rival_intro": "\"I'm Rauf, the best plumber in Baku. Every district here is mine. Try to be faster than me!\"",
+  "coach_rival": "Every turn of a pipe is one move. Rauf does this order in {r}. Use fewer and the bonus is yours.",
+  "rival_row": "Beat Rauf: ×1.5 bonus",
+  "rival_lost": "Rauf finished first",
+  "rival_won": "Rauf is behind! ×1.5 bonus",
+  "rival_beat_row": "You beat Rauf",
+  "rival_lost_row": "Rauf was faster",
+  "rival_taunts": [
+   "Rauf: \"Done already! Watch and learn.\"",
+   "Rauf: \"First again, am I?\"",
+   "Rauf: \"All done. Still turning pipes?\"",
+   "Rauf: \"My district, my pipes.\""
+  ],
+  "btn_tool": "Tools",
+  "shop_tools": "Tools",
+  "tools_title": "Tools",
+  "tools_pick": "Which one? One tool per order.",
+  "tool_pump": "Portable pump",
+  "tool_torch": "Blowtorch",
+  "tool_pump_text": "Put it on a straight pipe: water after it flows stronger.",
+  "tool_torch_text": "Melts the ice on one pipe without using a move.",
+  "tool_place_pump": "Tap a straight pipe",
+  "tool_place_torch": "Tap a frozen pipe",
+  "tool_got": "{name} is in your box!",
+  "tool_make": "Build: {n} parts",
+  "tool_have": "have: {n}",
+  "parts_have": "Parts: {n}",
+  "parts_hint": "Beat Rauf on a new order to get a part. Bosses give two.",
+  "parts_short": "Parts missing: {n}",
+  "row_part": "Part",
+  "coach_tool": "Your tools are here. Use one if you're stuck: it's spent only when you finish the order.",
+  "map_title": "Districts",
+  "map_sub": "{city}: yours {k} of {n}",
+  "map_hint": "Beat Rauf on {n} orders to win a district. Replay the ones you lost.",
+  "map_banner": "Your districts: {k} of {n}",
+  "map_mine": "yours",
+  "btn_map": "Districts",
+  "row_district": "{name} district",
+  "district_title": "The district is yours!",
+  "district_won": "{name} is yours now, +1 pump.\n{story}",
+  "city_title": "{city} is your city!",
+  "city_won": "Every district drinks your water. Rauf takes off his cap: \"You're the best. I'll remember that.\"\n+{n} {coin} and a pump in your box",
+  "week_board": "This week's ranking",
+  "week_points": "Points this week: {n}",
+  "week_hint": "New stars and the daily order give points. It all starts over on Sunday.",
+  "friend_row": "Beat your friend: ×1.5 bonus",
+  "friend_lost": "Your friend was faster",
+  "friend_won": "You beat your friend! ×1.5",
+  "friend_beat_row": "You beat your friend",
+  "friend_lost_row": "Your friend was faster",
+  "btn_story": "Story",
+  "story_start": "One morning the water in Baku was gone. Rauf the plumber says only he can turn it back on.",
+  "story_next": "Win one more district to find out what happens next",
+  "story": [
+   "A neighbour whispers: \"Rauf shut the water off himself. Pay him and you get it back.\"",
+   "A scrap of an old map turns up in a cellar: every pipe in Baku. The other pieces are out in the districts.",
+   "You know the handwriting on the map. It was drawn by the Master, your teacher.",
+   "Rauf calls: \"Hand over the map! Without it the city is mine.\" So he's afraid of it.",
+   "There's a photo on the back: the Master and a pupil in a red cap. It's Rauf!",
+   "Rauf admits it: \"He gave the keys to you, not me. So I shut everything off.\"",
+   "The Master sighs: \"Rauf was the best. But he rushed and left jobs half done.\"",
+   "The map is almost complete. It shows the main valve, far out at sea.",
+   "A long silence on the phone, then Rauf says: \"You can't open it alone. Take me with you.\"",
+   "The two of you opened the main valve together. Water is running all over Baku."
+  ],
+  "city_won_baku": "You opened the main valve together and water runs all over Baku. Rauf takes off his cap: \"The teacher was right about you.\"\n+{n} {coin}",
+  "district_won_plain": "{name} is yours now, +1 pump.",
+  "shop_gifts": "Shelf",
+  "gift_title": "A gift!",
+  "gift_empty": "A gift goes here",
+  "gift_goal": "Finish order {n}",
+  "shelf_goal": "Baku: {k} of {n}. Collect them all for the Caspian board",
+  "shelf_done": "The Baku shelf is full and the Caspian board is yours",
+  "shelf_full": "The Baku shelf is full! The Caspian board is waiting in the Workshop.",
+  "shop_by_gifts": "for gifts",
+  "boss_pay_gift": "Double pay and a gift for your shelf",
+  "gifts": [
+   "Armudu glass",
+   "Carpet",
+   "Model yacht",
+   "Medal",
+   "Pomegranate",
+   "Model towers",
+   "Ice skates",
+   "Toy train",
+   "Seashell",
+   "Oil derrick",
+   "Nazar charm",
+   "Matryoshka doll",
+   "Phone box",
+   "Yellow cab"
+  ],
+  "gift_lines": [
+   "Our tea is hot again. This is for you.",
+   "Woven by hand in Quba. I only give these to friends.",
+   "The real one won the regatta. This one is yours.",
+   "For saving the building. And my job.",
+   "The first fruit from the tree you saved.",
+   "The water reached the very top. Remember that.",
+   "The first lap was yours. So are the skates.",
+   "Trains running, tea hot. From the whole station!",
+   "Hold it to your ear: that's our pool.",
+   "Now they know your name out at sea too.",
+   "Hang it by the door: it stops bad luck and leaks.",
+   "There's one inside, and another inside that. Just like metro stations.",
+   "Ring me if the bridge gets stuck again.",
+   "Now anyone in this city will give you a ride."
+  ],
+  "btn_close": "Close",
+  "tool_take": "Use",
+  "tool_short": "{n} {coin} short. Earn more from new orders and the daily order.",
+  "tool_short_parts": "{n} more parts needed. You get them for beating Rauf.",
+  "coach_tool_new": "You have enough parts for a tool! Open Tools and build it, or buy one with coins.",
+  "icon_race": "Race",
+  "race_title": "Time race",
+  "race_bot": "One order",
+  "race_invite": "Invite a friend",
+  "race_code": "Friend's code",
+  "race_board": "Leaderboard",
+  "race_go": "Start",
+  "race_again": "Race again",
+  "race_friend": "Your friend",
+  "race_mine": "Your time",
+  "race_row": "Be faster than {name}",
+  "race_vs_bot": "{name}, a bot rated {r}, finishes this order in {t}. Be faster! Leaving the race counts as a loss.",
+  "race_vs_friend": "Your friend finished this order in {t}. Be faster! Leaving the race counts as a loss.",
+  "race_solo": "Finish the order as fast as you can, then send your friend the code. They get the same order and your time.",
+  "race_friend_done": "Your friend was faster. Finish and send a reply!",
+  "race_won": "You win!",
+  "race_lost": "Too slow",
+  "race_done": "Done!",
+  "race_won_line": "The client has water and your rival is still turning pipes.",
+  "race_lost_line": "Next time start at the tank and lead the water to the nearest tap.",
+  "race_solo_done": "Send your friend the code and see if they can beat it.",
+  "race_row_time": "Your time",
+  "race_row_rating": "Rating",
+  "race_row_rank": "New rank: {rank}",
+  "race_left": "Race abandoned: rating {d}",
+  "race_score": "Wins: {w} of {n}",
+  "race_next": "To {rank}: {d}",
+  "race_top": "This is the top rank",
+  "race_ladder": "Bots and their ratings",
+  "race_hint": "Bots get stronger left to right. Two parts for a new rank, a gift for winning five orders.",
+  "race_share": "Pipe Pressure — race {code} ⏱\n💧 I finished this order in {t}\nCan you beat it? Paste this message in the game: Friend's code, on the home screen or in Race.",
+  "race_ranks": [
+   "Trainee",
+   "Apprentice",
+   "Plumber",
+   "Master plumber",
+   "Chief engineer",
+   "Caspian legend"
+  ],
+  "race_bots": [
+   "Timur",
+   "Leyla",
+   "Elchin",
+   "Nigar",
+   "Farid",
+   "Gunel",
+   "Rauf",
+   "The Master"
+  ],
+  "race_rank_parts": "+{n} parts",
+  "winter_sub_done": "All done! The snow globe is on your shelf",
+  "winter_only": "This winter only",
+  "gift_globe": "Snow globe 2027",
+  "gift_globe_line": "Shake it and it snows in Baku.",
+  "gift_globe_from": "New Year orders\nWinter 2026–2027 only",
+  "gift_globe_goal": "Finish all 7 New Year orders by 14 January",
+  "gift_globe_more": "There's Frosty water in the Workshop too.",
+  "race_five": "Five orders",
+  "five_title": "Five orders",
+  "five_vs_bot": "{name}, a bot rated {r}, races beside you and finishes five orders in {t}. Get there first for a gift. Leaving counts as a loss.",
+  "five_vs_friend": "Your friend finished these five orders in {t}. Get there first for a gift. Leaving counts as a loss.",
+  "five_row": "Order {k} of 5 · {name}",
+  "five_done": "{k} of 5 done",
+  "five_share": "Pipe Pressure — five orders {code} ⏱\n💧 I finished all five in {t}\nCan you beat it? Paste this message in the game: Friend's code, on the home screen or in Race.",
+  "gift_cup": "Five Orders Cup",
+  "gift_cup_line": "Five orders in a row, and you came first!",
+  "gift_cup_from": "Five-order race",
+  "gift_cup_goal": "Win a five-order race",
+  "race_gift_parts": "Parts: {n}",
+  "race_gift_parts_line": "They come in handy: build a pump or a blowtorch from parts.",
+  "race_gift_tool_line": "It's in your box already. Save it for a hard order.",
+  "start_title": "Where do you start?",
+  "start_sub": "Your first 10 orders are in your city. Then the world.",
+  "start_done": "{city} is done! Next stop Baku: the world tour begins.\n+100 {coin}",
+  "tour_after_start": "After {city}",
+  "tour_home_free": "Your home city: free",
+  "rival_intro_start": "\"I'm Rauf, the best plumber in Baku. I came to see who's faster around here. Think you can beat me?\"",
+  "district_won_start": "{name}: your first district, +1 pump.\n{story}",
+  "gift_line_start": "I brought this from Baku. Go there: they need water even more.",
+  "home_daily": "Daily order",
+  "home_new": "New on the home screen: {list}"
  },
  "secret": {
   "master": {
@@ -620,6 +825,27 @@
    "place": "Sultanahmet, Basilica Cistern",
    "complaint": "The cistern is full, the square's fountains are silent. Old pump — help!",
    "thanks": "Medusa is smiling! You're the master of two seas.",
+   "theme": "marble"
+  },
+  {
+   "name": "Head of the Metro",
+   "place": "Komsomolskaya, palace station",
+   "complaint": "A station like a palace, but its pumps froze. Guests are coming!",
+   "thanks": "Doors opening. Next stop: glory!",
+   "theme": "marble"
+  },
+  {
+   "name": "Keeper of the bridge",
+   "place": "Thames, drawbridge",
+   "complaint": "The bridge won't lift: water leaks from the pipes. A ship waits!",
+   "thanks": "The bridge is up! The captain sounds his horn for you.",
+   "theme": "marble"
+  },
+  {
+   "name": "Skyscraper owner",
+   "place": "Midtown, hundredth floor",
+   "complaint": "A hundred floors! Without pumps, water stops at the tenth.",
+   "thanks": "Water on the roof! The whole city is at your feet.",
    "theme": "marble"
   }
  ],
@@ -1041,6 +1267,383 @@
    "complaint": "Not a drop at school, and a concert after lunch.",
    "thanks": "The kids will sing for you in three languages!",
    "theme": "school"
+  },
+  {
+   "id": "m01",
+   "name": "Granny Nyura",
+   "place": "Arbat, shared flat",
+   "complaint": "Minus thirty! The tap hums but gives no water.",
+   "thanks": "Sit down, dear, the pies are hot!",
+   "theme": "kitchen"
+  },
+  {
+   "id": "m02",
+   "name": "Lyova the painter",
+   "place": "Old Arbat, studio",
+   "complaint": "The paint froze and I can't rinse my brushes!",
+   "thanks": "I'll paint your portrait. Wrench included!",
+   "theme": "parquet"
+  },
+  {
+   "id": "m03",
+   "name": "Samovar Tea Room",
+   "place": "Kitay-gorod, tea room",
+   "complaint": "A forty-cup samovar, and it's empty.",
+   "thanks": "Tea and bagels are on us!",
+   "theme": "cafe"
+  },
+  {
+   "id": "m04",
+   "name": "Stepan, bathhouse",
+   "place": "Presnya, steam bath",
+   "complaint": "The steam is ready but the buckets are dry!",
+   "thanks": "Enjoy the steam, no queue for you!",
+   "theme": "marble"
+  },
+  {
+   "id": "m05",
+   "name": "Vera, train driver",
+   "place": "Komsomolskaya, depot",
+   "complaint": "The depot is frosted over, no water for trains.",
+   "thanks": "Ride in my cab to the last stop!",
+   "theme": "garage"
+  },
+  {
+   "id": "m06",
+   "name": "Anna the ballerina",
+   "place": "Tverskaya, theatre",
+   "complaint": "Curtain in an hour and the shower is frozen.",
+   "thanks": "A front-row seat is yours!",
+   "theme": "carpet"
+  },
+  {
+   "id": "m07",
+   "name": "Professor Belov",
+   "place": "Sparrow Hills, laboratory",
+   "complaint": "The frost experiment worked: it all froze.",
+   "thanks": "You'll be named in my paper!",
+   "theme": "school"
+  },
+  {
+   "id": "m08",
+   "name": "Timur the gardener",
+   "place": "Zaryadye, glasshouse",
+   "complaint": "Frost outside, and the palms need a drink.",
+   "thanks": "Have a lemon. In winter, off the tree!",
+   "theme": "garden"
+  },
+  {
+   "id": "m09",
+   "name": "Olya from the rink",
+   "place": "Sokolniki, ice rink",
+   "complaint": "We have ice but no water to make more!",
+   "thanks": "Skate free all winter!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "l01",
+   "name": "Mrs Higgins",
+   "place": "Notting Hill, pink house",
+   "complaint": "Five o'clock and the kettle is empty. Disaster!",
+   "thanks": "Tea with milk and a scone for you!",
+   "theme": "kitchen"
+  },
+  {
+   "id": "l02",
+   "name": "Tom the bus driver",
+   "place": "Camden, bus garage",
+   "complaint": "The bus is red, but you can't tell under the mud.",
+   "thanks": "Ride the top deck for free!",
+   "theme": "garage"
+  },
+  {
+   "id": "l03",
+   "name": "The Old Anchor",
+   "place": "Greenwich, pub",
+   "complaint": "Can't wash the glasses and kick-off is in an hour.",
+   "thanks": "Fish and chips on the house!",
+   "theme": "cafe"
+  },
+  {
+   "id": "l04",
+   "name": "Rose the gardener",
+   "place": "Kew, glasshouse",
+   "complaint": "The orchids wilt while water spills away.",
+   "thanks": "I'll name a new rose after you!",
+   "theme": "garden"
+  },
+  {
+   "id": "l05",
+   "name": "Edward the tailor",
+   "place": "Mayfair, tailor's shop",
+   "complaint": "No steam in the iron and the groom is here.",
+   "thanks": "I'll sew you a vest with a wrench pocket!",
+   "theme": "carpet"
+  },
+  {
+   "id": "l06",
+   "name": "Professor Knight",
+   "place": "Bloomsbury, library",
+   "complaint": "There's dripping in the reading room. Shh! Hear it?",
+   "thanks": "Silence! The best sound in the world.",
+   "theme": "school"
+  },
+  {
+   "id": "l07",
+   "name": "Grace the fishmonger",
+   "place": "Southwark, market",
+   "complaint": "Can't rinse the fish, ice is melting, queue's long!",
+   "thanks": "The best cut is yours!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "l08",
+   "name": "Jack the drummer",
+   "place": "Soho, studio",
+   "complaint": "Neighbours say the pipes are louder than my drums!",
+   "thanks": "I'll play the next song for you!",
+   "theme": "parquet"
+  },
+  {
+   "id": "l09",
+   "name": "Detective Finch",
+   "place": "Westminster, office",
+   "complaint": "The water has vanished. One clue: a single drop.",
+   "thanks": "Case closed. Brilliant work!",
+   "theme": "marble"
+  },
+  {
+   "id": "n01",
+   "name": "Mrs Lopez",
+   "place": "Brooklyn, fifth floor",
+   "complaint": "The lift won't go up. Neither will the water!",
+   "thanks": "Have an empanada, hero!",
+   "theme": "kitchen"
+  },
+  {
+   "id": "n02",
+   "name": "Tony, pizza maker",
+   "place": "Little Italy, pizzeria",
+   "complaint": "Dough without water is just flour!",
+   "thanks": "A slice the size of a manhole is yours!",
+   "theme": "cafe"
+  },
+  {
+   "id": "n03",
+   "name": "Singh, cab driver",
+   "place": "Queens, cab garage",
+   "complaint": "My yellow cab has turned grey. No water to wash!",
+   "thanks": "Free ride. Even in a traffic jam!",
+   "theme": "garage"
+  },
+  {
+   "id": "n04",
+   "name": "Ben, sax player",
+   "place": "Harlem, jazz club",
+   "complaint": "The tap drips, and always off the beat!",
+   "thanks": "This encore is for you!",
+   "theme": "carpet"
+  },
+  {
+   "id": "n05",
+   "name": "Kate the runner",
+   "place": "Central Park, fountain",
+   "complaint": "The marathon is on and the fountains are dry.",
+   "thanks": "Finish line! The medal is yours.",
+   "theme": "garden"
+  },
+  {
+   "id": "n06",
+   "name": "June the actress",
+   "place": "Broadway, dressing room",
+   "complaint": "Curtain in an hour and I can't wash this off!",
+   "thanks": "A box seat is yours!",
+   "theme": "parquet"
+  },
+  {
+   "id": "n07",
+   "name": "Mike the firefighter",
+   "place": "Chelsea, firehouse",
+   "complaint": "Firefighters with no water? Help us out!",
+   "thanks": "We'll take you for a ride, siren on!",
+   "theme": "marble"
+  },
+  {
+   "id": "n08",
+   "name": "Mei, rooftop farmer",
+   "place": "Chinatown, rooftop",
+   "complaint": "My rooftop garden is drying in the sun.",
+   "thanks": "The first cucumber goes to you!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "n09",
+   "name": "Zoya, programmer",
+   "place": "Manhattan, fortieth floor",
+   "complaint": "No coffee, empty cooler, and we ship today!",
+   "thanks": "You're faster than our server!",
+   "theme": "school"
   }
- ]
+ ],
+ "starts": {
+  "istanbul": [
+   {
+    "complaint": "Laundry in the tub and a dry tap. Can you help?",
+    "thanks": "Golden hands! I'll call again."
+   },
+   {
+    "complaint": "First kettle of the day and no water!",
+    "thanks": "Tea is ready. Take the window seat!"
+   },
+   {
+    "complaint": "The marble is warm but no water comes.",
+    "thanks": "Now that's a hammam!"
+   },
+   {
+    "complaint": "The oven is hot but the dough is dry. Help!",
+    "thanks": "Have a simit, still hot!"
+   },
+   {
+    "complaint": "Good catch, but nothing to wash it with.",
+    "thanks": "Even the gulls are clapping!"
+   },
+   {
+    "complaint": "Tea spilled on a carpet. I need water!",
+    "thanks": "The pattern looks new again!"
+   },
+   {
+    "complaint": "I open in an hour and the sink is dry.",
+    "thanks": "The first coffee is yours!"
+   },
+   {
+    "complaint": "The roses are thirsty and the hose is silent.",
+    "thanks": "The garden breathes again. Thanks!"
+   },
+   {
+    "complaint": "Kids covered in paint and nowhere to wash!",
+    "thanks": "A clean class. Top marks for you!"
+   }
+  ],
+  "moscow": [
+   {
+    "complaint": "I wanted to make soup, but the tap is silent.",
+    "thanks": "Soup's ready! The first bowl is yours."
+   },
+   {
+    "complaint": "Watercolour without water is just dust!",
+    "thanks": "The sky came out right, thanks to you!"
+   },
+   {
+    "complaint": "Guests are seated and the kettle's still empty.",
+    "thanks": "It's boiling! Pour yourself a cup."
+   },
+   {
+    "complaint": "No water to soak the birch twigs!",
+    "thanks": "Now that is pressure!"
+   },
+   {
+    "complaint": "Out of tea in the cab, and it's a long shift.",
+    "thanks": "Right on schedule! Thank you."
+   },
+   {
+    "complaint": "Not a drop in the shower after rehearsal.",
+    "thanks": "Light water, light steps!"
+   },
+   {
+    "complaint": "The flask is empty and the test has begun!",
+    "thanks": "The formula holds: plumber plus water."
+   },
+   {
+    "complaint": "The watering can is empty, seedlings wait.",
+    "thanks": "Cucumbers for you by spring!"
+   },
+   {
+    "complaint": "I can sharpen skates but not rinse them!",
+    "thanks": "They shine! Come skate with us."
+   }
+  ],
+  "london": [
+   {
+    "complaint": "Dear, the dishes have been in the sink all day!",
+    "thanks": "Lovely! Biscuits are on the table."
+   },
+   {
+    "complaint": "The windscreen is dusty and I leave soon.",
+    "thanks": "I can see the road! Hop on."
+   },
+   {
+    "complaint": "The sink is dry and folk are at the door.",
+    "thanks": "Pouring you a lemonade. Sit down!"
+   },
+   {
+    "complaint": "Empty watering can, and the roses are waiting.",
+    "thanks": "Look, they've perked up already!"
+   },
+   {
+    "complaint": "Nothing to steam the cloth with. Help, sir!",
+    "thanks": "Flawless. Just like my stitching."
+   },
+   {
+    "complaint": "I have ink but no water for tea.",
+    "thanks": "The chapter is finished. Thank you!"
+   },
+   {
+    "complaint": "Can't wash the stall and the market is open!",
+    "thanks": "Spotless! Have a lemon."
+   },
+   {
+    "complaint": "Empty kettle, and we rehearse till midnight.",
+    "thanks": "Ba-dum-tss! That was for you."
+   },
+   {
+    "complaint": "I need tea to think, and there's no water.",
+    "thanks": "Now the thoughts are flowing!"
+   }
+  ],
+  "newyork": [
+   {
+    "complaint": "Dishes since yesterday and a dry tap!",
+    "thanks": "You're an angel! Come for dinner."
+   },
+   {
+    "complaint": "The oven is ready but I can't mix the dough!",
+    "thanks": "First pizza of the shift is yours!"
+   },
+   {
+    "complaint": "Dirty windows, my riders can't see the city.",
+    "thanks": "Hop in! I'll show you around."
+   },
+   {
+    "complaint": "My throat is dry and the tap is drier.",
+    "thanks": "Hear that? Now it swings!"
+   },
+   {
+    "complaint": "Morning run, and the fountain is silent.",
+    "thanks": "One more lap! Thanks, chief."
+   },
+   {
+    "complaint": "I've lost my voice and can't make tea.",
+    "thanks": "Mi-mi-mi! My voice is back!"
+   },
+   {
+    "complaint": "No water to wash the truck. What a shame!",
+    "thanks": "It shines! High five."
+   },
+   {
+    "complaint": "I planted seeds but can't water them.",
+    "thanks": "I can see a sprout already!"
+   },
+   {
+    "complaint": "It would be a good morning, if I had coffee.",
+    "thanks": "Coffee works. So does the code!"
+   }
+  ]
+ },
+ "start_boss": {
+  "name": "Business centre director",
+  "place": "Downtown, business centre",
+  "complaint": "The whole centre is dry and a delegation is due in an hour. I need the best.",
+  "thanks": "The delegation is happy. You saved my reputation!",
+  "theme": "marble"
+ }
 }

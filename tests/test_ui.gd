@@ -110,8 +110,8 @@ func test_undo_and_reset() -> bool:
 func test_pack_and_progress() -> bool:
 	var m := _make()
 	m.save_path = "user://test_progress.json"
-	check_eq(m.levels.size(), 110, "загружен пак: 10 глав Баку + Стамбул")
-	check_eq(m.boss_count(), 11, "11 боссов — 11 золотых вентилей")
+	check_eq(m.levels.size(), load("res://game/logic/tour.gd").CITIES.back()["end"], "загружен пак: 10 глав Баку и все города тура")
+	check_eq(m.boss_count(), m.levels.size() / 10, "золотой вентиль у каждого босса")
 	# размеры не убывают; босс (каждый 10-й) может быть больше следующих заказов
 	var last := 0
 	for i in mini(m.levels.size(), 70):  # 71–100: поле уже максимальное, порядок задаёт кривую сложности (T-70)
@@ -278,13 +278,20 @@ func test_menu_flow() -> bool:
 	var menu = m.menu
 	menu.open("home")
 	check(menu.visible, "меню открыто")
-	# T-63: шестерёнка, заказ дня, карточка прогресса, «Продолжить», Мастерская, Вызов, Заказы
-	check_eq(menu._buttons.size(), 7, "на главном 7 элементов")
+	# T-107: у новичка на главной только главное
+	check_eq(menu.home_icons.map(func(b): return String(b.get_meta("caption", ""))), ["Код друга", "Заказы"], "новичок: код друга и заказы")
+	check(menu._buttons.size() == 5 and menu.home_map == null, "и ничего лишнего: %d" % menu._buttons.size())
+	for k in range(100, 110):  # десять сделанных заказов в другом городе: открыто всё
+		m.done[k] = 1
+	menu.open("home")
+	# T-63: шестерёнка, заказ дня, карточка прогресса, «Продолжить», Мастерская, Вызов, Гонка, Заказы
+	check_eq(menu._buttons.size(), 8, "на главном 8 элементов")
 	var texts: Array = menu._buttons.map(func(b): return b.text)
 	check(texts.any(func(t): return t.begins_with("Заказ дня №")), "есть плитка заказа дня")
 	check(texts.has("Продолжить"), "есть «Продолжить» (T-51: без номера заказа)")
 	var caps: Array = menu.home_icons.map(func(b): return String(b.get_meta("caption", "")))
-	check_eq(caps, ["Мастерская", "Вызов", "Заказы"], "нижний ряд — квадратные иконки с подписями")
+	check_eq(caps, ["Мастерская", "Вызов", "Гонка", "Заказы"], "нижний ряд — квадратные иконки с подписями")
+	m.done = {}
 	# открыт только первый заказ
 	menu.open("orders")
 	check_eq(menu._tiles.size(), 11, "первая глава — «0 · Обучение» и 10 заказов")
@@ -450,7 +457,7 @@ func test_workshop() -> bool:
 	m.look = {"pipe": "copper", "water": "blue"}
 	m.money = 100
 	m.menu.open("shop")
-	for tab in [["pipe", 8], ["water", 9], ["board", 4]]:
+	for tab in [["pipe", 8], ["water", 9], ["board", 5]]:
 		m.menu.open_shop_tab(tab[0])
 		check_eq(m.menu._tiles.size(), tab[1], "товаров на вкладке " + tab[0])
 		for t in m.menu._tiles:
@@ -707,8 +714,10 @@ func test_winter_event_flow() -> bool:
 	var m := _make()
 	m.popup_delay = 0.0
 	Winter.force = 1
+	for k in range(100, 110):
+		m.done[k] = 1
 	m.menu.open("home")
-	check_eq(m.menu._buttons.size(), 8, "на главном +1 плитка события")
+	check_eq(m.menu._buttons.size(), 9, "на главном +1 плитка события")
 	check(m.menu._buttons.any(func(b): return b.text.begins_with("Новый год")), "плитка «Новый год 0/7»")
 	m.menu.open("winter_orders")
 	check_eq(m.menu._tiles.size(), 7, "экран события: 7 заказов")
@@ -740,6 +749,8 @@ func test_home_layout() -> bool:
 	var Winter = load("res://game/logic/winter.gd")
 	var UiStyle = load("res://game/ui/ui_style.gd")
 	var m := _make()
+	for k in range(100, 110):
+		m.done[k] = 1
 	for ev in [-1, 1]:
 		Winter.force = ev
 		for lang in ["ru", "az", "tr", "en"]:

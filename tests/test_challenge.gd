@@ -56,7 +56,7 @@ func test_challenge_in_game() -> bool:
 	check(scene.won, "вызов выполнен")
 	check_eq(scene.btn_next.text, "Поделиться", "после победы — «Поделиться»")
 	var txt: String = scene.share_challenge()
-	check(txt.contains(code) and txt.contains("поворотов"), "в тексте код и результат: " + txt)
+	check(txt.contains(code) and txt.contains("ходов"), "в тексте код и результат: " + txt)
 	scene.menu.open("challenge")
 	check(scene.menu.code_edit != null and scene.menu._buttons.size() == 3, "экран вызова: новый, код, назад")
 	scene.queue_free()

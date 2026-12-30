@@ -290,7 +290,6 @@
   "wallet": "cüzdan {money} {coin}",
   "call": "ÇAĞRI #{n}",
   "stamp_done": "TAMAM",
-  "moves": "hamle {moves}/{limit}",
   "hard_failed_detail": "Su ulaştı, ama {what}. Boruları değiştir.",
   "measure": {
    "no_leaks": "sızıntı {v}",
@@ -348,7 +347,6 @@
   "btn_restart": "Baştan",
   "btn_next": "Sonraki",
   "status": "Basınç {h} − sızıntı {l}×{L} = {e} · musluklar {ok}/{t}",
-  "bonus_chip": "≤ {n} hamle ×1,5",
   "btn_hint": "İpucu",
   "bonus_lost": "usta yardım etti: ödül yok",
   "btn_daily": "Günün siparişi #{n}",
@@ -392,7 +390,8 @@
    "steel": "Çelik",
    "sky": "Gökyüzü",
    "sand": "Kum",
-   "night": "Gece"
+   "night": "Gece",
+   "caspian": "Hazar"
   },
   "tut_tank": "Bu depo. Su buradan geliyor.",
   "tut_tap": "Bu müşterinin musluğu. Suyu buraya ulaştırmak gerekiyor.",
@@ -404,25 +403,25 @@
   "tut_fix": "Sızıntıyı kapatmak için boruyu döndür.",
   "tut_loss": "Her boru basınçtan 1 götürür: depoda {h}, muslukta {have}. Dirsekler ve T parçaları da götürür.",
   "tut_loss_dial": "Su yolda zayıflar: her boru, dirsek ve T parçası basıncı düşürür.",
-  "coach_bonus": "{n} hamleye sığ — ×1,5 ödül kazan.",
+  "coach_bonus": "Boruyu her çevirişin bir hamle. {n} hamleye sığ ve ×1,5 ödül kazan.",
   "coach_hard": "Müşterinin şartı. Sağdaki sayaç yeşil olmalı, yoksa sipariş sayılmaz.",
   "coach_next": "Anladım",
   "coach_skip": "Eğitimi geç",
   "btn_tutorial": "Eğitim",
   "btn_challenge": "Arkadaşa meydan oku",
   "challenge_title": "Arkadaşa meydan oku",
-  "challenge_sub": "Sende ve arkadaşında aynı sipariş. Kim daha az hamle yapacak?",
+  "challenge_sub": "Sende ve arkadaşında aynı sipariş. Onu geçersen bir parça kazanırsın.",
   "challenge_new": "Yeni meydan okuma",
   "challenge_play": "Kodla oyna",
-  "challenge_hint": "Arkadaşının kodu, örneğin PP-7K3F2QX",
+  "challenge_hint": "Arkadaşının mesajını ya da kodu yapıştır",
   "challenge_bad": "Kodda hata var — harfleri kontrol et",
   "challenge_wait": "Sipariş hazırlanıyor…",
-  "challenge_share": "Pipe Pressure — meydan okuma {code} 🔧\n💧 sonucum: {m} hamle (en iyi yol — {min})\nDaha hızlısını yapabilir misin? Kodu “Arkadaşa meydan oku”ya yaz.",
+  "challenge_share": "Pipe Pressure — meydan okuma {code} 🔧\n💧 sonucum: {m} hamle (en iyi yol — {min})\nDaha az hamleyle yapabilir misin? Bu mesajı oyuna yapıştır: ana ekranda “Arkadaşın kodu” veya “Meydan oku”. Beni geçersen aletin için bir parça kazanırsın.",
   "challenge_stamp": "MEYDAN OKUMA {code}",
   "goal": "Su bütün musluklara",
   "goal_cnt": "musluklar {ok}/{t}",
   "bonus_row": "×1,5 ödül: en fazla {n} hamle",
-  "moves_cnt": "{moves}/{limit}",
+  "moves_cnt": "hamle {moves}/{limit}",
   "cond": {
    "no_leaks": "Sızıntı olmasın",
    "max_tees": "En fazla {n} T parçası",
@@ -451,7 +450,10 @@
    "Sabunçu",
    "Şıhov",
    "Neft Taşları",
-   "Balat"
+   "Balat",
+   "Arbat",
+   "Covent Garden",
+   "Brooklyn"
   ],
   "chapter_title": "Bölüm {n} · {name}",
   "chapter_sub": "10'dan {d} tamam",
@@ -465,8 +467,7 @@
   "boss_stamp": "PATRON",
   "btn_winter": "Yeni yıl · {n}/7",
   "winter_title": "Yeni yıl siparişleri",
-  "winter_sub": "7'sini de tamamla — “Ayaz” suyu Atölyede",
-  "winter_done": "Bütün yeni yıl siparişleri! “Ayaz” suyu — Atölyede",
+  "winter_sub": "7'sini de bitir: rafına kar küresi ve «Ayaz» suyu senin",
   "ice_tip": "Boru buz tuttu!\nİlk dokunuş buzu kırar",
   "winter_tile": "Sipariş {n}",
   "tile_daily_new": "yeni sipariş",
@@ -481,6 +482,8 @@
   "city_baku": "Bakü",
   "city_istanbul": "İstanbul",
   "city_moscow": "Moskova",
+  "city_london": "Londra",
+  "city_newyork": "New York",
   "tour_title": "Dünya turu",
   "tour_ticket": "Bilet: {cost} {coin}",
   "tour_need": "Bakü'de {n} siparişten sonra",
@@ -489,9 +492,14 @@
   "tour_go": "Git",
   "tour_welcome": "Hoş geldin: {city}!\nPompadan sonra basınç +{b}",
   "tour_welcome_dial": "Hoş geldin: {city}!\nBurada pompa basıncı artırır",
+  "tour_welcome_moscow": "Moskova'ya hoş geldin!\nPompalar burada donmuş: önce buzu kır",
+  "tour_welcome_london": "Londra'ya hoş geldin!\nBurada tapalar var: fazla uçları onlarla kapat",
+  "tour_welcome_newyork": "New York'a hoş geldin!\nBurada hem pompalar hem tapalar işine yarayacak",
   "tour_bought": "Bilet alındı — uçuyoruz!",
   "coach_pump": "Pompa: ondan sonra suyun basıncı +{b} artar. Tesisatı pompadan geçir!",
   "coach_pump_dial": "Pompa basıncı artırır. Tesisatı ondan geçir!",
+  "coach_frozen_pump": "Pompa buz içinde ve çalışmıyor. Dokun: buz kırılır, pompa basıncı artırır.",
+  "coach_cap": "Bu bir tapa. Onu borunun fazla ucuna çevir, su artık kaçmaz.",
   "item_pump": "pompa +{b}",
   "lang_title": "Dil",
   "helper_name": "Usta",
@@ -509,6 +517,8 @@
    "ice": "Bu boru buz tuttu. İlk dokunuş buzu kırar, sonra döndürebilirsin.",
    "low_leak": "Muslukta {have} var, {need} gerekiyor. Burada sızıntı var: her biri bütün musluklardan {l} götürür. Ucu kapat.",
    "low_leak_dial": "Muslukta basınç az. Burada sızıntı var: bütün musluklardan su götürüyor. Ucu kapat.",
+   "low_cap": "Basınç sızıntıya gidiyor. Yanında tapa var: onu açık uca çevir.",
+   "low_frozen": "Su pompadan geçiyor ama pompa donmuş. Buzu kırmak için ona dokun.",
    "low_pump": "Muslukta {have} var, {need} gerekiyor. Suyu pompadan geçir — {b} ekler.",
    "low_pump_dial": "Muslukta basınç az. Suyu pompadan geçir — basıncı artırır.",
    "low_path": "Muslukta {have} var, {need} gerekiyor. Her boru ve dirsek basıncı düşürür. Daha kısa bir yol bul.",
@@ -526,7 +536,202 @@
   "pgs_restored": "İlerleme buluttan geri yüklendi",
   "set_scenes": "Sahneler: {v}",
   "set_numbers": "Musluklarda sayılar: {v}",
-  "shop_boards": "Arka plan"
+  "shop_boards": "Zemin",
+  "rival_title": "Rakip",
+  "rival_intro": "«Ben Rauf, Bakü'nün en iyi ustasıyım. Bütün mahalleler benim. Hadi, benden hızlı çöz!»",
+  "coach_rival": "Boruyu her çevirişin bir hamle. Rauf bu siparişi {r} hamlede bitirir. Daha az hamleyle bitir, ödül senin.",
+  "rival_row": "Rauf'u geç: ödül ×1,5",
+  "rival_lost": "Rauf önce bitirdi",
+  "rival_won": "Rauf geride kaldı! Ödül ×1,5",
+  "rival_beat_row": "Rauf'u geçtin",
+  "rival_lost_row": "Rauf daha hızlıydı",
+  "rival_taunts": [
+   "Rauf: «Ben bitirdim bile! Öğren.»",
+   "Rauf: «Yine ben mi birinciyim?»",
+   "Rauf: «Tamam. Sen hâlâ çeviriyor musun?»",
+   "Rauf: «Benim mahallem, benim borularım.»"
+  ],
+  "btn_tool": "Alet",
+  "shop_tools": "Aletler",
+  "tools_title": "Aletler",
+  "tools_pick": "Hangisini alıyorsun? Bir siparişe bir alet.",
+  "tool_pump": "Taşınabilir pompa",
+  "tool_torch": "Pürmüz",
+  "tool_pump_text": "Düz boruya koy: ondan sonra su daha güçlü akar.",
+  "tool_torch_text": "Bir borudaki buzu eritir. Hamle sayılmaz.",
+  "tool_place_pump": "Düz bir boruya dokun",
+  "tool_place_torch": "Buzlu boruya dokun",
+  "tool_got": "{name} kutuda!",
+  "tool_make": "Topla: {n} parça",
+  "tool_have": "var: {n}",
+  "parts_have": "Parçalar: {n}",
+  "parts_hint": "Yeni siparişte Rauf'u geç, bir parça kazan. Patron için iki.",
+  "parts_short": "Eksik parça: {n}",
+  "row_part": "Parça",
+  "coach_tool": "Aletlerin burada. Sipariş zorsa birini kullan: sadece çözünce harcanır.",
+  "map_title": "Mahalleler",
+  "map_sub": "{city}: senin {k} / {n}",
+  "map_hint": "Mahallede Rauf'u {n} kez geç, mahalle senin. Kaybettiysen tekrar oyna.",
+  "map_banner": "Mahallelerin: {k} / {n}",
+  "map_mine": "senin mahallen",
+  "btn_map": "Mahalleler",
+  "row_district": "«{name}» mahallesi",
+  "district_title": "Mahalle senin!",
+  "district_won": "{name} artık senin, +1 pompa.\n{story}",
+  "city_title": "{city} senin şehrin!",
+  "city_won": "Bütün mahalleler senin suyunu içiyor. Rauf şapkasını çıkarıyor: «En iyi usta sensin. Unutmam.»\n+{n} {coin} ve kutuda bir pompa",
+  "week_board": "Haftanın tablosu",
+  "week_points": "Haftanın puanı: {n}",
+  "week_hint": "Puan yeni yıldızlardan ve günün siparişinden gelir. Pazar günü her şey sıfırlanır.",
+  "friend_row": "Arkadaşını geç: ödül ×1,5",
+  "friend_lost": "Arkadaşın daha hızlıydı",
+  "friend_won": "Arkadaşın geride kaldı! Ödül ×1,5",
+  "friend_beat_row": "Arkadaşını geçtin",
+  "friend_lost_row": "Arkadaşın daha hızlıydı",
+  "btn_story": "Hikâye",
+  "story_start": "Bir sabah Bakü'de su kesildi. Usta Rauf, muslukları yalnız kendisinin açabileceğini söylüyor.",
+  "story_next": "Devamını öğrenmek için bir mahalle daha al",
+  "story": [
+   "Komşu fısıldıyor: «Suyu Rauf kendisi kesti. Ona para verenin suyu var».",
+   "Bodrumda eski bir haritanın parçası bulundu: Bakü'nün bütün boruları. Diğer parçalar mahallelerde.",
+   "Haritadaki el yazısı tanıdık: onu Usta, senin öğretmenin çizmiş.",
+   "Rauf arıyor: «Haritayı ver! O olmadan şehir benim». Demek ondan korkuyor.",
+   "Parçanın arkasında bir fotoğraf var: Usta ve kırmızı şapkalı çırağı. Bu Rauf!",
+   "Rauf itiraf etti: «Anahtarları bana değil, sana verdi. Ben de her şeyi kapattım».",
+   "Usta iç çekiyor: «Rauf en iyisiydi. Ama acele eder, işleri yarım bırakırdı».",
+   "Harita neredeyse tamam. Üzerinde ana vana işaretli, denizin açıklarında.",
+   "Rauf telefonda uzun süre susuyor, sonra: «Onu tek başına açamazsın. Beni de al».",
+   "Ana vanayı birlikte açtınız. Su bütün Bakü'ye aktı."
+  ],
+  "city_won_baku": "Ana vanayı birlikte açtınız, su bütün Bakü'ye aktı. Rauf şapkasını çıkarıyor: «Öğretmen senin hakkında haklıymış».\n+{n} {coin}",
+  "district_won_plain": "{name} artık senin, +1 pompa.",
+  "shop_gifts": "Raf",
+  "gift_title": "Hediye!",
+  "gift_empty": "Buraya hediye gelecek",
+  "gift_goal": "{n} numaralı siparişi bitir",
+  "shelf_goal": "Bakü: {k} / {n}. Hepsini topla, «Hazar» zeminini al",
+  "shelf_done": "Bakü rafı dolu, «Hazar» zemini senin",
+  "shelf_full": "Bakü rafı doldu! Atölyede «Hazar» zemini seni bekliyor.",
+  "shop_by_gifts": "hediyelerle",
+  "boss_pay_gift": "Ödeme ×2 ve rafa bir hediye",
+  "gifts": [
+   "Armudu bardak",
+   "Halı",
+   "Yat maketi",
+   "Madalya",
+   "Nar",
+   "Kulelerin maketi",
+   "Paten",
+   "Oyuncak tren",
+   "Deniz kabuğu",
+   "Petrol kulesi",
+   "Nazar boncuğu",
+   "Matruşka",
+   "Telefon kulübesi",
+   "Sarı taksi"
+  ],
+  "gift_lines": [
+   "Çayımız yine sıcak. Bu senin için.",
+   "Quba'da elde dokundu. Sadece dostlara veririm.",
+   "Gerçeği yarışı kazandı. Bu da senin.",
+   "Binayı kurtardığın için. Koltuğumu da.",
+   "Kurtardığın ağacın ilk meyvesi.",
+   "Su en tepeye ulaştı. Bunu unutma.",
+   "İlk tur senindi. Patenler de senin.",
+   "Trenler çalışıyor, çay sıcak. Bütün gardan!",
+   "Kulağına tut: bu bizim havuzun sesi.",
+   "Artık adını denizde de biliyorlar.",
+   "Girişe as: nazardan da korur, sızıntıdan da.",
+   "İçinde bir tane daha var, sonra bir tane daha. Tıpkı metro istasyonları gibi.",
+   "Köprü yine kalkmazsa ara.",
+   "Artık bu şehirde seni herkes bırakır."
+  ],
+  "btn_close": "Kapat",
+  "tool_take": "Al",
+  "tool_short": "{n} {coin} eksik. Yeni siparişler ve günün siparişi kazandırır.",
+  "tool_short_parts": "{n} parça eksik. Rauf'u geçince kazanırsın.",
+  "coach_tool_new": "Parçalar bir alete yetti! «Alet»i aç ve topla. Altınla da alabilirsin.",
+  "icon_race": "Yarış",
+  "race_title": "Zamana karşı yarış",
+  "race_bot": "Tek sipariş",
+  "race_invite": "Arkadaşını çağır",
+  "race_code": "Arkadaşın kodu",
+  "race_board": "Puan tablosu",
+  "race_go": "Başla",
+  "race_again": "Bir daha",
+  "race_friend": "Arkadaşın",
+  "race_mine": "Senin süren",
+  "race_row": "Önce bitir: {name}",
+  "race_vs_bot": "{name}, puanı {r} olan bot, bu siparişi {t} sürede bitirir. Ondan hızlı ol! Yarıştan çıkarsan kaybedersin.",
+  "race_vs_friend": "Arkadaşın bu siparişi {t} sürede bitirdi. Ondan hızlı ol! Yarıştan çıkarsan kaybedersin.",
+  "race_solo": "Siparişi olabildiğince hızlı bitir, sonra kodu arkadaşına gönder. O da aynı siparişi ve süreni alacak.",
+  "race_friend_done": "Arkadaşın daha hızlıydı. Bitir ve ona cevap gönder!",
+  "race_won": "Sen daha hızlısın!",
+  "race_lost": "Rakip daha hızlı",
+  "race_done": "Tamam!",
+  "race_won_line": "Müşterinin suyu geldi, rakip hâlâ boruları çeviriyor.",
+  "race_lost_line": "Bir dahakine depodan başla ve suyu en yakın musluğa götür.",
+  "race_solo_done": "Kodu arkadaşına gönder: geçmeyi denesin.",
+  "race_row_time": "Senin süren",
+  "race_row_rating": "Puan",
+  "race_row_rank": "«{rank}» rütbesi",
+  "race_left": "Yarışı bıraktın: puan {d}",
+  "race_score": "Galibiyet: {w} / {n}",
+  "race_next": "«{rank}» rütbesine kalan: {d}",
+  "race_top": "Bundan yüksek rütbe yok",
+  "race_ladder": "Botlar ve puanları",
+  "race_hint": "Botlar soldan sağa güçlenir. Yeni rütbeye iki parça, beş siparişi ilk bitirene hediye.",
+  "race_share": "Pipe Pressure — yarış {code} ⏱\n💧 bu siparişi {t} sürede bitirdim\nDaha hızlısını yapabilir misin? Bu mesajı oyuna yapıştır: “Arkadaşın kodu”, ana ekranda veya “Yarış”ta.",
+  "race_ranks": [
+   "Çırak",
+   "Kalfa",
+   "Usta",
+   "Usta başı",
+   "Baş mühendis",
+   "Hazar efsanesi"
+  ],
+  "race_bots": [
+   "Timur",
+   "Leyla",
+   "Elçin",
+   "Nigar",
+   "Ferit",
+   "Günel",
+   "Rauf",
+   "Usta"
+  ],
+  "race_rank_parts": "+{n} parça",
+  "winter_sub_done": "Hepsi tamam! Kar küresi rafında duruyor",
+  "winter_only": "Sadece bu kış",
+  "gift_globe": "Kar küresi 2027",
+  "gift_globe_line": "Salla, Bakü'ye kar yağsın.",
+  "gift_globe_from": "Yılbaşı siparişleri\nSadece 2026–2027 kışında",
+  "gift_globe_goal": "14 Ocak'a kadar 7 yılbaşı siparişinin hepsini bitir",
+  "gift_globe_more": "Atölyede de artık «Ayaz» suyu var.",
+  "race_five": "Beş sipariş",
+  "five_title": "Beş sipariş",
+  "five_vs_bot": "{name}, puanı {r} olan bot, seninle yan yana gidiyor ve beş siparişi {t} sürede bitiriyor. İlk sen bitirirsen hediye senin. Çıkarsan kaybedersin.",
+  "five_vs_friend": "Arkadaşın bu beş siparişi {t} sürede bitirdi. İlk sen bitirirsen hediye senin. Çıkarsan kaybedersin.",
+  "five_row": "Sipariş {k}/5 · {name}",
+  "five_done": "{k}/5 tamam",
+  "five_share": "Pipe Pressure — beş sipariş {code} ⏱\n💧 beşini de {t} sürede bitirdim\nDaha hızlısını yapabilir misin? Bu mesajı oyuna yapıştır: “Arkadaşın kodu”, ana ekranda veya “Yarış”ta.",
+  "gift_cup": "Beş sipariş kupası",
+  "gift_cup_line": "Arka arkaya beş sipariş ve sen birincisin!",
+  "gift_cup_from": "Beş siparişlik yarış",
+  "gift_cup_goal": "Beş siparişlik yarışı kazan",
+  "race_gift_parts": "Parçalar: {n}",
+  "race_gift_parts_line": "İşine yarar: parçalardan pompa ve pürmüz yapılır.",
+  "race_gift_tool_line": "Artık kutunda. Zor bir siparişte kullan.",
+  "start_title": "Nereden başlıyorsun?",
+  "start_sub": "İlk 10 sipariş senin şehrinde. Sonra bütün dünya.",
+  "start_done": "{city} tamam! Sırada Bakü var, dünya turu başlıyor.\n+100 {coin}",
+  "tour_after_start": "{city} bittikten sonra",
+  "tour_home_free": "Kendi şehrin bedava",
+  "rival_intro_start": "«Ben Rauf, Bakü'nün en iyi ustasıyım. Burada kim daha hızlı, görmeye geldim. Beni geçebilir misin?»",
+  "district_won_start": "{name}: ilk mahalle senin, +1 pompa.\n{story}",
+  "gift_line_start": "Bunu Bakü'den getirdim. Oraya git: suyu orada daha çok bekliyorlar.",
+  "home_daily": "Günün siparişi",
+  "home_new": "Ana ekranda yeni: {list}"
  },
  "secret": {
   "master": {
@@ -620,6 +825,27 @@
    "place": "Sultanahmet, Yerebatan Sarnıcı",
    "complaint": "Sarnıç dolu, meydandaki çeşmeler sessiz. Eski pompa — yardım et!",
    "thanks": "Medusa gülümsüyor! Sen iki denizin ustasısın.",
+   "theme": "marble"
+  },
+  {
+   "name": "Metro müdürü",
+   "place": "Komsomolskaya, saray istasyon",
+   "complaint": "İstasyon saray gibi ama pompalar dondu. Misafirler yolda!",
+   "thanks": "Kapılar açılıyor. Sonraki durak: şöhret!",
+   "theme": "marble"
+  },
+  {
+   "name": "Köprü sorumlusu",
+   "place": "Thames, açılır köprü",
+   "complaint": "Köprü kalkmıyor: su borulardan kaçıyor. Gemi bekliyor!",
+   "thanks": "Köprü kalktı! Kaptan senin için düdük çalıyor.",
+   "theme": "marble"
+  },
+  {
+   "name": "Gökdelenin sahibi",
+   "place": "Midtown, yüzüncü kat",
+   "complaint": "Yüz kat! Pompasız su onuncudan yukarı çıkmıyor.",
+   "thanks": "Su çatıda! Bütün şehir ayaklarının altında.",
    "theme": "marble"
   }
  ],
@@ -1041,6 +1267,383 @@
    "complaint": "Okulda damla yok, öğleden sonra konser var.",
    "thanks": "Çocuklar sana üç dilde şarkı söyleyecek!",
    "theme": "school"
+  },
+  {
+   "id": "m01",
+   "name": "Nyura nine",
+   "place": "Arbat, ortak daire",
+   "complaint": "Eksi otuz! Musluk uğulduyor ama su yok.",
+   "thanks": "Otur evladım, börekler sıcak!",
+   "theme": "kitchen"
+  },
+  {
+   "id": "m02",
+   "name": "Ressam Lyova",
+   "place": "Eski Arbat, atölye",
+   "complaint": "Boyalar dondu, fırçalar yıkanmıyor!",
+   "thanks": "Portreni çizeceğim. Anahtarınla!",
+   "theme": "parquet"
+  },
+  {
+   "id": "m03",
+   "name": "«Semaver» çayevi",
+   "place": "Kitay-gorod, çayevi",
+   "complaint": "Kırk bardaklık semaver bomboş.",
+   "thanks": "Çay ve halka kurabiye bizden!",
+   "theme": "cafe"
+  },
+  {
+   "id": "m04",
+   "name": "Hamamcı Stepan",
+   "place": "Presnya, hamam",
+   "complaint": "Buhar hazır ama kovalar kuru!",
+   "thanks": "Sıhhatler olsun, sana sıra yok!",
+   "theme": "marble"
+  },
+  {
+   "id": "m05",
+   "name": "Makinist Vera",
+   "place": "Komsomolskaya, depo",
+   "complaint": "Depo buz tuttu, trenleri yıkayacak su yok.",
+   "thanks": "Seni kabinde son durağa götüreceğim!",
+   "theme": "garage"
+  },
+  {
+   "id": "m06",
+   "name": "Balerin Anna",
+   "place": "Tverskaya, tiyatro",
+   "complaint": "Bir saate gösteri var, duş dondu.",
+   "thanks": "İlk sırada yerin hazır!",
+   "theme": "carpet"
+  },
+  {
+   "id": "m07",
+   "name": "Profesör Belov",
+   "place": "Serçe Tepeleri, laboratuvar",
+   "complaint": "Soğuk deneyi başarılı: her şey dondu.",
+   "thanks": "Adını bilimsel makaleme yazacağım!",
+   "theme": "school"
+  },
+  {
+   "id": "m08",
+   "name": "Bahçıvan Timur",
+   "place": "Zaryadye, sera",
+   "complaint": "Camın ardı ayaz, palmiyeler su istiyor.",
+   "thanks": "Al sana limon. Kışın, dalından!",
+   "theme": "garden"
+  },
+  {
+   "id": "m09",
+   "name": "Olya, buz pisti",
+   "place": "Sokolniki, buz pisti",
+   "complaint": "Buz var ama yenisini dökecek su yok!",
+   "thanks": "Bütün kış bedava kay!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "l01",
+   "name": "Bayan Higgins",
+   "place": "Notting Hill, pembe ev",
+   "complaint": "Saat beş ama çaydanlık boş. Felaket!",
+   "thanks": "Sütlü çay ve çörek sizin!",
+   "theme": "kitchen"
+  },
+  {
+   "id": "l02",
+   "name": "Şoför Tom",
+   "place": "Camden, otobüs garajı",
+   "complaint": "Otobüs kırmızı ama çamurdan görünmüyor.",
+   "thanks": "Üst katta bedava gez!",
+   "theme": "garage"
+  },
+  {
+   "id": "l03",
+   "name": "«Eski Çapa» pub",
+   "place": "Greenwich, pub",
+   "complaint": "Bardaklar yıkanmadı, maça bir saat kaldı.",
+   "thanks": "Balık ve patates bizden!",
+   "theme": "cafe"
+  },
+  {
+   "id": "l04",
+   "name": "Bahçıvan Rose",
+   "place": "Kew, sera",
+   "complaint": "Orkideler soluyor, su boşa akıyor.",
+   "thanks": "Yeni güle senin adını vereceğim!",
+   "theme": "garden"
+  },
+  {
+   "id": "l05",
+   "name": "Terzi Edward",
+   "place": "Mayfair, atölye",
+   "complaint": "Ütüde buhar yok, damat kapıda.",
+   "thanks": "Sana anahtar cepli bir yelek dikeceğim!",
+   "theme": "carpet"
+  },
+  {
+   "id": "l06",
+   "name": "Profesör Knight",
+   "place": "Bloomsbury, kütüphane",
+   "complaint": "Okuma salonunda su damlıyor. Şşt! Duydunuz mu?",
+   "thanks": "Sessizlik! Dünyanın en güzel sesi.",
+   "theme": "school"
+  },
+  {
+   "id": "l07",
+   "name": "Satıcı Grace",
+   "place": "Southwark, pazar",
+   "complaint": "Balık yıkanmıyor, buz eriyor, sıra bekliyor!",
+   "thanks": "En iyi parça senin!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "l08",
+   "name": "Davulcu Jack",
+   "place": "Soho, stüdyo",
+   "complaint": "Komşular şikâyetçi: borular davuldan gürültülü!",
+   "thanks": "Sıradaki şarkıyı senin için çalacağım!",
+   "theme": "parquet"
+  },
+  {
+   "id": "l09",
+   "name": "Dedektif Finch",
+   "place": "Westminster, ofis",
+   "complaint": "Su kayboldu. Tek ipucu bir damla.",
+   "thanks": "Dava çözüldü. Harika iş!",
+   "theme": "marble"
+  },
+  {
+   "id": "n01",
+   "name": "Bayan Lopez",
+   "place": "Brooklyn, beşinci kat",
+   "complaint": "Asansör çıkmıyor, su da. Beşinci kat!",
+   "thanks": "Al sana bir börek, kahraman!",
+   "theme": "kitchen"
+  },
+  {
+   "id": "n02",
+   "name": "Pizzacı Tony",
+   "place": "Küçük İtalya, pizzacı",
+   "complaint": "Susuz hamur sadece undur!",
+   "thanks": "Kapak kadar bir dilim senin!",
+   "theme": "cafe"
+  },
+  {
+   "id": "n03",
+   "name": "Taksici Singh",
+   "place": "Queens, taksi garajı",
+   "complaint": "Sarı taksi gri oldu. Yıkayacak su yok!",
+   "thanks": "Bedava götürürüm. Trafikte bile!",
+   "theme": "garage"
+  },
+  {
+   "id": "n04",
+   "name": "Saksofoncu Ben",
+   "place": "Harlem, caz kulübü",
+   "complaint": "Musluk damlıyor, hem de ritme uymuyor!",
+   "thanks": "Senin için bir daha çalıyorum!",
+   "theme": "carpet"
+  },
+  {
+   "id": "n05",
+   "name": "Koşucu Kate",
+   "place": "Central Park, çeşme",
+   "complaint": "Maraton sürüyor, çeşmeler kuru.",
+   "thanks": "Bitiş! Madalya senin.",
+   "theme": "garden"
+  },
+  {
+   "id": "n06",
+   "name": "Oyuncu June",
+   "place": "Broadway, kulis",
+   "complaint": "Perde bir saate açılıyor, makyaj çıkmıyor!",
+   "thanks": "Locada bir yer senin!",
+   "theme": "parquet"
+  },
+  {
+   "id": "n07",
+   "name": "İtfaiyeci Mike",
+   "place": "Chelsea, itfaiye",
+   "complaint": "İtfaiye susuz olmaz. Yardım et!",
+   "thanks": "Seni sirenle gezdireceğiz!",
+   "theme": "marble"
+  },
+  {
+   "id": "n08",
+   "name": "Bahçeci Mei",
+   "place": "Chinatown, çatı",
+   "complaint": "Çatıdaki bostan güneşte kuruyor.",
+   "thanks": "İlk salatalık ustanın!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "n09",
+   "name": "Yazılımcı Zoya",
+   "place": "Manhattan, kırkıncı kat",
+   "complaint": "Kahve bitti, sebil boş, teslim bugün!",
+   "thanks": "Sen sunucumuzdan hızlısın!",
+   "theme": "school"
   }
- ]
+ ],
+ "starts": {
+  "istanbul": [
+   {
+    "complaint": "Çamaşır leğende, musluk kuru. Yardım eder misin?",
+    "thanks": "Ellerine sağlık! Yine çağırırım."
+   },
+   {
+    "complaint": "Günün ilk çaydanlığı ama su yok!",
+    "thanks": "Çay hazır. Pencerenin yanına otur!"
+   },
+   {
+    "complaint": "Mermer sıcak ama su gelmiyor.",
+    "thanks": "İşte şimdi hamam oldu!"
+   },
+   {
+    "complaint": "Fırın yanıyor, hamur kuru. İmdat!",
+    "thanks": "Al bir simit, daha sıcak!"
+   },
+   {
+    "complaint": "Av güzel ama yıkayacak su yok.",
+    "thanks": "Martılar bile alkışlıyor!"
+   },
+   {
+    "complaint": "Halıya çay döküldü. Su lazım!",
+    "thanks": "Desen yine yeni gibi!"
+   },
+   {
+    "complaint": "Bir saate açıyorum, lavaboda su yok.",
+    "thanks": "İlk kahve senin!"
+   },
+   {
+    "complaint": "Güller su istiyor, hortum sessiz.",
+    "thanks": "Bahçe yine nefes alıyor. Sağ ol!"
+   },
+   {
+    "complaint": "Çocuklar boya içinde, el yıkayacak yer yok!",
+    "thanks": "Sınıf tertemiz. Sana yüz puan!"
+   }
+  ],
+  "moscow": [
+   {
+    "complaint": "Çorba yapacaktım, musluk sustu.",
+    "thanks": "Çorba hazır! İlk tabak senin."
+   },
+   {
+    "complaint": "Susuz sulu boya sadece toz!",
+    "thanks": "Gökyüzü oldu. Senin sayende!"
+   },
+   {
+    "complaint": "Misafirler oturdu, çaydanlık hâlâ boş.",
+    "thanks": "Kaynıyor! Çekinme, doldur."
+   },
+   {
+    "complaint": "Demetleri ıslatacak su yok!",
+    "thanks": "İşte basınç diye buna derim!"
+   },
+   {
+    "complaint": "Kabinde çay bitti, vardiya uzun.",
+    "thanks": "Tarifeye uygun gidiyoruz! Sağ ol."
+   },
+   {
+    "complaint": "Provadan sonra duşta damla yok.",
+    "thanks": "Su hafif, adım hafif!"
+   },
+   {
+    "complaint": "Balon boş ama deney başladı bile!",
+    "thanks": "Formül doğru: usta artı su."
+   },
+   {
+    "complaint": "Süzgeç boş, fideler bekliyor.",
+    "thanks": "Bahara salatalığın hazır!"
+   },
+   {
+    "complaint": "Patenleri bileyecek var, yıkayacak su yok!",
+    "thanks": "Parlıyor! Piste bekleriz."
+   }
+  ],
+  "london": [
+   {
+    "complaint": "Canım, bulaşıklar sabahtan beri lavaboda!",
+    "thanks": "Harika! Kurabiye masada."
+   },
+   {
+    "complaint": "Ön cam toz içinde, sefer yakın.",
+    "thanks": "Yolu görüyorum! Seni gezdiririm."
+   },
+   {
+    "complaint": "Lavabo kuru, millet kapıda.",
+    "thanks": "Limonata dolduruyorum. Otur!"
+   },
+   {
+    "complaint": "Süzgeç boş, güller bekliyor.",
+    "thanks": "Bak: başlarını kaldırdılar bile!"
+   },
+   {
+    "complaint": "Kumaşı buharlayamıyorum. Efendim, yardım!",
+    "thanks": "Kusursuz. Tıpkı dikişim gibi."
+   },
+   {
+    "complaint": "Mürekkep var, çay için su yok.",
+    "thanks": "Bölüm bitti. Teşekkürler!"
+   },
+   {
+    "complaint": "Tezgâhı yıkayacak su yok, pazar açıldı!",
+    "thanks": "Tertemiz! Al bir limon."
+   },
+   {
+    "complaint": "Çaydanlık boş, prova geceye kadar.",
+    "thanks": "Bam-bam-tss! Bu sana."
+   },
+   {
+    "complaint": "Düşünmek için çay lazım. Su yok.",
+    "thanks": "Şimdi fikirler akıyor!"
+   }
+  ],
+  "newyork": [
+   {
+    "complaint": "Bulaşıklar dünden kaldı, musluk kuru!",
+    "thanks": "Sen bir meleksin! Akşam yemeğine gel."
+   },
+   {
+    "complaint": "Fırın hazır, hamur yoğuracak su yok!",
+    "thanks": "Vardiyanın ilk pizzası sana!"
+   },
+   {
+    "complaint": "Camlar kirli, yolcular şehri göremiyor.",
+    "thanks": "Atla! Bir turda her yeri gösteririm."
+   },
+   {
+    "complaint": "Boğazım kuru, musluk daha da kuru.",
+    "thanks": "Duyuyor musun? Şimdi oldu!"
+   },
+   {
+    "complaint": "Sabah koşusu ama çeşme sessiz.",
+    "thanks": "Bir tur daha! Sağ ol usta."
+   },
+   {
+    "complaint": "Sesim kısıldı, çay demleyemiyorum.",
+    "thanks": "Mi-mi-mi! Sesim geri geldi!"
+   },
+   {
+    "complaint": "Aracı yıkayacak su yok. Rezalet!",
+    "thanks": "Işıl ışıl! Çak bir beşlik."
+   },
+   {
+    "complaint": "Tohum ektim, sulayacak su yok.",
+    "thanks": "Filiz göründü bile!"
+   },
+   {
+    "complaint": "Günaydın derdim ama kahve yok.",
+    "thanks": "Kahve var, kod çalışıyor!"
+   }
+  ]
+ },
+ "start_boss": {
+  "name": "İş merkezi müdürü",
+  "place": "Merkez, iş merkezi",
+  "complaint": "Bütün merkez susuz, bir saate heyet geliyor. En iyi usta lazım.",
+  "thanks": "Heyet memnun. İtibarımı kurtardın!",
+  "theme": "marble"
+ }
 }

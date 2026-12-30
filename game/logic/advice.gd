@@ -13,7 +13,7 @@ const Dir = preload("res://addons/master_core/grid/dir.gd")
 const Grid = preload("res://addons/master_core/grid/grid.gd")
 const Order = preload("res://game/logic/order.gd")
 
-const KEYS := ["start", "reach", "deadend", "reach_tap", "ice", "low_leak", "low_pump", "low_path",
+const KEYS := ["start", "reach", "deadend", "reach_tap", "ice", "low_leak", "low_cap", "low_frozen", "low_pump", "low_path",
 	"no_leaks", "max_tees", "max_pipes", "tap_min"]
 
 
@@ -102,12 +102,19 @@ static func _low(lv, r: Dictionary) -> Dictionary:
 		return {}
 	var args := {"have": maxi(have, 0), "need": need, "l": int(lv.L), "b": int(lv.boost)}
 	if int(r["leaks"]) > 0:
+		for code in r["leak_list"]:  # T-94: рядом с открытым концом стоит заглушка
+			var q := Grid.neighbor(lv.w, lv.h, int(code) >> 2, int(code) & 3)
+			if q >= 0 and lv.kinds[q] == Pieces.CAP:
+				return {"key": "low_cap", "args": args, "cells": [q, int(code) >> 2]}
 		var at := -1
 		for code in r["leak_list"]:
 			var i: int = int(code) >> 2
 			if at < 0 or _dist(lv, i, tap) < _dist(lv, at, tap):
 				at = i
 		return {"key": "low_leak", "args": args, "cells": [at, tap]}
+	for p in lv.pumps:  # T-93: вода идёт через насос, но он во льду
+		if r["wet"][p] == 1 and lv.is_frozen_pump(p):
+			return {"key": "low_frozen", "args": args, "cells": [int(p), tap]}
 	for p in lv.pumps:
 		if r["wet"][p] == 0:
 			return {"key": "low_pump", "args": args, "cells": [int(p), tap]}

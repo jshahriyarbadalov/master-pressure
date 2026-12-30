@@ -43,7 +43,7 @@ static func from_rots(lv, rots_list: Array) -> Array:
 	var out := []
 	for rots in rots_list:
 		var m: PackedByteArray = lv.masks_for(rots)
-		var r := PressureEval.evaluate(lv, m)
+		var r := PressureEval.evaluate(lv, m, true)
 		var tees := 0
 		for i in lv.w * lv.h:
 			if r["wet"][i] == 1 and (lv.kinds[i] == Pieces.TEE or lv.kinds[i] == Pieces.CROSS):
@@ -96,7 +96,7 @@ static func hint(lv, order: Dictionary, sols: Array, wet_now: PackedByteArray = 
 		var plan: PackedByteArray = s["plan"]
 		var first := -1
 		for i in lv.w * lv.h:
-			if plan[i] == lv.rots[i] or not lv.is_rotatable(i):
+			if not lv.is_rotatable(i) or (plan[i] == lv.rots[i] and not _must_thaw(lv, i, s["wet"])):
 				continue
 			if first < 0:
 				first = i
@@ -145,9 +145,14 @@ static func min_moves(lv, start: PackedByteArray, target: PackedByteArray, wet: 
 	for i in lv.w * lv.h:
 		total += (plan[i] - start[i]) & 3
 	for i in lv.ice():  # T-52: замёрзшую трубу сначала надо сколоть — ещё одно касание
-		if plan[i] != start[i]:
+		if plan[i] != start[i] or _must_thaw(lv, i, wet):
 			total += 1
 	return total
+
+
+## Замёрзший насос в сети решения надо сколоть, даже если поворачивать его не нужно (T-93).
+static func _must_thaw(lv, i: int, wet: PackedByteArray) -> bool:
+	return wet[i] == 1 and lv.is_frozen_pump(i)
 
 
 ## Повороты, к которым ведёт минимум касаний (пусто, если недостижимо).

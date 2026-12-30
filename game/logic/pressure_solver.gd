@@ -85,7 +85,7 @@ func solve() -> Dictionary:
 	best_taps = []
 	for t in lv.taps:
 		best_taps.append(null)
-	for k in [Pieces.STRAIGHT, Pieces.CORNER, Pieces.TEE, Pieces.CROSS]:
+	for k in [Pieces.STRAIGHT, Pieces.CORNER, Pieces.TEE, Pieces.CROSS, Pieces.CAP]:
 		var masks := PackedInt32Array()
 		for r in Pieces.distinct_rots(k):
 			masks.append(Pieces.mask(k, r))
@@ -246,7 +246,7 @@ func _complete() -> void:
 					break
 		masks[i] = m
 		rots[i] = Pieces.rot_for_mask(k, m)
-	var r := PressureEval.evaluate(lv, masks)
+	var r := PressureEval.evaluate(lv, masks, true)  # лёд с насосов сколют: это касание, а не другая сеть
 	if not r["connected"]:
 		return
 	connecting += 1

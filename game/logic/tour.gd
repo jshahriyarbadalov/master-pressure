@@ -1,7 +1,9 @@
 ## Мировой тур (1.0.13, T-48): города — отрезки одного пака кампании.
-## Баку — заказы 1–100 (главы 1–10), Стамбул — 101–110 (глава 11, насос).
+## Баку — заказы 1–100 (главы 1–10), Стамбул — 101–110 (глава 11, насос),
+## Москва — 111–120 (глава 12, замёрзший насос), Лондон — 121–130 (глава 13, заглушка),
+## Нью-Йорк — 131–140 (глава 14, насосы и заглушки вместе).
 ## В новый город переезжают за золотые монеты (решение владельца 18.12):
-## билет продаётся, когда в Баку выполнено need заказов. Москва — «скоро».
+## билет продаётся, когда в Баку выполнено need заказов.
 ## Внутри города заказы открываются по очереди, как раньше; города друг друга не держат:
 ## купивший билет может играть Стамбул, не дойдя до конца Баку.
 extends RefCounted
@@ -9,8 +11,28 @@ extends RefCounted
 const CITIES := [
 	{"id": "baku", "first": 0, "end": 100},
 	{"id": "istanbul", "first": 100, "end": 110, "price": 1000, "need": 30},
-	{"id": "moscow", "soon": true},
+	{"id": "moscow", "first": 110, "end": 120, "price": 1500, "need": 50},
+	{"id": "london", "first": 120, "end": 130, "price": 1500, "need": 50},
+	{"id": "newyork", "first": 130, "end": 140, "price": 1500, "need": 50},
 ]
+
+
+## T-96: где начинает новый игрок. Первые START заказов Баку те же самые, но клиенты,
+## картинка и название — выбранного города; дальше мировой тур идёт как обычно.
+const START := 10
+## Город, который стоит первым на экране выбора, — по языку телефона.
+const LANG_CITY := {"az": "baku", "tr": "istanbul", "ru": "moscow", "en": "london"}
+
+
+static func start_order(lang: String) -> Array:
+	var ids := CITIES.filter(func(c): return not c.get("soon", false)).map(func(c): return String(c["id"]))
+	var first := String(LANG_CITY.get(lang, "baku"))
+	ids.erase(first)
+	return [first] + ids
+
+
+static func known(id: String) -> bool:
+	return CITIES.any(func(c): return c["id"] == id and not c.get("soon", false))
 
 
 static func get_city(id: String) -> Dictionary:

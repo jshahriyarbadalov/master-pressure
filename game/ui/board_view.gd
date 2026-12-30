@@ -47,6 +47,7 @@ var _win_start := -100.0
 const THAW_TIME := 0.35     ## T-52: осколки льда разлетаются, секунды
 const HINT_TIME := 1.6      ## золотая рамка вокруг клетки из подсказки
 var _hint_cell := -1
+var targets := []  ## T-98: клетки, куда можно поставить инструмент
 var marks := []  ## T-61: клетки, на которые показывает мастер; первая — главная
 var valve := -1  ## пасхалка босса: клетка «золотого вентиля» (-1 — нет или найден)
 
@@ -95,7 +96,7 @@ static func back_out(t: float) -> float:
 func _process(delta: float) -> void:
 	_move_needles(delta)
 	# вода течёт и капли летят всегда, когда есть мокрая сеть
-	if level != null and (not result.is_empty() or not _rot_start.is_empty() or not _thaw_start.is_empty() or not marks.is_empty() or now() - _hint_start < HINT_TIME):
+	if level != null and (not result.is_empty() or not _rot_start.is_empty() or not _thaw_start.is_empty() or not marks.is_empty() or not targets.is_empty() or now() - _hint_start < HINT_TIME):
 		queue_redraw()
 
 
@@ -103,6 +104,7 @@ func set_level(lv) -> void:
 	level = lv
 	result = {}
 	marks = []
+	targets = []
 	_needle.clear()
 	_fit()
 	queue_redraw()
@@ -212,6 +214,7 @@ func _draw() -> void:
 	_draw_leaks()
 	_draw_win_rings()
 	_draw_hint()
+	_draw_targets()
 	_draw_marks()
 	_draw_valve()
 
@@ -240,6 +243,18 @@ func _draw_hint() -> void:
 	var hr := cell_rect(_hint_cell).grow(-cell * 0.04)
 	draw_rect(hr, GameTheme.g("outline", a), false, maxf(5.0, cell * 0.13))  # тёмный кант: золото видно и на светлом фоне
 	draw_rect(hr, GameTheme.c("gold", a), false, maxf(3.0, cell * 0.08))
+
+
+## Выбор места для инструмента: подходящие клетки светятся.
+func _draw_targets() -> void:
+	var a := 0.55 + 0.35 * sin(now() * 5.0)
+	for i in targets:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = GameTheme.c("water_hi", 0.18 * a)
+		sb.border_color = GameTheme.c("water_hi", a)
+		sb.set_border_width_all(int(maxf(3.0, cell * 0.06)))
+		sb.set_corner_radius_all(int(cell * 0.16))
+		draw_style_box(sb, cell_rect(int(i)).grow(-cell * 0.02))
 
 
 ## Совет мастера: золотые рамки пульсируют, пока открыта его панель;
@@ -332,8 +347,10 @@ func _draw_cell(i: int) -> void:
 		var wa := wet_amount(i)
 		GlassPipe.draw(self, Vector2.ZERO, cell, m, wa, _water(i) if wa > 0.0 else GameTheme.g("glass"), _flow_out(i, m), t, true, "", _thick(i))
 		draw_set_transform(Vector2.ZERO, 0.0)
+		if k == Pieces.CAP:
+			_draw_cap(r.get_center(), m, angle)
 		if level.is_pump(i):
-			_draw_pump(i, r, wa > 0.0, t)
+			_draw_pump(i, r, wa > 0.0 and not level.is_iced(i), t)
 		if level.is_iced(i):
 			draw_texture_rect(PixelArt.ice(), r, false)
 		elif _thaw_start.has(i):
@@ -353,9 +370,29 @@ func _draw_cell(i: int) -> void:
 			_draw_tap_label(i, r.get_center() + Vector2(0, cell * 0.27))
 
 
+## Заглушка (T-94): латунная пробка с гранями на конце короткой трубы — дальше вода не идёт.
+func _draw_cap(c: Vector2, m: int, angle: float) -> void:
+	var dir := Vector2.UP
+	for d in 4:
+		if m & (1 << d):
+			dir = GlassPipe.DIRS[d]
+	dir = dir.rotated(angle)
+	var side := dir.orthogonal()
+	var at := func(along: float, across: float) -> Vector2: return c + (dir * along + side * across) * cell
+	for q in [[GameTheme.g("outline"), 0.045], [GameTheme.g("copper"), 0.0]]:  # корпус пробки
+		var o: float = q[1]
+		draw_colored_polygon(PackedVector2Array([at.call(0.10 + o, -0.27 - o), at.call(0.10 + o, 0.27 + o), at.call(-0.12, 0.27 + o),
+			at.call(-0.24 - o, 0.15 + o * 0.6), at.call(-0.24 - o, -0.15 - o * 0.6), at.call(-0.12, -0.27 - o)]), q[0])
+	for x in [-0.13, 0.0, 0.13]:  # грани под ключ
+		draw_line(at.call(0.05, x), at.call(-0.13, x), GameTheme.g("copper").darkened(0.35), maxf(2.0, cell * 0.035))
+	draw_line(at.call(0.08, -0.25), at.call(0.08, 0.25), GameTheme.g("copper_hi"), maxf(2.0, cell * 0.04))
+
+
 ## Насос (1.0.13): медный корпус на трубе, крыльчатка крутится, когда через него идёт вода;
 ## «+3» — сколько напора он добавляет.
-func _draw_pump(_i: int, r: Rect2, wet: bool, t: float) -> void:
+## Во льду (T-93) он стоит: крыльчатка не крутится, стрелки усиления серые.
+func _draw_pump(i: int, r: Rect2, wet: bool, t: float) -> void:
+	var on := GameTheme.g("copper_hi") if not level.is_iced(i) else GameTheme.g("glass").lightened(0.25)
 	var c := r.get_center()
 	var rad := cell * 0.26
 	draw_circle(c, rad + maxf(2.0, cell * 0.04), GameTheme.g("outline"))
@@ -371,7 +408,7 @@ func _draw_pump(_i: int, r: Rect2, wet: bool, t: float) -> void:
 		draw_circle(o, cell * 0.17, GameTheme.g("outline"))
 		for k in 2:
 			var q := o + Vector2(0, cell * (0.01 + 0.09 * k))
-			draw_polyline(PackedVector2Array([q + Vector2(-cell * 0.08, 0), q + Vector2(0, -cell * 0.08), q + Vector2(cell * 0.08, 0)]), GameTheme.g("copper_hi"), maxf(2.0, cell * 0.04), true)
+			draw_polyline(PackedVector2Array([q + Vector2(-cell * 0.08, 0), q + Vector2(0, -cell * 0.08), q + Vector2(cell * 0.08, 0)]), on, maxf(2.0, cell * 0.04), true)
 		return
 	var font := get_theme_default_font()
 	var txt := "+%d" % level.boost
@@ -382,7 +419,7 @@ func _draw_pump(_i: int, r: Rect2, wet: bool, t: float) -> void:
 	tag.bg_color = GameTheme.g("outline")
 	tag.set_corner_radius_all(int(cell * 0.08))
 	draw_style_box(tag, Rect2(p + Vector2(-cell * 0.04, -fs * 0.86), Vector2(tw + cell * 0.08, fs * 1.02)))
-	draw_string(font, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, GameTheme.g("copper_hi"))
+	draw_string(font, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, on)
 
 
 ## Бак: стеклянная колба с водой и пузырьками, выходы — стеклянные трубы.

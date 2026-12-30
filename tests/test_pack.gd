@@ -22,8 +22,9 @@ func test_pack_follows_schema() -> bool:
 		schema.append([c[0], c[1], c[2], c[3], c[4], c[5], 99])
 	# главы 8–10 (T-70) переставлены внутри главы ради кривой сложности — их проверяет test_chapters_8_10
 	var n_ch := 0
-	for ch in [8, 9, 10, 11]:  # 11 — Стамбул (1.0.13)
-		n_ch += Chapters.CHAPTERS[ch].size()
+	for ch in Chapters.CHAPTERS:  # 11 — Стамбул (1.0.13), дальше — остальные города
+		if (ch - 1) * 10 < levels.size():  # схема следующего города может появиться раньше его заказов
+			n_ch += Chapters.CHAPTERS[ch].size()
 	check_eq(levels.size(), schema.size() + n_ch, "уровней столько, сколько позиций в схемах")
 	for i in mini(levels.size(), schema.size()):
 		var sc: Array = schema[i]
@@ -99,7 +100,7 @@ func test_pack_stores_winners() -> bool:
 		check(not sols.is_empty(), "заказ %d: решения сохранены" % (i + 1))
 		var any_ok := false
 		for s in sols:
-			check(PressureEval.evaluate(lv, s["mask"])["win"], "заказ %d: сохранённое решение выигрывает" % (i + 1))
+			check(PressureEval.evaluate(lv, s["mask"], true)["win"], "заказ %d: сохранённое решение выигрывает" % (i + 1))
 		check(not Order.hint(lv, lv.order, sols).is_empty(), "заказ %d: со старта есть подсказка" % (i + 1))
 	return ok()
 
@@ -109,7 +110,7 @@ func test_pack_stores_winners() -> bool:
 ## с двойной оплатой и вентилем на пустой клетке.
 func test_bosses() -> bool:
 	var levels := _levels()
-	check_eq(levels.size(), 110, "110 заказов — 10 глав Баку + Стамбул (1.0.13)")
+	check_eq(levels.size() % 10, 0, "главы по 10 заказов")
 	for i in levels.size():
 		var o: Dictionary = levels[i]["order"]
 		var is_boss := (i + 1) % 10 == 0
@@ -186,5 +187,5 @@ func test_chapters_8_10() -> bool:
 			vals.append(sc.call(i))
 		vals.sort()
 		check(sc.call(c * 10 + 9) >= vals[4], "глава %d: босс не легче середины" % (c + 1))
-	check_eq(T.ui_list("chapters").size(), 11, "11 названий глав: 10 в Баку + Стамбул (1.0.13)")
+	check_eq(T.ui_list("chapters").size(), levels.size() / 10, "название у каждой главы")
 	return ok()
