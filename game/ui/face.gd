@@ -112,6 +112,7 @@ const SPEC := {
 	"boss8": "f a wavy blond 1 c_teal earrings",
 	"boss9": "m a hid grey 2 c_orange beard hat_helmet_c_white",
 	"boss10": "m o bald white 1 c_brown glasses beard",
+	"friend": "f y pony chestnut 1 c_lime glasses phones",
 	"rauf": "m a hid black 2 c_orange mustache stubble hat_bcap_c_red",
 	"master": "m o hid white 1 c_brown beard glasses hat_cap_c_navy",
 	"mentor": "m a hid brown 1 c_blue mustache drop hat_bcap_c_navy",

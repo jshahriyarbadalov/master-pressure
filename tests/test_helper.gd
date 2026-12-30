@@ -167,7 +167,7 @@ func test_every_character_has_own_face() -> bool:
 	for b in d["bosses"].size():
 		ids.append("boss%d" % b)
 	ids.append_array(d["secret"].keys())
-	ids.append("rauf")  # соперник (T-97)
+	ids.append_array(["rauf", "friend"])  # соперник (T-97) и друг из вызова (T-100)
 	var looks := {}
 	for id in ids:
 		check(Face.has(id), "лицо есть у %s" % id)

@@ -120,7 +120,7 @@ func show_order(d: Dictionary) -> void:
 	var rv := int(d.get("rival", 0))
 	bonus_l.text = texts.ui("bonus_lost") if lost else texts.ui("bonus_row", {"n": lim})
 	if rv > 0 and not lost:  # T-97: гонка с Рауфом вместо голого числа
-		bonus_l.text = texts.ui("rival_won" if d.get("done", false) and d.get("bonus_ok", false) else ("rival_lost" if mv > lim else "rival_row"))
+		bonus_l.text = texts.ui(("friend" if d.get("friend", false) else "rival") + ("_won" if d.get("done", false) and d.get("bonus_ok", false) else ("_lost" if mv > lim else "_row")))
 	moves_l.text = texts.ui("moves_cnt", {"moves": mv, "limit": rv if rv > 0 else lim})
 	status_l.text = d.get("status", "")
 	_rows = [{"label": goal_l, "cnt": goal_cnt, "state": "ok" if d.get("goal_ok", false) else "wait"}]
@@ -325,7 +325,7 @@ func _rival_track(rr: Rect2, st: String, t: float) -> void:
 		fill.bg_color = GREEN if st == "ok" else (RED if st == "fail" else GameTheme.g("copper"))
 		fill.bg_color.a = 0.45
 		fill.draw(get_canvas_item(), Rect2(rr.position, Vector2(maxf(rr.size.x * k, 30.0), rr.size.y)))
-	Face.draw(self, rr.position + Vector2(26, ROW_H / 2), 21, "rauf", {"ok": "upset", "fail": "happy"}.get(st, "calm"), t,
+	Face.draw(self, rr.position + Vector2(26, ROW_H / 2), 21, "friend" if data.get("friend", false) else "rauf", {"ok": "upset", "fail": "happy"}.get(st, "calm"), t,
 		UiStyle.room("garage").lightened(0.4), GameTheme.g("outline"))
 
 

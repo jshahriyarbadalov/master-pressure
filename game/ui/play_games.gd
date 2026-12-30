@@ -14,6 +14,8 @@ const CloudMerge = preload("res://game/logic/cloud_merge.gd")
 const CONFIG := "res://data/play_games.json"
 const SINGLETON := "GodotPlayGameServices"
 const SLOT := "progress"
+const Week = preload("res://game/logic/week.gd")
+const SPAN_WEEK := 1            ## таблица за неделю (LeaderboardVariant.TIME_SPAN_WEEKLY)
 const PUSH_DELAY := 3.0         ## сохранения подряд уходят в облако одним
 const RETRY_MS := 60000         ## облако не ответило (нет сети) — спросить снова не раньше
 
@@ -21,7 +23,9 @@ var signed_in := false
 var state: Callable             ## () -> Dictionary, текущее сохранение
 var _api: Object = null
 var _ids := {}
+var _boards := {}
 var _sent := {}
+var _week_sent := {}            ## очки недели, которые уже отправлены: {"id", "pts"}
 var _asked := false
 var _cloud_known := false       ## облако прочитано: до этого писать нельзя — затрём прогресс со старого телефона
 var _load_at := -RETRY_MS
@@ -39,6 +43,7 @@ func start(api: Object = null, cfg: Dictionary = {}) -> void:
 		return
 	_api = api
 	_ids = cfg.get("achievements", {})
+	_boards = cfg.get("leaderboards", {})
 	# сигналы приходят из потока Android
 	_api.connect("userAuthenticated", _on_auth, CONNECT_DEFERRED)
 	_api.connect("gameLoaded", _on_loaded, CONNECT_DEFERRED)
@@ -61,11 +66,41 @@ func press() -> void:
 		_api.signIn()
 
 
+## Таблица недели (T-100) есть, когда её номер вписан в data/play_games.json.
+func has_week_board() -> bool:
+	return _api != null and String(_boards.get("week", "")) != ""
+
+
+## Показать таблицу; не вошёл — сначала предложить вход.
+func show_week() -> void:
+	if not has_week_board():
+		return
+	if signed_in:
+		_sync_week()
+		_api.showLeaderboardForTimeSpan(String(_boards["week"]), SPAN_WEEK)
+	else:
+		_asked = true
+		_api.signIn()
+
+
+## Google хранит лучший результат недели, поэтому повторная отправка ничего не портит.
+func _sync_week() -> void:
+	if not has_week_board():
+		return
+	var w: Dictionary = state.call().get("week", {})
+	var pts := Week.points(w, Week.now_id())
+	if pts <= 0 or (int(_week_sent.get("id", -1)) == int(w["id"]) and int(_week_sent["pts"]) >= pts):
+		return
+	_week_sent = {"id": int(w["id"]), "pts": pts}
+	_api.submitScore(String(_boards["week"]), pts)
+
+
 ## Прогресс сохранён на телефоне — открыть достижения и отправить в облако.
 func progress_saved() -> void:
 	if not signed_in:
 		return
 	_sync_achievements()
+	_sync_week()
 	if _cloud_known:
 		_wait = PUSH_DELAY
 	else:
@@ -80,6 +115,7 @@ func _on_auth(ok: bool) -> void:
 	_asked = false
 	if ok and not was:
 		_sync_achievements()
+		_sync_week()
 		_load()
 	if ok != was:
 		changed.emit()

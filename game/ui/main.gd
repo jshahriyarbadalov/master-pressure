@@ -36,6 +36,8 @@ const HintPrice = preload("res://game/logic/hint_price.gd")
 const Rival = preload("res://game/logic/rival.gd")
 const Tools = preload("res://game/logic/tools.gd")
 const Districts = preload("res://game/logic/districts.gd")
+const Week = preload("res://game/logic/week.gd")
+const FRIEND_PARTS := 3   ## деталей за победы над друзьями в день
 const CITY_PRIZE := 500  ## все районы города твои
 
 ## Высота нижней панели. Экран — 720 px по ширине, на телефоне это ≈ 411 dp,
@@ -51,6 +53,9 @@ var levels: Array = []      ## словари уровней (JSON)
 var index := 0
 var level = null
 var start_rots := PackedByteArray()
+var week := {}            ## T-100: очки недели {"id", "pts"}
+var friend_moves := 0     ## результат друга в этом вызове; 0 — его нет
+var friend_day := {}      ## детали за победы над друзьями сегодня: {"day", "n"}
 var districts := []       ## T-99: районы, отобранные у Рауфа (номера глав; награда выдана)
 var won_cities := []      ## города, где твои все районы
 var _captured := -1       ## район, который только что стал твоим: окно после победы
@@ -406,6 +411,8 @@ func _apply_save(d: Dictionary) -> void:
 	var n_ch := levels.size() / 10 if not levels.is_empty() else 11
 	# до 1.1.0 районов не было: прежние победы засчитываются без окон и наград
 	districts = Array(d.get("districts", Districts.owned(done, 0, n_ch))).map(func(v): return int(v))
+	week = {"id": int(d["week"].get("id", -1)), "pts": int(d["week"].get("pts", 0))} if d.get("week") is Dictionary else {}
+	friend_day = {"day": String(d["friend_day"].get("day", "")), "n": int(d["friend_day"].get("n", 0))} if d.get("friend_day") is Dictionary else {}
 	won_cities = Array(d.get("won_cities", ["baku"] if _all_mine("baku") else [])).map(func(v): return String(v))
 	tickets = Array(d.get("tickets", [])).map(func(v): return String(v))
 	hint_paid = {}
@@ -716,7 +723,7 @@ func save_dict() -> Dictionary:
 	var dd := {}
 	for k in done:
 		dd[str(k)] = done[k]
-	return {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold, "owned": owned, "look": look, "seen_coach": seen_coach, "valves": valves, "chapters_done": chapters_done, "scenes_seen": scenes_seen, "tickets": tickets, "city": city, "parts": parts, "tools": tools, "districts": districts, "won_cities": won_cities, "hint_paid": hint_paid, "ads_day": ads_day, "uid": save_uid, "rev": save_rev}
+	return {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold, "owned": owned, "look": look, "seen_coach": seen_coach, "valves": valves, "chapters_done": chapters_done, "scenes_seen": scenes_seen, "tickets": tickets, "city": city, "parts": parts, "tools": tools, "districts": districts, "won_cities": won_cities, "week": week, "friend_day": friend_day, "hint_paid": hint_paid, "ads_day": ads_day, "uid": save_uid, "rev": save_rev}
 
 
 ## Пришло облачное сохранение (другой телефон или переустановка): взять лучшее из двух.
@@ -1169,10 +1176,11 @@ func _show_win(first: bool) -> void:
 		rows.append([texts.ui("row_repeat"), ""])
 	if rival > 0 and not hint_used:  # счёт с Рауфом: твои повороты и его
 		var beat: bool = order_state.get("bonus_ok", false)
-		rows.append([texts.ui("rival_beat_row" if beat else "rival_lost_row"), "%d : %d" % [moves, rival], Rival.FACE, "upset" if beat else "happy"])
+		var who := "friend" if is_challenge() else "rival"
+		rows.append([texts.ui(who + ("_beat_row" if beat else "_lost_row")), "%d : %d" % [moves, rival], "friend" if is_challenge() else Rival.FACE, "upset" if beat and who == "rival" else "happy"])
 	if _parts_won > 0:
 		rows.append([texts.ui("row_part"), "+%d (%d)" % [_parts_won, parts]])
-	if rival > 0 and (_captured >= 0 or not districts.has(index / 10)):  # T-99: сколько осталось до района
+	if rival > 0 and daily_key == "" and (_captured >= 0 or not districts.has(index / 10)):  # T-99: сколько осталось до района
 		rows.append([texts.ui("row_district", {"name": chapter_name(index / 10)}), "%d / %d" % [mini(Districts.beaten(done, index / 10), Districts.NEED), Districts.NEED]])
 	var wl: Label = card.wallet_l
 	var target: Vector2 = card.position + wl.position + Vector2(wl.size.x - 20, 10)
@@ -1377,11 +1385,12 @@ func new_challenge(sync := false) -> String:
 ## Сыграть вызов по коду. Уровень строится генератором (у друга такой же);
 ## на телефоне — в отдельном потоке, чтобы экран не замирал.
 func play_challenge(code: String, sync := false) -> bool:
-	var c := Challenge.decode(code)
+	var c := Challenge.parse(code)  # можно вставить всё сообщение друга
 	if c.is_empty():
 		show_toast(texts.ui("challenge_bad"))
 		return false
-	var norm := Challenge.encode(int(c["preset"]), int(c["seed"]))
+	var norm: String = c["code"]
+	friend_moves = int(c["moves"])
 	if sync or not is_inside_tree():
 		_challenge_ready(norm, Challenge.generate(norm))
 		return true
@@ -1439,7 +1448,7 @@ func share_challenge() -> String:
 	if not is_challenge() or not daily.has(daily_key):
 		return ""
 	var rec: Dictionary = daily[daily_key]
-	var txt: String = texts.ui("challenge_share", {"code": daily_key.substr(10), "m": int(rec.get("moves", 0)), "min": int(rec.get("min", 0))})
+	var txt: String = texts.ui("challenge_share", {"code": Challenge.with_result(daily_key.substr(10), int(rec.get("moves", 0))), "m": int(rec.get("moves", 0)), "min": int(rec.get("min", 0))})
 	txt += "\n" + Daily.STORE_URL
 	DisplayServer.clipboard_set(txt)
 	show_toast(texts.ui("copied"))
@@ -1561,7 +1570,12 @@ func _load_current() -> void:
 	_parts_won = 0
 	rival = Rival.moves(index, level.order) if daily_key == "" else 0
 	_rival_done = false
-	if rival > 0:
+	if is_challenge() and friend_moves > 0:  # T-100: в вызове соперник — друг
+		rival = friend_moves
+		var least := int(level.order.get("min_moves", 0))
+		# друг прошёл идеально — обогнать нельзя, поэтому повторить его результат тоже победа
+		level.order["bonus"]["n"] = friend_moves - 1 if friend_moves > least else friend_moves
+	elif rival > 0:
 		level.order["bonus"]["n"] = rival - 1  # премия — за то, что обошёл Рауфа
 	undo_stack.clear()
 	moves = 0
@@ -1776,6 +1790,8 @@ func _refresh() -> void:
 					money += int(order_state["pay"])
 					daily[daily_key] = {"moves": moves, "min": int(level.order.get("min_moves", 0)),
 						"bonus": bool(order_state["bonus_ok"]), "hint": hint_used}
+					if is_challenge():
+						_beat_friend()
 					if Winter.index_of(daily_key) >= 0:
 						_check_winter()
 			else:
@@ -1783,7 +1799,10 @@ func _refresh() -> void:
 				if first:
 					money += int(order_state["pay"])  # повтор заказа денег не даёт
 			last_stars = _stars()
+			if first and is_daily():
+				week = Week.add(week, Week.now_id(), Week.for_daily(last_stars))
 			if daily_key == "":
+				week = Week.add(week, Week.now_id(), Week.for_order(int(done.get(index, 0)), last_stars, level.order.has("boss")))
 				_after_order(int(done.get(index, 0)))
 				done[index] = maxi(int(done.get(index, 0)), last_stars)
 				_check_chapter()
@@ -1813,7 +1832,7 @@ func _refresh() -> void:
 			vibrate(40)
 			_after(popup_delay * 0.6, _show_almost)
 		_prev_hard_fail = hard_fail
-	if rival > 0 and not won and moves >= rival and not _rival_done:
+	if rival > 0 and daily_key == "" and not won and moves >= rival and not _rival_done:
 		_rival_done = true
 		var brags: Array = texts.ui_list("rival_taunts")
 		show_toast(String(brags[(index + moves) % brags.size()]))
@@ -1825,6 +1844,20 @@ func _refresh() -> void:
 	_update_next_button()
 	btn_undo.disabled = won or undo_stack.is_empty()
 	_update_info()
+
+
+## Обогнал друга в его вызове (T-100) — деталь: один раз за код и не больше FRIEND_PARTS в день.
+func _beat_friend() -> void:
+	_parts_won = 0
+	if friend_moves <= 0 or hint_used or not order_state.get("bonus_ok", false):
+		return
+	var today := Daily.today_key()
+	var n := int(friend_day.get("n", 0)) if String(friend_day.get("day", "")) == today else 0
+	if n >= FRIEND_PARTS:
+		return
+	friend_day = {"day": today, "n": n + 1}
+	_parts_won = 1
+	parts += 1
 
 
 ## Заказ кампании выполнен (T-98): инструмент потрачен, за первую победу над Рауфом — деталь, с босса две.
@@ -1864,7 +1897,7 @@ func _update_info() -> void:
 			"said": said, "said_is_error": err, "hard": hard_story,
 			"cond": texts.cond_text(o), "cond_state": _cond_state(meas),
 			"taps_ok": _count_ok(), "taps_total": level.taps.size(), "goal_ok": bool(result["win"]),
-			"bonus_n": int(o["bonus"]["n"]), "moves": moves, "rival": rival,
+			"bonus_n": int(o["bonus"]["n"]), "moves": moves, "rival": rival, "friend": is_challenge(),
 			"pay": int(order_state["pay"]) if won else int(o.get("pay", 0)),
 			"money": money, "call_no": int(o.get("client_id", 0)) % 1000,
 			"done": won, "bonus_ok": won and order_state.get("bonus_ok", false),
