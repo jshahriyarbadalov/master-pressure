@@ -206,3 +206,55 @@ func test_reset_and_cloud() -> bool:
 	check_eq(out["home"], "moscow", "уже играет здесь — город не меняется")
 	m.queue_free()
 	return ok()
+
+
+## 1.1.0: соперник, район и подарок — в городе, где игрок начал.
+func test_goals_in_start_city() -> bool:
+	var OrderTexts = load("res://game/logic/order_texts.gd")
+	var Order = load("res://game/logic/order.gd")
+	var m := _make()
+	m.done = {}
+	m.districts = []
+	m.won_cities = []
+	m.seen_coach = ["bonus"]
+	m.popup_delay = 0.0
+	m.settings["seen_howto"] = true
+	m.settings["scenes"] = false
+	m.set_lang("ru")
+	m.choose_home("moscow")
+	m.menu.close()
+	m.load_pack(m.levels, 1)
+	m.popup.close()
+	m.coach.hide_coach()
+	m._contextual_coach()
+	check(m.popup.kind == "rival" and m.popup.line.contains("Приехал"), "Рауф приехал, а не «районы тут мои»: " + m.popup.line)
+	m.popup.close()
+	m.coach.hide_coach()
+	m.menu.open("map")
+	check_eq(m.menu.city_chapters(), Vector2i(0, 1), "пока один район — свой")
+	m.menu.close()
+	for k in 9:
+		m.done[k] = 2 if k < 5 else 1
+	m.load_pack(m.levels, 9)
+	m.popup.close()
+	var sols: Array = Order.from_rots(m.level, Order.decode_rots(m.levels[9]["winners"]))
+	for guard in 200:
+		var h: Dictionary = Order.hint(m.level, m.level.order, sols, m.result["wet"])
+		if m.won or h.is_empty():
+			break
+		m.tap_cell(h["cell"])
+	m._on_popup("next")
+	check(m.popup.kind == "gift" and m.popup.line.contains("из Баку"), "первый босс дарит подарок и зовёт в Баку")
+	m._on_popup("next")
+	check(m.popup.kind == "district" and m.popup.line.begins_with("Москва: первый район"), "район своего города: " + m.popup.line)
+	m._on_popup("next")
+	check_eq([m.menu.visible, m.menu.screen], [true, "tour"], "дальше — мировой тур")
+	for l in OrderTexts.LANGS:
+		m.set_lang(l)
+		var font: Font = m.menu.get_theme_default_font()
+		for id in ["istanbul", "moscow", "london", "newyork"]:
+			var t: String = m.texts.ui("district_won_start", {"name": m.texts.ui("city_" + id), "story": m.story_line(0)})
+			check(font.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_CENTER, 604.0, 28).y <= 5 * 40.0, "%s %s: окно района" % [l, id])
+		check(m.gift_info(0)["from"].contains(m.texts.ui("city_moscow")), "%s: от кого подарок" % l)
+	m.queue_free()
+	return ok()
