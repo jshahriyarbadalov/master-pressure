@@ -630,7 +630,12 @@
    "Kulağına tut: bu bizim havuzun sesi.",
    "Artık adını denizde de biliyorlar.",
    "Girişe as: nazardan da korur, sızıntıdan da."
-  ]
+  ],
+  "btn_close": "Kapat",
+  "tool_take": "Al",
+  "tool_short": "{n} {coin} eksik. Yeni siparişler ve günün siparişi kazandırır.",
+  "tool_short_parts": "{n} parça eksik. Rauf'u geçince kazanırsın.",
+  "coach_tool_new": "Parçalar bir alete yetti! «Alet»i aç ve topla. Altınla da alabilirsin."
  },
  "secret": {
   "master": {

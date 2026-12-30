@@ -29,6 +29,7 @@ func _make(i: int) -> Control:
 	m.money = 0
 	m.parts = 0
 	m.tools = Tools.empty()
+	m.seen_coach = []
 	m.menu.close()
 	m.load_pack(m.levels, i)
 	m.popup.close()
@@ -66,7 +67,7 @@ func test_parts_for_beating_rival() -> bool:
 
 func test_craft_and_buy() -> bool:
 	var m := _make(1)
-	check(not m.btn_tool.visible, "инструментов нет — кнопки нет")
+	check(not m.btn_tool.visible, "про инструменты ещё не знает — кнопки нет")
 	check(not m.get_tool("pump", false) and not m.get_tool("pump", true), "не из чего и не на что")
 	m.parts = 5
 	check(m.can_craft() and m.get_tool("pump", false) and m.parts == 0 and m.tools["pump"] == 1, "собрал насос")
@@ -112,6 +113,69 @@ func test_pump_on_board() -> bool:
 	check(m.last_stars <= 2, "третья звезда — только без инструментов")
 	m._on_popup("again")
 	check(not m.level.is_pump(spots[0]) and m.tool_used.is_empty(), "«Ещё раз» — поле как в начале")
+	m.queue_free()
+	return ok()
+
+
+## T-103: инструменты кончились — ящик не пропадает, купить можно прямо на заказе.
+func test_buy_on_order() -> bool:
+	var m := _make(60)
+	m.seen_coach = ["rival", "bonus", "max_pipes", "max_tees", "no_leaks", "tap_min", "pump"]
+	m._refresh()
+	check(not m.btn_tool.visible, "про инструменты ещё не знает — кнопки нет")
+	m.parts = 3
+	m._refresh()
+	check(m.btn_tool.visible and not m.btn_tool.disabled and m.btn_tool.get_meta("badge") == "+", "деталей хватило на первый — появился ящик")
+	m._contextual_coach()
+	check(m.seen_coach.has("tool"), "и подсказка про него")
+	m.coach.hide_coach()
+	m.parts = 0
+	m.money = 150
+	m._refresh()
+	check(m.btn_tool.visible, "кончились — кнопка остаётся")
+	m.open_tools()
+	check_eq([m.popup.kind, m.popup.items.size(), m.popup._buttons.size()], ["tools", 2, 5], "два инструмента, у каждого «купить» и «собрать», и «Закрыть»")
+	m._on_popup("buy_pump")
+	check(m.popup.visible and m.popup.bad and m.popup.line.contains("50") and m.money == 150, "не хватает 50 — окно говорит, где взять")
+	m._on_popup("craft_pump")
+	check(m.popup.bad and m.popup.line.contains("5"), "и про детали")
+	m._on_popup("buy_torch")
+	check(not m.popup.visible and m.placing == "torch" and m.money == 30 and m.tools["torch"] == 1, "купил горелку — сразу выбирает место")
+	m.tap_cell(m.board.targets[0])
+	check(m.btn_tool.disabled, "второй в этот заказ нельзя")
+	m.load_pack(m.levels, 60)
+	m.open_tools()
+	check_eq(m.popup._buttons.map(func(b): return b.text), [OrderTexts.money(200), m.texts.ui("tool_make", {"n": 5}), m.texts.ui("tool_take"), m.texts.ui("btn_close")], "что есть — «Взять», чего нет — купить")
+	m._on_popup("close")
+	check(not m.popup.visible and m.placing == "", "закрыл — ничего не случилось")
+	m.load_pack(m.levels, 1)  # льда нет — горелке нечего делать
+	m.open_tools()
+	check_eq(m.popup.items.size(), 1, "предлагаем только то, что здесь поможет")
+	m.queue_free()
+	return ok()
+
+
+func test_box_window_fits() -> bool:
+	var m := _make(60)
+	var UiStyle = load("res://game/ui/ui_style.gd")
+	var font: Font = m.get_theme_default_font()
+	for l in OrderTexts.LANGS:
+		m.set_lang(l)
+		m.money = 0
+		m.parts = 0
+		m.tools = Tools.empty()
+		m._tools_popup(Tools.KINDS, m.texts.ui("tool_short", {"n": 200}), true)
+		var pr: Rect2 = m.popup.panel_rect()
+		var seen := []
+		for b in m.popup._buttons:
+			var r := Rect2(b.position, b.size)
+			check(pr.encloses(r), "%s: «%s» в окне" % [l, b.text])
+			for o in seen:
+				check(not r.intersects(o), "%s: «%s» не налезает" % [l, b.text])
+			seen.append(r)
+			check(font.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x <= b.size.x - 2 * UiStyle.PAD_X, "%s: «%s» читается" % [l, b.text])
+		for t in ["tools_pick", "tool_short", "tool_short_parts"]:
+			check(font.get_multiline_string_size(m.texts.ui(t, {"n": 200}), HORIZONTAL_ALIGNMENT_CENTER, pr.size.x - 60, 23).y <= 2 * 33.0, "%s: %s — две строки" % [l, t])
 	m.queue_free()
 	return ok()
 

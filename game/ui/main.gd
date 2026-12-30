@@ -461,9 +461,9 @@ func _apply_lang_texts() -> void:
 ## Правая кнопка: пока заказ не выполнен — «Подсказка» (позвать мастера, бесплатно), потом — «Дальше».
 func _update_next_button() -> void:
 	if btn_tool != null:
-		var show_tool: bool = tools_total() > 0 and daily_key == "" and tut_lesson < 0 and level != null and not level.order.is_empty()
-		btn_tool.set_meta("badge", "×%d" % tools_total())
-		btn_tool.disabled = usable_tools().is_empty()
+		var show_tool: bool = tools_known() and daily_key == "" and tut_lesson < 0 and level != null and not level.order.is_empty()
+		btn_tool.set_meta("badge", "×%d" % tools_total() if tools_total() > 0 else "+")
+		btn_tool.disabled = fit_tools().is_empty()
 		if btn_tool.visible != show_tool:
 			btn_tool.visible = show_tool
 			_layout_bar()
@@ -598,26 +598,63 @@ func tools_total() -> int:
 ## Инструменты, которые есть и которые можно поставить в этом заказе. Заказ дня и вызов — для всех
 ## одинаковы, поэтому там без инструментов.
 func usable_tools() -> Array:
+	return fit_tools().filter(func(k): return int(tools[k]) > 0)
+
+
+## Инструменты, которым в этом заказе есть место, — даже если в ящике их сейчас нет (T-103).
+func fit_tools() -> Array:
 	if level == null or won or daily_key != "" or tut_lesson >= 0 or level.order.is_empty() or not tool_used.is_empty():
 		return []
-	return Tools.KINDS.filter(func(k): return int(tools[k]) > 0 and not Tools.targets(level, k).is_empty())
+	return Tools.KINDS.filter(func(k): return not Tools.targets(level, k).is_empty())
+
+
+## Игрок уже знает про инструменты: был хоть один или деталей хватило на первый (T-103).
+## С этого момента «Ящик» не пропадает: кончились — там же и купит.
+func tools_known() -> bool:
+	return tools_total() > 0 or can_craft() or seen_coach.has("tool") or seen_coach.has("box")
 
 
 func open_tools() -> void:
 	if placing != "":
 		stop_placing()
 		return
-	var l := usable_tools()
-	if l.is_empty():
+	var fit := fit_tools()
+	if fit.is_empty():
 		return
 	close_helper()
-	if l.size() == 1:
-		start_placing(l[0])
+	if fit.size() == 1 and int(tools[fit[0]]) > 0:
+		start_placing(fit[0])
 		return
-	var buttons := []
-	for k in l:
-		buttons.append([texts.ui("tool_" + k), "tool_" + k, "primary" if k == "pump" else "hint"])
-	popup.open("tools", {"title": texts.ui("tools_title"), "line": texts.ui("tools_pick")}, buttons)
+	_tools_popup(fit, texts.ui("tools_pick"))
+
+
+## Окно ящика (T-103): что есть — взять, чего нет — купить за монеты или собрать из деталей.
+func _tools_popup(fit: Array, line: String, bad := false) -> void:
+	var items := []
+	var buttons := []  # [подпись, действие, вид, строка, место в строке, мест в строке]
+	for r in fit.size():
+		var k: String = fit[r]
+		items.append({"kind": k, "name": texts.ui("tool_" + k), "have": int(tools[k]), "note": texts.ui("tool_have", {"n": int(tools[k])})})
+		if int(tools[k]) > 0:
+			buttons.append([texts.ui("tool_take"), "tool_" + k, "primary", r, 0, 1])
+		else:
+			buttons.append([OrderTexts.money(int(Tools.PRICE[k])), "buy_" + k, "hint" if money >= int(Tools.PRICE[k]) else "normal", r, 0, 2])
+			buttons.append([texts.ui("tool_make", {"n": Tools.PARTS[k]}), "craft_" + k, "primary" if parts >= int(Tools.PARTS[k]) else "normal", r, 1, 2])
+	buttons.append([texts.ui("btn_close"), "close", "normal"])
+	popup.open("tools", {"title": texts.ui("tools_title"), "line": line, "bad": bad, "tools": items,
+		"purse": "%s   %s" % [OrderTexts.money(money), texts.ui("parts_have", {"n": parts})]}, buttons)
+
+
+## Купить прямо на заказе — и сразу выбирать место. Не хватает — окно остаётся и говорит, где взять.
+func _tool_deal(kind: String, coins: bool) -> void:
+	var lack := int(Tools.PRICE[kind]) - money if coins else int(Tools.PARTS[kind]) - parts
+	if lack > 0:
+		vibrate(20)
+		_tools_popup(fit_tools(), texts.ui("tool_short" if coins else "tool_short_parts", {"n": lack}), true)
+		return
+	if get_tool(kind, coins):
+		popup.close()
+		start_placing(kind)
 
 
 func start_placing(kind: String) -> void:
@@ -667,6 +704,8 @@ func get_tool(kind: String, coins: bool) -> bool:
 			return false
 		parts -= int(Tools.PARTS[kind])
 	tools[kind] = int(tools[kind]) + 1
+	if not seen_coach.has("box"):
+		seen_coach.append("box")
 	play("coin")
 	show_toast(texts.ui("tool_got", {"name": texts.ui("tool_" + kind)}))
 	save_progress()
@@ -1072,14 +1111,14 @@ func _contextual_coach() -> void:
 		popup.open("rival", {"title": texts.ui("rival_title"), "line": texts.ui("rival_intro"), "face": Rival.FACE},
 			[[texts.ui("btn_accept"), "rival", "primary"]])
 		return
-	elif btn_tool.visible and not btn_tool.disabled and not seen_coach.has("tool"):  # T-98: первый инструмент
-		id = "tool"
-		target = "tool"
-		key = "coach_tool"
 	elif not seen_coach.has("bonus") and level.order.has("bonus"):
 		id = "bonus"
 		target = "bonus"
 		key = "coach_bonus"
+	elif btn_tool.visible and not btn_tool.disabled and not seen_coach.has("tool"):  # T-98: первый инструмент
+		id = "tool"
+		target = "tool"
+		key = "coach_tool" if tools_total() > 0 else "coach_tool_new"
 	if id == "":
 		return
 	seen_coach.append(id)
@@ -1413,6 +1452,12 @@ func _on_popup(act: String) -> void:
 		"tool_pump", "tool_torch":
 			popup.close()
 			start_placing(act.trim_prefix("tool_"))
+		"buy_pump", "buy_torch":
+			_tool_deal(act.trim_prefix("buy_"), true)
+		"craft_pump", "craft_torch":
+			_tool_deal(act.trim_prefix("craft_"), false)
+		"close":
+			popup.close()
 		"rival":
 			popup.close()
 			_coach_one("bonus", "coach_rival")

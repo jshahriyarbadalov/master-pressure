@@ -11,6 +11,8 @@ const UiStyle = preload("res://game/ui/ui_style.gd")
 const OrderTexts = preload("res://game/logic/order_texts.gd")
 const Face = preload("res://game/ui/face.gd")
 const GiftArt = preload("res://game/ui/gift_art.gd")
+const ToolArt = preload("res://game/ui/tool_art.gd")
+const TOOL_ROW := 168.0  ## строка инструмента в окне ящика (T-103)
 
 signal action(name: String)
 
@@ -20,6 +22,10 @@ var line := ""          ## реплика клиента или что не та
 var face := ""          ## лицо клиента над окном (T-61)
 var gift := ""          ## рисунок подарка (T-102)
 var gift_name := ""
+var items := []         ## строки ящика: [{kind, name, have, note}]
+var purse := ""         ## сколько у игрока монет и деталей
+var bad := false        ## line — про нехватку, красным
+var _slots := []        ## место кнопки в строке ящика: [строка, номер, всего] или []
 var stars := 0          ## 1–3
 var rows := []          ## [[подпись, сумма]] — оплата, премия, ночная смена
 var total := 0
@@ -52,10 +58,31 @@ func _layout_buttons() -> void:
 		return
 	var pr := panel_rect()
 	var gap := 14.0
+	if kind == "tools":
+		for i in n:
+			var s: Array = _slots[i]
+			if s.is_empty():  # «Закрыть» — внизу во всю ширину
+				_buttons[i].position = Vector2(pr.position.x + 20, pr.end.y - 20 - 84)
+				_buttons[i].size = Vector2(pr.size.x - 40, 84)
+				continue
+			var r := tool_row(int(s[0]))
+			var room := r.size.x - 170.0 - 16.0
+			var w := room if int(s[2]) == 1 else (room - gap) * (0.42 if int(s[1]) == 0 else 0.58)  # цена короче, чем «Собрать»
+			_buttons[i].position = Vector2(r.position.x + 170.0 + (0.0 if int(s[1]) == 0 else (room - gap) * 0.42 + gap), r.end.y - 84 - 12)
+			for pas in 2:  # крупный шрифт не даёт кнопке сжаться: подогнать и поставить ещё раз
+				_buttons[i].size = Vector2(w, 84)
+				UiStyle.fit(_buttons[i])
+		return
 	var bw := (pr.size.x - 40 - gap * (n - 1)) / n
 	for i in n:
 		_buttons[i].position = Vector2(pr.position.x + 20 + i * (bw + gap), pr.end.y - 20 - 92)
 		_buttons[i].size = Vector2(bw, 92)
+
+
+## Строка инструмента в окне ящика.
+func tool_row(i: int) -> Rect2:
+	var pr := panel_rect()
+	return Rect2(pr.position.x + 16, pr.position.y + 212 + i * (TOOL_ROW + 12), pr.size.x - 32, TOOL_ROW)
 
 
 func _now() -> float:
@@ -69,6 +96,8 @@ func panel_rect() -> Rect2:
 		h -= 44.0  # повтор без оплаты — итога «+0» нет
 	if kind == "gift":
 		h = 640.0
+	elif kind == "tools":
+		h = 212.0 + items.size() * (TOOL_ROW + 12.0) + 8.0 + 84.0 + 20.0
 	return Rect2(28, size.y - h - 40, size.x - 56, h)
 
 
@@ -86,6 +115,10 @@ func open(k: String, data: Dictionary, buttons: Array) -> void:
 	face = String(data.get("face", ""))
 	gift = String(data.get("gift", ""))
 	gift_name = String(data.get("gift_name", ""))
+	items = data.get("tools", [])
+	purse = String(data.get("purse", ""))
+	bad = bool(data.get("bad", false))
+	_slots = buttons.map(func(s): return s.slice(3))
 	stars = int(data.get("stars", 0))
 	rows = data.get("rows", [])
 	total = int(data.get("total", 0))
@@ -100,6 +133,10 @@ func open(k: String, data: Dictionary, buttons: Array) -> void:
 		b.reparent(self)
 		# T-60: как нижняя полоса — иконка с контуром над подписью, у подсказки ценник
 		var act := String(spec[1])
+		if kind == "tools":  # в строках — только подпись: цена и «Собрать»
+			UiStyle.apply(b, String(spec[2]), "", 28)
+			_buttons.append(b)
+			continue
 		_main.dress_icon_button(b, String(ICONS.get(act, "next")), String(spec[2]), 24 if n < 3 else 21)
 		# цвет «Меню» / «Ещё раз» берётся по иконке (menu, restart) — как у spec[3]
 		_buttons.append(b)
@@ -197,8 +234,29 @@ func _draw() -> void:
 			GiftArt.draw(self, gift, gc, 190.0 * gk * (1.0 + 0.15 * sin(gk * PI)))
 		draw_string(font, Vector2(pr.position.x + 30, y + 256), gift_name, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x - 60, 34, GameTheme.c("gold"))
 		draw_multiline_string(font, Vector2(pr.position.x + 30, y + 296), line, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x - 60, 26, 4, ink)
+	elif kind == "tools":
+		draw_string(font, Vector2(pr.position.x + 30, y + 10), purse, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x - 60, 28, GameTheme.c("gold"))
+		draw_multiline_string(font, Vector2(pr.position.x + 30, y + 46), line, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x - 60, 23, 2, GameTheme.c("short") if bad else UiStyle.col("ink_dim"))
+		for i in items.size():
+			var r := tool_row(i)
+			r.position.y += off
+			draw_style_box(_row_box(), r)
+			ToolArt.draw(self, items[i]["kind"], r.position + Vector2(88, r.size.y / 2.0), 124.0, _now())
+			var note := String(items[i]["note"])
+			var nw := font.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+			draw_string(font, r.position + Vector2(172, 42), String(items[i]["name"]), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 190 - nw - 14, 28, ink)
+			draw_string(font, Vector2(r.end.x - 18 - nw, r.position.y + 42), note, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, GameTheme.c("gold") if int(items[i]["have"]) > 0 else UiStyle.col("ink_dim"))
 	else:
 		draw_multiline_string(font, Vector2(pr.position.x + 30, y + 10), line, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x - 60, 28, 5, ink)
+
+
+func _row_box() -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = GameTheme.g("field")
+	sb.border_color = GameTheme.g("outline")
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(16)
+	return sb
 
 
 func _star(c: Vector2, r: float, col: Color) -> void:

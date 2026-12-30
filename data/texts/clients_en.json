@@ -630,7 +630,12 @@
    "Hold it to your ear: that's our pool.",
    "Now they know your name out at sea too.",
    "Hang it by the door: it stops bad luck and leaks."
-  ]
+  ],
+  "btn_close": "Close",
+  "tool_take": "Use",
+  "tool_short": "{n} {coin} short. Earn more from new orders and the daily order.",
+  "tool_short_parts": "{n} more parts needed. You get them for beating Rauf.",
+  "coach_tool_new": "You have enough parts for a tool! Open Tools and build it, or buy one with coins."
  },
  "secret": {
   "master": {
