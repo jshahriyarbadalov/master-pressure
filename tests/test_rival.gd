@@ -73,7 +73,7 @@ func test_beat_and_lose() -> bool:
 	var m := _make(1)
 	check(m.rival > 0 and int(m.level.order["bonus"]["n"]) == m.rival - 1, "порог премии — счёт Рауфа")
 	check_eq(m.card.bonus_l.text, m.texts.ui("rival_row"), "на карточке — гонка")
-	check_eq(m.card.moves_l.text, "0/%d" % m.rival, "и его счёт")
+	check_eq(m.card.moves_l.text, "ходы 0/%d" % m.rival, "и его счёт")
 	_solve(m)
 	check(m.won and m.order_state["bonus_ok"], "решил быстрее — премия")
 	check_eq(m.card.bonus_l.text, m.texts.ui("rival_won"), "Рауф позади")

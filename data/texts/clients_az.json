@@ -405,7 +405,7 @@
   "tut_fix": "Sızmanı bağlamaq üçün borunu fırlat.",
   "tut_loss": "Hər boru təzyiqdən 1 aparır: çəndə {h}, kranda {have}. Döngələr və üçlüklər də aparır.",
   "tut_loss_dial": "Su yolda zəifləyir: hər boru, döngə və üçlük təzyiqi azaldır.",
-  "coach_bonus": "{n} fırlatmaya sığış — ×1,5 mükafat qazan.",
+  "coach_bonus": "Borunu hər fırlatmaq bir gedişdir. {n} gedişə sığ və ×1,5 mükafat qazan.",
   "coach_hard": "Müştərinin şərti. Sağdakı sayğac yaşıl olmalıdır, yoxsa sifariş sayılmayacaq.",
   "coach_next": "Aydındır",
   "coach_skip": "Təlimi ötür",
@@ -422,8 +422,8 @@
   "challenge_stamp": "ÇAĞIRIŞ {code}",
   "goal": "Su bütün kranlara",
   "goal_cnt": "kranlar {ok}/{t}",
-  "bonus_row": "×1,5 mükafat: ən çoxu {n} fırlatma",
-  "moves_cnt": "{moves}/{limit}",
+  "bonus_row": "×1,5 mükafat: ən çoxu {n} gediş",
+  "moves_cnt": "gediş {moves}/{limit}",
   "cond": {
    "no_leaks": "Sızma olmasın",
    "max_tees": "Ən çoxu {n} üçlük",
@@ -541,7 +541,7 @@
   "shop_boards": "Fon",
   "rival_title": "Rəqib",
   "rival_intro": "«Mən Raufam, Bakının ən yaxşı ustasıyam. Bütün rayonlar mənimdir. Gəl, məndən tez həll et!»",
-  "coach_rival": "Raufun fırlatma sayı: {r}. Daha tez bacarsan, mükafat sənindir.",
+  "coach_rival": "Borunu hər fırlatmaq bir gedişdir. Raufun bu sifarişdə gedişi: {r}. Daha az etsən, mükafat sənindir.",
   "rival_row": "Raufu ötüb keç: mükafat ×1,5",
   "rival_lost": "Rauf birinci bitirdi",
   "rival_won": "Rauf geridə qaldı! Mükafat ×1,5",
@@ -731,7 +731,9 @@
   "tour_home_free": "Öz şəhərin pulsuzdur",
   "rival_intro_start": "«Mən Raufam, Bakının ən yaxşı ustasıyam. Gəldim görüm, burada kim daha tezdir. Məni ötə bilərsən?»",
   "district_won_start": "{name}: ilk rayon sənindir, +1 nasos.\n{story}",
-  "gift_line_start": "Onu Bakıdan gətirmişəm. Ora get: suyu orada daha çox gözləyirlər."
+  "gift_line_start": "Onu Bakıdan gətirmişəm. Ora get: suyu orada daha çox gözləyirlər.",
+  "home_daily": "Günün sifarişi",
+  "home_new": "Əsas ekranda yeni: {list}"
  },
  "secret": {
   "master": {

@@ -44,7 +44,11 @@ func open(p_screen: String = "home") -> void:
 	screen = p_screen
 	visible = true
 	_t0 = Time.get_ticks_msec() / 1000.0
+	if game.UNLOCK.has(p_screen):
+		game.mark_seen(p_screen)
 	_rebuild()
+	if p_screen == "home":
+		game.announce_new()
 
 
 func close() -> void:
@@ -195,12 +199,13 @@ func _tile(icon: String, text: String, cb: Callable, kind: String) -> Button:
 
 
 ## Квадрат с иконкой; подпись рисуется под ним (_draw_icon_captions).
-func _icon_box(icon: String, caption: String, cb: Callable) -> Button:
+func _icon_box(icon: String, caption: String, cb: Callable, id := "") -> Button:
 	var b := _button("", cb)
 	b.icon = _ui_icon(icon, load("res://game/ui/ui_style.gd").text_color(), 4)
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
 	b.set_meta("caption", caption)
+	b.set_meta("id", id)
 	home_icons.append(b)
 	return b
 
@@ -219,19 +224,21 @@ func _build_home() -> void:
 	var y := _title_y() + 84.0
 	var tile_h := 116.0
 	var tiles: Array = []
-	if _winter_on():
+	if _winter_on() and game.unlocked("winter"):
 		var Winter = load("res://game/logic/winter.gd")
 		var wt := _tile("snow", "%s\n%d / %d" % [_t("tile_winter"), Winter.done_count(game.daily), Winter.COUNT], func(): open("winter_orders"), "festive")
 		wt.set_meta("level", 0.15 + 0.85 * float(Winter.done_count(game.daily)) / Winter.COUNT)  # T-60: жидкость = прогресс
 		tiles.append(wt)
-	tiles.append(_daily_button())
-	var tw := (W - pad * (tiles.size() + 1)) / tiles.size()
+	if game.unlocked("daily"):  # T-107: у новичка на главной только главное
+		tiles.append(_daily_button())
+	var tw := (W - pad * (tiles.size() + 1)) / maxi(tiles.size(), 1)
 	for k in tiles.size():
 		var b: Button = tiles[k]
 		b.position = Vector2(pad + k * (tw + pad), y)
 		b.size = Vector2(tw, tile_h)
 	# карточка «Мировой тур»: рисуется поверх своей кнопки (_draw_card)
-	y += tile_h + pad
+	if not tiles.is_empty():
+		y += tile_h + pad
 	home_card = _button("", func(): open("tour"), false, "card")
 	home_card.position = Vector2(pad, y)
 	home_card.size = Vector2(W - 2 * pad, 128)
@@ -241,11 +248,15 @@ func _build_home() -> void:
 	var box := 84.0
 	var cap_h := 40.0
 	var by := size.y - pad - cap_h - box
-	var bw := (W - pad * 5) / 4.0
-	var row := [_icon_box("wrench", _t("btn_shop"), _open_shop),
-		_icon_box("duel", _t("icon_challenge"), func(): open("challenge")),
-		_icon_box("race", _t("icon_race"), func(): open("race")),
-		_icon_box("orders", _t("btn_orders"), func(): open("orders"))]
+	var row := []
+	if game.unlocked("shop"):
+		row.append(_icon_box("wrench", _t("btn_shop"), _open_shop, "shop"))
+	# новичка мог позвать друг: пока «Вызов» закрыт, на его месте — «Код друга»
+	row.append(_icon_box("duel", _t("icon_challenge" if game.unlocked("challenge") else "race_code"), func(): open("challenge"), "challenge"))
+	if game.unlocked("race"):
+		row.append(_icon_box("race", _t("icon_race"), func(): open("race"), "race"))
+	row.append(_icon_box("orders", _t("btn_orders"), func(): open("orders"), "orders"))
+	var bw := (W - pad * (row.size() + 1)) / row.size()
 	for k in row.size():
 		row[k].position = Vector2(pad + k * (bw + pad), by)
 		row[k].size = Vector2(bw, box)
@@ -259,7 +270,7 @@ func _build_home() -> void:
 	home_city_rect = Rect2(pad, city_top, W - 2 * pad, cont.position.y - pad - city_top)
 	# T-99: картинка города — вход на карту районов; на низком экране, где картинки нет, входа тоже нет
 	home_map = null
-	if home_city_rect.size.y >= 150.0:
+	if home_city_rect.size.y >= 150.0 and game.unlocked("map"):
 		home_map = Button.new()  # не в ряду кнопок: это картинка, по которой можно нажать
 		home_map.focus_mode = Control.FOCUS_NONE
 		home_map.pressed.connect(func(): open("map"))
@@ -349,7 +360,8 @@ func _draw_icon_captions(font: Font) -> void:
 		while fs > 14 and font.get_string_size(cap, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > b.size.x:
 			fs -= 1
 		draw_string(font, Vector2(b.position.x, b.position.y + b.size.y + 30), cap, HORIZONTAL_ALIGNMENT_CENTER, b.size.x, fs, PixelArt.C["text_dim"])
-		if b == home_icons[0] and game.can_craft():  # можно собрать инструмент
+		var id := String(b.get_meta("id", ""))
+		if (id == "shop" and game.can_craft()) or game.is_new(id) and game.UNLOCK.has(id):  # можно собрать инструмент или кнопка новая
 			draw_circle(Vector2(b.position.x + b.size.x - 8, b.position.y + 4), 15.0, GameTheme.g("outline"))
 			draw_circle(Vector2(b.position.x + b.size.x - 8, b.position.y + 4), 11.0, GameTheme.c("gold"))
 

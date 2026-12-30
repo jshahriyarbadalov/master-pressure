@@ -278,6 +278,12 @@ func test_menu_flow() -> bool:
 	var menu = m.menu
 	menu.open("home")
 	check(menu.visible, "меню открыто")
+	# T-107: у новичка на главной только главное
+	check_eq(menu.home_icons.map(func(b): return String(b.get_meta("caption", ""))), ["Код друга", "Заказы"], "новичок: код друга и заказы")
+	check(menu._buttons.size() == 5 and menu.home_map == null, "и ничего лишнего: %d" % menu._buttons.size())
+	for k in range(100, 110):  # десять сделанных заказов в другом городе: открыто всё
+		m.done[k] = 1
+	menu.open("home")
 	# T-63: шестерёнка, заказ дня, карточка прогресса, «Продолжить», Мастерская, Вызов, Гонка, Заказы
 	check_eq(menu._buttons.size(), 8, "на главном 8 элементов")
 	var texts: Array = menu._buttons.map(func(b): return b.text)
@@ -285,6 +291,7 @@ func test_menu_flow() -> bool:
 	check(texts.has("Продолжить"), "есть «Продолжить» (T-51: без номера заказа)")
 	var caps: Array = menu.home_icons.map(func(b): return String(b.get_meta("caption", "")))
 	check_eq(caps, ["Мастерская", "Вызов", "Гонка", "Заказы"], "нижний ряд — квадратные иконки с подписями")
+	m.done = {}
 	# открыт только первый заказ
 	menu.open("orders")
 	check_eq(menu._tiles.size(), 11, "первая глава — «0 · Обучение» и 10 заказов")
@@ -707,6 +714,8 @@ func test_winter_event_flow() -> bool:
 	var m := _make()
 	m.popup_delay = 0.0
 	Winter.force = 1
+	for k in range(100, 110):
+		m.done[k] = 1
 	m.menu.open("home")
 	check_eq(m.menu._buttons.size(), 9, "на главном +1 плитка события")
 	check(m.menu._buttons.any(func(b): return b.text.begins_with("Новый год")), "плитка «Новый год 0/7»")
@@ -740,6 +749,8 @@ func test_home_layout() -> bool:
 	var Winter = load("res://game/logic/winter.gd")
 	var UiStyle = load("res://game/ui/ui_style.gd")
 	var m := _make()
+	for k in range(100, 110):
+		m.done[k] = 1
 	for ev in [-1, 1]:
 		Winter.force = ev
 		for lang in ["ru", "az", "tr", "en"]:
