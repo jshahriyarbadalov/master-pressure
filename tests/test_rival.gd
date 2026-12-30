@@ -85,7 +85,7 @@ func test_beat_and_lose() -> bool:
 	var cells := 4 * ceili(m.rival / 4.0)
 	_solve(m, cells)
 	check(m.won and not m.order_state["bonus_ok"], "Рауф успел раньше — заказ засчитан, премии нет")
-	check(m._rival_done and m.toast.text.contains("Рауф"), "он похвастался: " + m.toast.text)
+	check(m._rival_done and m.toast.text.contains("Борис"), "он похвастался: " + m.toast.text)
 	check_eq(m.card.bonus_l.text, m.texts.ui("rival_lost"), "на карточке — он первый")
 	check(m.popup.rows.any(func(r): return r[0] == m.texts.ui("rival_lost_row")), "и в окне")
 	check_eq(int(m.done[1]), 3 if int(m.done[1]) == 3 else 2, "лучший результат не портится")
@@ -125,4 +125,19 @@ func test_texts() -> bool:
 		var t = OrderTexts.new(l)
 		check_eq(t.ui_list("rival_taunts").size(), 4, "%s: реплики Рауфа" % l)
 		check(t.ui("coach_rival", {"r": 14}).contains("14"), "%s: счёт в подсказке" % l)
+	return ok()
+
+
+## T-110: у соперника местное имя в каждом языке, и чужого имени в интерфейсе нет.
+func test_local_names() -> bool:
+	var names := {"ru": "Борис", "az": "Rauf", "tr": "Cemal", "en": "John"}
+	for l in names:
+		var t = OrderTexts.new(l)
+		for k in ["rival_intro", "rival_intro_start", "coach_rival", "rival_row", "rival_beat_row", "rival_lost", "parts_hint", "map_hint", "story_start", "city_won_baku"]:
+			check(t.ui(k).contains(names[l]), "%s %s: имя соперника" % [l, k])
+		check(t.ui_list("race_bots").has(names[l]), l + ": и среди соперников гонки он же")
+		var raw := FileAccess.get_file_as_string("res://data/texts/clients_%s.json" % l)
+		var ui := JSON.stringify(JSON.parse_string(raw)["ui"])
+		for other in ["Рауф", "Rauf"]:
+			check(l == "az" or not ui.contains(other), l + ": прежнего имени в интерфейсе нет")
 	return ok()

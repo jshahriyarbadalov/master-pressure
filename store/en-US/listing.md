@@ -4,10 +4,10 @@
 Pipe Pressure
 
 ## Short description (≤ 80)
-Turn the pipes, beat Rauf and bring water back to the city!
+Turn the pipes, beat John and bring water back to the city!
 
 ## Full description (≤ 4000)
-The city has run out of water. Rauf, a rival plumber, says only he can turn it back on. Prove you're faster: turn the pipes, finish the orders and win back district after district.
+The city has run out of water. John, a rival plumber, says only he can turn it back on. Prove you're faster: turn the pipes, finish the orders and win back district after district.
 
 You're the plumber on call. The phone rings: the kitchen tap barely drips, water won't reach the ninth floor, the studio tap hums on the recording. You arrive, look at the pipes — and start turning.
 
@@ -21,7 +21,7 @@ CLIENT ORDERS
 Every order has its own story and its own condition: «not a single leak», «no more than 6 pipes — materials are expensive», «the needle on the starred tap must be in the green». Finish within the move limit for a ×1.5 bonus; solve it in the minimum moves without a hint for three stars.
 
 RIVAL AND RACES
-Rauf takes on the same orders. Beat him in six and the district is yours. Race the clock against bots or a friend's code, and win the five-order race to put a cup on your shelf.
+John takes on the same orders. Beat him in six and the district is yours. Race the clock against bots or a friend's code, and win the five-order race to put a cup on your shelf.
 
 CHAPTERS AND BOSSES
 Lots of orders split into chapters, each one harder than the last. A boss waits at the end of every chapter: a big site and double pay. Closing a chapter earns a reward.
