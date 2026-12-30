@@ -10,6 +10,7 @@ const Themes = preload("res://game/ui/themes.gd")
 const UiStyle = preload("res://game/ui/ui_style.gd")
 const OrderTexts = preload("res://game/logic/order_texts.gd")
 const Face = preload("res://game/ui/face.gd")
+const GiftArt = preload("res://game/ui/gift_art.gd")
 
 signal action(name: String)
 
@@ -17,6 +18,8 @@ var kind := ""          ## "win" / "almost"
 var title := ""
 var line := ""          ## реплика клиента или что не так
 var face := ""          ## лицо клиента над окном (T-61)
+var gift := ""          ## рисунок подарка (T-102)
+var gift_name := ""
 var stars := 0          ## 1–3
 var rows := []          ## [[подпись, сумма]] — оплата, премия, ночная смена
 var total := 0
@@ -64,13 +67,15 @@ func panel_rect() -> Rect2:
 	var h := 446.0 + 32.0 * rows.size() if kind == "win" else 400.0
 	if kind == "win" and total == 0:
 		h -= 44.0  # повтор без оплаты — итога «+0» нет
+	if kind == "gift":
+		h = 640.0
 	return Rect2(28, size.y - h - 40, size.x - 56, h)
 
 
 ## Иконка кнопки окна по действию.
 const ICONS := {"menu": "menu", "again": "restart", "restart": "restart", "next": "next", "winter_next": "next",
 	"share": "share", "hint": "hint", "fix": "wrench",
-	"map": "map", "tool_pump": "pump", "tool_torch": "torch"}
+	"map": "map", "shelf": "shelf", "tool_pump": "pump", "tool_torch": "torch"}
 
 
 ## buttons: [[текст, действие, "primary"|"normal"|"hint"|иконка-цвет]]
@@ -79,6 +84,8 @@ func open(k: String, data: Dictionary, buttons: Array) -> void:
 	title = data.get("title", "")
 	line = data.get("line", "")
 	face = String(data.get("face", ""))
+	gift = String(data.get("gift", ""))
+	gift_name = String(data.get("gift_name", ""))
 	stars = int(data.get("stars", 0))
 	rows = data.get("rows", [])
 	total = int(data.get("total", 0))
@@ -130,7 +137,7 @@ func _draw() -> void:
 	if Face.has(face):
 		var fk := clampf((t - 0.12) / 0.35, 0.0, 1.0)
 		var fc := Vector2(pr.get_center().x, pr.position.y - 48.0 + 90.0 * pow(1.0 - fk, 3))
-		Face.draw(self, fc, 68, face, {"win": "happy", "almost": "upset", "rival": "calm", "district": "upset", "tools": "calm"}.get(kind, "worried"), _now(), GameTheme.g("tile_b").lightened(0.35), GameTheme.g("outline"))
+		Face.draw(self, fc, 68, face, {"win": "happy", "gift": "happy", "almost": "upset", "rival": "calm", "district": "upset", "tools": "calm"}.get(kind, "worried"), _now(), GameTheme.g("tile_b").lightened(0.35), GameTheme.g("outline"))
 	var panel := UiStyle.panel("card")
 	panel.set_border_width_all(4)
 	panel.border_color = UiStyle.col("card_border")
@@ -138,7 +145,7 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	var ink := UiStyle.col("ink")
 	# T-51: шапка окна в цветах кнопок игры — медь (выполнен), кирпич (босс), латунь (почти)
-	var head := GameTheme.kit("primary", 0) if kind == "win" or kind == "district" else (GameTheme.kit("restart", 0) if kind == "boss" or kind == "rival" else GameTheme.kit("hint", 0))
+	var head := GameTheme.kit("primary", 0) if kind == "win" or kind == "district" or kind == "gift" else (GameTheme.kit("restart", 0) if kind == "boss" or kind == "rival" else GameTheme.kit("hint", 0))
 	var band := UiStyle.panel("card")
 	band.bg_color = head
 	band.corner_radius_bottom_left = 0
@@ -182,6 +189,14 @@ func _draw() -> void:
 				var mid := (from + coin_target) / 2 + Vector2(80 - i * 20, -120)
 				var p := from.lerp(mid, ct).lerp(mid.lerp(coin_target, ct), ct)
 				draw_texture_rect(Themes.small("coin"), Rect2(p - Vector2(14, 14), Vector2(28, 28)), false)
+	elif kind == "gift":
+		var gk := clampf((t - 0.25) / 0.35, 0.0, 1.0)
+		var gc := Vector2(pr.get_center().x, y + 100)
+		draw_circle(gc, 112.0 * gk, UiStyle.col("card_shadow"))
+		if gk > 0.0:
+			GiftArt.draw(self, gift, gc, 190.0 * gk * (1.0 + 0.15 * sin(gk * PI)))
+		draw_string(font, Vector2(pr.position.x + 30, y + 256), gift_name, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x - 60, 34, GameTheme.c("gold"))
+		draw_multiline_string(font, Vector2(pr.position.x + 30, y + 296), line, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x - 60, 26, 4, ink)
 	else:
 		draw_multiline_string(font, Vector2(pr.position.x + 30, y + 10), line, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x - 60, 28, 5, ink)
 

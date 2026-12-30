@@ -392,7 +392,8 @@
    "steel": "Polad",
    "sky": "Səma",
    "sand": "Qum",
-   "night": "Gecə"
+   "night": "Gecə",
+   "caspian": "Xəzər"
   },
   "tut_tank": "Bu çəndir. Su buradan gəlir.",
   "tut_tap": "Bu müştərinin kranıdır. Suyu bura çatdırmaq lazımdır.",
@@ -594,7 +595,42 @@
    "Əsas ventili ikiniz birlikdə açdınız. Su bütün Bakıya axdı."
   ],
   "city_won_baku": "Əsas ventili ikiniz birlikdə açdınız, su bütün Bakıya axdı. Rauf papağını çıxarır: «Müəllim sənin barəndə haqlı imiş».\n+{n} {coin}",
-  "district_won_plain": "{name} artıq sənindir, +1 nasos."
+  "district_won_plain": "{name} artıq sənindir, +1 nasos.",
+  "shop_gifts": "Rəf",
+  "gift_title": "Hədiyyə!",
+  "gift_empty": "Burada hədiyyə olacaq",
+  "gift_goal": "{n} nömrəli sifarişi yerinə yetir",
+  "shelf_goal": "Bakı: {k} / {n}. Hamısını yığ, «Xəzər» fonunu al",
+  "shelf_done": "Bakı rəfi doludur, «Xəzər» fonu sənindir",
+  "shelf_full": "Bakı rəfi doldu! Emalatxanada «Xəzər» fonu səni gözləyir.",
+  "shop_by_gifts": "hədiyyələrə görə",
+  "boss_pay_gift": "Ödəniş ×2 və rəfə hədiyyə",
+  "gifts": [
+   "Armudu stəkan",
+   "Xalça",
+   "Yaxta modeli",
+   "Medal",
+   "Nar",
+   "Qüllələrin modeli",
+   "Konki",
+   "Oyuncaq qatar",
+   "Balıqqulağı",
+   "Neft buruğu",
+   "Göz muncuğu"
+  ],
+  "gift_lines": [
+   "Çayımız yenə istidir. Bu sənə.",
+   "Qubada əl ilə toxunub. Yalnız dostlara verirəm.",
+   "Əsl yaxta reqatada qalib gəldi. Bu isə sənindir.",
+   "Binanı xilas etdiyin üçün. Vəzifəmi də.",
+   "Xilas etdiyin ağacın ilk meyvəsi.",
+   "Su lap yuxarıya çatdı. Bunu unutma.",
+   "İlk dövrə sənin idi. Konki də sənindir.",
+   "Qatarlar işləyir, çay istidir. Bütün vağzaldan!",
+   "Qulağına tut: bu, hovuzumuzun səsidir.",
+   "İndi adını dənizdə də tanıyırlar.",
+   "Girişdən as: həm gözdən, həm sızmadan qoruyur."
+  ]
  },
  "secret": {
   "master": {

@@ -392,7 +392,8 @@
    "steel": "Çelik",
    "sky": "Gökyüzü",
    "sand": "Kum",
-   "night": "Gece"
+   "night": "Gece",
+   "caspian": "Hazar"
   },
   "tut_tank": "Bu depo. Su buradan geliyor.",
   "tut_tap": "Bu müşterinin musluğu. Suyu buraya ulaştırmak gerekiyor.",
@@ -526,7 +527,7 @@
   "pgs_restored": "İlerleme buluttan geri yüklendi",
   "set_scenes": "Sahneler: {v}",
   "set_numbers": "Musluklarda sayılar: {v}",
-  "shop_boards": "Arka plan",
+  "shop_boards": "Zemin",
   "rival_title": "Rakip",
   "rival_intro": "«Ben Rauf, Bakü'nün en iyi ustasıyım. Bütün mahalleler benim. Hadi, benden hızlı çöz!»",
   "coach_rival": "Rauf bu siparişi {r} hamlede bitirir. Daha hızlı olursan ödül senin.",
@@ -594,7 +595,42 @@
    "Ana vanayı birlikte açtınız. Su bütün Bakü'ye aktı."
   ],
   "city_won_baku": "Ana vanayı birlikte açtınız, su bütün Bakü'ye aktı. Rauf şapkasını çıkarıyor: «Öğretmen senin hakkında haklıymış».\n+{n} {coin}",
-  "district_won_plain": "{name} artık senin, +1 pompa."
+  "district_won_plain": "{name} artık senin, +1 pompa.",
+  "shop_gifts": "Raf",
+  "gift_title": "Hediye!",
+  "gift_empty": "Buraya hediye gelecek",
+  "gift_goal": "{n} numaralı siparişi bitir",
+  "shelf_goal": "Bakü: {k} / {n}. Hepsini topla, «Hazar» zeminini al",
+  "shelf_done": "Bakü rafı dolu, «Hazar» zemini senin",
+  "shelf_full": "Bakü rafı doldu! Atölyede «Hazar» zemini seni bekliyor.",
+  "shop_by_gifts": "hediyelerle",
+  "boss_pay_gift": "Ödeme ×2 ve rafa bir hediye",
+  "gifts": [
+   "Armudu bardak",
+   "Halı",
+   "Yat maketi",
+   "Madalya",
+   "Nar",
+   "Kulelerin maketi",
+   "Paten",
+   "Oyuncak tren",
+   "Deniz kabuğu",
+   "Petrol kulesi",
+   "Nazar boncuğu"
+  ],
+  "gift_lines": [
+   "Çayımız yine sıcak. Bu senin için.",
+   "Quba'da elde dokundu. Sadece dostlara veririm.",
+   "Gerçeği yarışı kazandı. Bu da senin.",
+   "Binayı kurtardığın için. Koltuğumu da.",
+   "Kurtardığın ağacın ilk meyvesi.",
+   "Su en tepeye ulaştı. Bunu unutma.",
+   "İlk tur senindi. Patenler de senin.",
+   "Trenler çalışıyor, çay sıcak. Bütün gardan!",
+   "Kulağına tut: bu bizim havuzun sesi.",
+   "Artık adını denizde de biliyorlar.",
+   "Girişe as: nazardan da korur, sızıntıdan da."
+  ]
  },
  "secret": {
   "master": {
