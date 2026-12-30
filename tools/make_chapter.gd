@@ -6,12 +6,15 @@
 ## 1.0.13: глава 11 — Стамбул (первый город Мирового тура после Баку), насосы вместо льда:
 ##   godot --headless -s tools/make_chapter.gd -- --chapter 11 --out /tmp/ch11.json
 ## Склейка: python3 tools/merge_chapters.py --city 11 /tmp/ch11.json (первые 100 не трогаются).
+## T-93: глава 12 — Москва: насосы во льду (FROZEN) и лёд на трубах. Каждый замёрзший насос
+## нужен: пока он не оттаял, ни одно решение не проходит.
 extends SceneTree
 
 const JsonIo = preload("res://addons/master_core/level/json_io.gd")
 const Gen = preload("res://game/logic/pressure_generator.gd")
 const Difficulty = preload("res://game/logic/difficulty.gd")
 const Order = preload("res://game/logic/order.gd")
+const PressureEval = preload("res://game/logic/pressure_eval.gd")
 
 ## [w, h, кранов, условие ("none" — без условия, "" — любое, лучше с условием), цель оценки, касаний от, льда, босс?]
 ## 8 «Сабунчу» — без льда, условие клиента в каждом заказе (чистая головоломка).
@@ -67,9 +70,24 @@ const CHAPTERS := {
 		[7, 9, 4, "", 31.0, 12, 0],
 		[7, 9, 4, "", 33.0, 12, 0, true],
 	],
+	# 12 «Москва» — замёрзший насос: в первом заказе только он, потом добавляется лёд на трубах.
+	12: [
+		[6, 7, 2, "none", 15.0, 6, 0],
+		[6, 8, 3, "", 20.0, 8, 0],
+		[7, 8, 3, "", 22.0, 9, 1],
+		[7, 8, 3, "", 24.0, 9, 1],
+		[7, 9, 3, "", 26.0, 10, 1],
+		[7, 9, 4, "", 28.0, 11, 1],
+		[7, 9, 4, "", 29.0, 11, 2],
+		[7, 9, 4, "", 30.0, 11, 2],
+		[7, 9, 4, "", 31.0, 12, 2],
+		[7, 9, 4, "", 33.0, 12, 3, true],
+	],
 }
 ## Насосов в заказе по главам (1.0.13); у остальных глав — 0.
-const PUMPS := {11: [1, 1, 1, 1, 1, 1, 2, 1, 2, 2]}
+const PUMPS := {11: [1, 1, 1, 1, 1, 1, 2, 1, 2, 2], 12: [1, 1, 1, 1, 1, 2, 1, 2, 2, 2]}
+## Главы, где все насосы на старте во льду (T-93).
+const FROZEN := [12]
 var FIRST := 0
 var BOSS := 0
 var CH := 0
@@ -82,13 +100,16 @@ func _init() -> void:
 	var t0 := Time.get_ticks_msec()
 	var args := OS.get_cmdline_user_args()
 	var out := ""
+	var only := []
 	for j in args.size():
 		if args[j] == "--chapter" and j + 1 < args.size():
 			CH = int(args[j + 1])
 		if args[j] == "--out" and j + 1 < args.size():
 			out = args[j + 1]
+		if args[j] == "--slots" and j + 1 < args.size():  # "0,2,4": только эти позиции (считать главу в несколько процессов)
+			only = Array(args[j + 1].split(",")).map(func(x): return int(x))
 	if not CHAPTERS.has(CH) or out == "":
-		push_error("нужно --chapter 8|9|10|11 --out файл")
+		push_error("нужно --chapter %s --out файл" % [CHAPTERS.keys()])
 		quit(1)
 		return
 	SCHEMA = CHAPTERS[CH]
@@ -96,6 +117,8 @@ func _init() -> void:
 	BOSS = CH - 1
 	var res := []
 	for k in SCHEMA.size():
+		if not only.is_empty() and not only.has(k):
+			continue
 		var d := _make(k)
 		if d.is_empty():
 			push_error("позиция %d: не нашлось уровня" % (FIRST + k + 1))
@@ -119,21 +142,25 @@ func _make(k: int) -> Dictionary:
 	var p := {"w": sc[0], "h": sc[1], "taps": sc[2], "order": true, "order_want": sc[3], "moves_floor": sc[5]}
 	if PUMPS.has(CH):
 		p["pumps"] = int(PUMPS[CH][k])
+	if CH >= 12:  # длинный перебор — самая дорогая часть генерации: такие поля бросаем раньше
+		p["solver_nodes"] = 40000
 	if boss:
 		p["decoy_prob"] = 0.35
 	var best := {}
 	var best_d := INF
 	for t in TRIES:
 		var d := _try(p, 7000 + slot * 100 + t, int(sc[6]), boss)
+		if CH >= 12:
+			print("  позиция %d, попытка %d: %s, %d с" % [slot + 1, t, "нет" if d.is_empty() else str(d["meta"]["difficulty"]["score"]), Time.get_ticks_msec() / 1000])
 		if d.is_empty():
 			continue
 		var dist := absf(float(d["meta"]["difficulty"]["score"]) - float(sc[4]))
 		if sc[3] == "" and not d["order"].has("hard"):
-			dist += 6.0 if CH == 8 else 1.5  # в «Сабунчу» условие клиента в каждом заказе
+			dist += 6.0 if CH == 8 else (4.0 if CH >= 12 else 1.5)  # в «Сабунчу» условие клиента в каждом заказе, в новых городах — почти в каждом
 		if dist < best_d:
 			best_d = dist
 			best = d
-		if dist <= maxf(0.3, float(sc[4]) * 0.06):
+		if dist <= maxf(0.3, float(sc[4]) * (0.06 if CH < 12 else 0.1)):
 			break
 	if best.is_empty():
 		return {}
@@ -173,7 +200,10 @@ func _try(p: Dictionary, seed: int, ice_n: int, boss: bool) -> Dictionary:
 			cand.append(i)
 	if ice_n > 0 and cand.size() < ice_n + 2:
 		return {}  # льда меньше, чем поворотов: часть труб должна остаться без него
-	if ice_n == 0:  # глава без льда: как обычный заказ кампании
+	var frozen: bool = FROZEN.has(CH)
+	if frozen and not _pumps_needed(lv, sols):
+		return {}
+	if ice_n == 0 and not frozen:  # глава без льда: как обычный заказ кампании
 		lv.order["pay"] = Order.pay_for(lv)
 		if boss:
 			lv.order["valve"] = valve
@@ -182,8 +212,10 @@ func _try(p: Dictionary, seed: int, ice_n: int, boss: bool) -> Dictionary:
 		return d0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed ^ 0x1CE
-	var ice := []
-	while ice.size() < ice_n:
+	var ice := Array(lv.pumps) if frozen else []
+	cand = cand.filter(func(c): return not ice.has(c))
+	var total := ice.size() + ice_n
+	while ice.size() < total:
 		var c: int = cand[rng.randi_range(0, cand.size() - 1)]
 		if not ice.has(c):
 			ice.append(c)
@@ -197,12 +229,23 @@ func _try(p: Dictionary, seed: int, ice_n: int, boss: bool) -> Dictionary:
 			m = mini(m, int(s["moves"]))
 	lv.order["min_moves"] = m
 	lv.order["bonus"]["n"] = m + slack
-	lv.order["pay"] = int(round(Order.pay_for(lv) * (1.0 + ICE_PAY * ice_n) / 10.0)) * 10
+	lv.order["pay"] = int(round(Order.pay_for(lv) * (1.0 + ICE_PAY * ice.size()) / 10.0)) * 10
 	if boss:
 		lv.order["valve"] = valve
 	var d: Dictionary = lv.to_dict()
 	d["winners"] = Order.encode_rots(sols)  # для подсказки мастера без решателя на телефоне
 	return d
+
+
+## Замёрзший насос не украшение: заморозить любой один — и ни одно решение не проходит.
+func _pumps_needed(lv, sols: Array) -> bool:
+	for p in lv.pumps:
+		var one = lv.clone()
+		one.set_ice([p])
+		for s in sols:
+			if PressureEval.evaluate(one, s["mask"])["win"]:
+				return false
+	return true
 
 
 ## Пустая клетка дальше от центра — туда прячется «золотой вентиль» босса; -1 — нет.

@@ -110,8 +110,8 @@ func test_undo_and_reset() -> bool:
 func test_pack_and_progress() -> bool:
 	var m := _make()
 	m.save_path = "user://test_progress.json"
-	check_eq(m.levels.size(), 110, "загружен пак: 10 глав Баку + Стамбул")
-	check_eq(m.boss_count(), 11, "11 боссов — 11 золотых вентилей")
+	check_eq(m.levels.size(), load("res://game/logic/tour.gd").CITIES.back()["end"], "загружен пак: 10 глав Баку и все города тура")
+	check_eq(m.boss_count(), m.levels.size() / 10, "золотой вентиль у каждого босса")
 	# размеры не убывают; босс (каждый 10-й) может быть больше следующих заказов
 	var last := 0
 	for i in mini(m.levels.size(), 70):  # 71–100: поле уже максимальное, порядок задаёт кривую сложности (T-70)

@@ -452,7 +452,8 @@
    "Sabunchu",
    "Shikhov",
    "Oil Rocks",
-   "Balat"
+   "Balat",
+   "Arbat"
   ],
   "chapter_title": "Chapter {n} · {name}",
   "chapter_sub": "completed {d} of 10",
@@ -489,9 +490,11 @@
   "tour_go": "Go",
   "tour_welcome": "Welcome to {city}!\n+{b} pressure after the pump",
   "tour_welcome_dial": "Welcome to {city}!\nThe pump here boosts pressure",
+  "tour_welcome_moscow": "Welcome to Moscow!\nThe pumps here are frozen: chip the ice first",
   "tour_bought": "Ticket bought — let's fly!",
   "coach_pump": "Pump: water after it gets +{b} pressure. Route the network through the pump!",
   "coach_pump_dial": "The pump boosts pressure. Route the network through it!",
+  "coach_frozen_pump": "This pump is frozen and doesn't work. Tap it: the ice breaks and the pump boosts pressure.",
   "item_pump": "pump +{b}",
   "lang_title": "Language",
   "helper_name": "The Master",
@@ -509,6 +512,7 @@
    "ice": "This pipe is frozen. The first tap breaks the ice, then you can turn it.",
    "low_leak": "The tap has {have} of {need}. And there's a leak here: each one takes {l} from every tap. Close the end.",
    "low_leak_dial": "This tap has too little pressure. And there's a leak here: it takes water from every tap. Close the end.",
+   "low_frozen": "Water runs through the pump, but it's frozen. Tap it to chip the ice.",
    "low_pump": "The tap has {have} of {need}. Run the water through the pump: it adds {b}.",
    "low_pump_dial": "This tap has too little pressure. Run the water through the pump to boost it.",
    "low_path": "The tap has {have} of {need}. Every pipe and bend costs pressure. Find a shorter way.",
@@ -615,7 +619,8 @@
    "Toy train",
    "Seashell",
    "Oil derrick",
-   "Nazar charm"
+   "Nazar charm",
+   "Matryoshka doll"
   ],
   "gift_lines": [
    "Our tea is hot again. This is for you.",
@@ -628,7 +633,8 @@
    "Trains running, tea hot. From the whole station!",
    "Hold it to your ear: that's our pool.",
    "Now they know your name out at sea too.",
-   "Hang it by the door: it stops bad luck and leaks."
+   "Hang it by the door: it stops bad luck and leaks.",
+   "There's one inside, and another inside that. Just like metro stations."
   ],
   "btn_close": "Close",
   "tool_take": "Use",
@@ -799,6 +805,13 @@
    "place": "Sultanahmet, Basilica Cistern",
    "complaint": "The cistern is full, the square's fountains are silent. Old pump — help!",
    "thanks": "Medusa is smiling! You're the master of two seas.",
+   "theme": "marble"
+  },
+  {
+   "name": "Head of the Metro",
+   "place": "Komsomolskaya, palace station",
+   "complaint": "A station like a palace, but its pumps froze. Guests are coming!",
+   "thanks": "Doors opening. Next stop: glory!",
    "theme": "marble"
   }
  ],
@@ -1220,6 +1233,78 @@
    "complaint": "Not a drop at school, and a concert after lunch.",
    "thanks": "The kids will sing for you in three languages!",
    "theme": "school"
+  },
+  {
+   "id": "m01",
+   "name": "Granny Nyura",
+   "place": "Arbat, shared flat",
+   "complaint": "Minus thirty! The tap hums but gives no water.",
+   "thanks": "Sit down, dear, the pies are hot!",
+   "theme": "kitchen"
+  },
+  {
+   "id": "m02",
+   "name": "Lyova the painter",
+   "place": "Old Arbat, studio",
+   "complaint": "The paint froze and I can't rinse my brushes!",
+   "thanks": "I'll paint your portrait. Wrench included!",
+   "theme": "parquet"
+  },
+  {
+   "id": "m03",
+   "name": "Samovar Tea Room",
+   "place": "Kitay-gorod, tea room",
+   "complaint": "A forty-cup samovar, and it's empty.",
+   "thanks": "Tea and bagels are on us!",
+   "theme": "cafe"
+  },
+  {
+   "id": "m04",
+   "name": "Stepan, bathhouse",
+   "place": "Presnya, steam bath",
+   "complaint": "The steam is ready but the buckets are dry!",
+   "thanks": "Enjoy the steam, no queue for you!",
+   "theme": "marble"
+  },
+  {
+   "id": "m05",
+   "name": "Vera, train driver",
+   "place": "Komsomolskaya, depot",
+   "complaint": "The depot is frosted over, no water for trains.",
+   "thanks": "Ride in my cab to the last stop!",
+   "theme": "garage"
+  },
+  {
+   "id": "m06",
+   "name": "Anna the ballerina",
+   "place": "Tverskaya, theatre",
+   "complaint": "Curtain in an hour and the shower is frozen.",
+   "thanks": "A front-row seat is yours!",
+   "theme": "carpet"
+  },
+  {
+   "id": "m07",
+   "name": "Professor Belov",
+   "place": "Sparrow Hills, laboratory",
+   "complaint": "The frost experiment worked: it all froze.",
+   "thanks": "You'll be named in my paper!",
+   "theme": "school"
+  },
+  {
+   "id": "m08",
+   "name": "Timur the gardener",
+   "place": "Zaryadye, glasshouse",
+   "complaint": "Frost outside, and the palms need a drink.",
+   "thanks": "Have a lemon. In winter, off the tree!",
+   "theme": "garden"
+  },
+  {
+   "id": "m09",
+   "name": "Olya from the rink",
+   "place": "Sokolniki, ice rink",
+   "complaint": "We have ice but no water to make more!",
+   "thanks": "Skate free all winter!",
+   "theme": "courtyard"
   }
  ]
 }

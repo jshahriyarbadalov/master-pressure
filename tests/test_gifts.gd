@@ -142,7 +142,7 @@ func test_shelf_screen() -> bool:
 	for l in OrderTexts.LANGS:
 		m.set_lang(l)
 		m.menu.open_shelf()
-		check_eq(m.menu._tiles.size(), 12, "%s: места на полке: 11 боссов и кубок, события нет — шара тоже" % l)
+		check_eq(m.menu._tiles.size(), Gifts.KINDS.size() + 1, "%s: места на полке: боссы и кубок, события нет — шара тоже" % l)
 		check_eq(m.menu.shelf_sel, 0, "%s: выбран первый будущий" % l)
 		var back: Button = m.menu._buttons.back()
 		for tb in m.menu._buttons.slice(0, 5):  # пять вкладок: слово должно остаться крупным
@@ -152,7 +152,7 @@ func test_shelf_screen() -> bool:
 			check(t.position.y + t.size.y <= back.position.y and t.size.y >= 96.0, "%s: место не налезает и ≥ 48 dp" % l)
 		var pr: Rect2 = m.menu._shop_preview_rect()
 		var w := pr.size.x - 244.0
-		for b in 11:
+		for b in Gifts.KINDS.size():
 			var note: String = "«%s»" % m.texts.ui_list("gift_lines")[b]
 			var boss: Dictionary = m.texts.data["bosses"][b]
 			var who: String = "%s\n%s" % [boss["name"], boss["place"]]

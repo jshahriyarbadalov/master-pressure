@@ -246,7 +246,7 @@ func _complete() -> void:
 					break
 		masks[i] = m
 		rots[i] = Pieces.rot_for_mask(k, m)
-	var r := PressureEval.evaluate(lv, masks)
+	var r := PressureEval.evaluate(lv, masks, true)  # лёд с насосов сколют: это касание, а не другая сеть
 	if not r["connected"]:
 		return
 	connecting += 1

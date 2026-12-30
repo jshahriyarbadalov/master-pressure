@@ -24,6 +24,7 @@ static func draw(ci: CanvasItem, kind: String, c: Vector2, s: float, known := tr
 		"shell": _shell(ci, c, s)
 		"derrick": _derrick(ci, c, s)
 		"nazar": _nazar(ci, c, s)
+		"matryoshka": _matryoshka(ci, c, s)
 		"globe": _globe(ci, c, s)
 		"cup": _cup(ci, c, s)
 		"pump", "torch", "part": ToolArt.draw(ci, kind, c, s, 0.0)  # подарок-инструмент, на полку не ставится
@@ -263,3 +264,20 @@ static func _cup(ci: CanvasItem, c: Vector2, s: float) -> void:
 		var fs := int(0.27 * s)
 		if fs >= 8:
 			ci.draw_string(ThemeDB.fallback_font, c + Vector2(-0.2, -0.09) * s, "5", HORIZONTAL_ALIGNMENT_CENTER, 0.4 * s, fs, _f("c_brown"))
+
+
+static func _matryoshka(ci: CanvasItem, c: Vector2, s: float) -> void:
+	_poly(ci, c, s, _lathe([[-0.45, 0.04], [-0.24, 0.19], [-0.08, 0.17], [0.16, 0.28], [0.42, 0.20]]), _f("c_red"))
+	_ball(ci, c, s, 0, -0.22, 0.125, _f("skin0"), 0.015)
+	_poly(ci, c, s, [Vector2(-0.12, -0.25), Vector2(-0.07, -0.33), Vector2(0.07, -0.33), Vector2(0.12, -0.25), Vector2(0.0, -0.29)], _f("chestnut"), 0.0)
+	for x in [-0.045, 0.045]:
+		_ball(ci, c, s, x, -0.22, 0.014, _f("line"), 0.0)
+		_ball(ci, c, s, x * 1.7, -0.18, 0.02, _f("blush"), 0.0)
+	_line(ci, c, s, Vector2(-0.025, -0.165), Vector2(0.025, -0.165), _f("lips"), 0.018)
+	_poly(ci, c, s, _oval(0, 0.18, 0.16, 0.18), _f("c_yellow"), 0.0)
+	for k in 5:
+		var d := Vector2.from_angle(TAU * k / 5.0 - PI / 2.0) * 0.065
+		_ball(ci, c, s, d.x, 0.17 + d.y, 0.042, _f("c_red"), 0.0)
+	_ball(ci, c, s, 0, 0.17, 0.035, _f("c_white"), 0.0)
+	for x in [-1.0, 1.0]:
+		_ball(ci, c, s, x * 0.07, 0.29, 0.028, _f("c_green"), 0.0)

@@ -18,7 +18,7 @@ func _initialize() -> void:
 	var at := float(a.get("at", 1.4))
 	var t := OrderTexts.new("ru")
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
-	for k in 11:
+	for k in t.ui_list("chapters").size():
 		var s: Control = SceneIntro.new()
 		if a.has("boss"):
 			s.setup(k, k, t.ui("boss_title"), String(t.data["bosses"][k]["name"]))

@@ -57,7 +57,7 @@ func rotate_cell(i: int) -> void:
 
 ## Лёд (T-52): замёрзшие трубы — индексы клеток в meta["ice"].
 ## Первое касание скалывает лёд (это ход), потом труба крутится как обычно.
-## Вода через лёд течёт: лёд мешает только повороту.
+## Вода через лёд течёт: лёд мешает только повороту — и насосу (T-93).
 func is_iced(i: int) -> bool:
 	return meta.has("ice") and (meta["ice"] as Array).has(i)
 
@@ -80,6 +80,21 @@ func thaw(i: int) -> void:
 
 func is_pump(i: int) -> bool:
 	return pumps.has(i)
+
+
+## Насосы, которые работают: замёрзший (T-93, Москва) не помогает, пока не сколоть лёд.
+func live_pumps() -> PackedInt32Array:
+	if not meta.has("ice"):
+		return pumps
+	var out := PackedInt32Array()
+	for i in pumps:
+		if not is_iced(i):
+			out.append(i)
+	return out
+
+
+func is_frozen_pump(i: int) -> bool:
+	return is_pump(i) and is_iced(i)
 
 
 func clone():
