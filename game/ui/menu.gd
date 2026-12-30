@@ -44,6 +44,8 @@ func open(p_screen: String = "home") -> void:
 	screen = p_screen
 	visible = true
 	_t0 = Time.get_ticks_msec() / 1000.0
+	if p_screen != "home" and game.toast != null and game.toast.get_meta("home", false):
+		game.toast.visible = false  # «Новое на главной» на других экранах мешает
 	if game.UNLOCK.has(p_screen):
 		game.mark_seen(p_screen)
 	_rebuild()

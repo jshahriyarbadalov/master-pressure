@@ -276,10 +276,10 @@
   ]
  },
  "bonus": [
-  "{n} fırlatmada bitirsən — üstünə verərəm.",
-  "{n} fırlatmaya sığışsan — əlavə verəcəyəm.",
-  "{n} fırlatmada? Onda çox ödəyirəm.",
-  "Tez et, {n} fırlatmada — mükafat olacaq."
+  "{n} gedişdə bitirsən — üstünə verərəm.",
+  "{n} gedişə sığışsan — əlavə verəcəyəm.",
+  "{n} gedişdə? Onda çox ödəyirəm.",
+  "Tez et, {n} gedişdə — mükafat olacaq."
  ],
  "ui": {
   "pay": "{pay} {coin}",
@@ -290,7 +290,6 @@
   "wallet": "pul kisəsi {money} {coin}",
   "call": "ÇAĞIRIŞ №{n}",
   "stamp_done": "HAZIRDIR",
-  "moves": "fırlatma {moves}/{limit}",
   "hard_failed_detail": "Su çatdı, amma {what}. Boruları dəyiş.",
   "measure": {
    "no_leaks": "sızma {v}",
@@ -335,20 +334,19 @@
    "Hər boru təzyiqdən 1 aparır, suyun hər döngəsi daha 1, hər üçlük daha 1.",
    "Kranda «var / lazım» yazılır. Yaşıl — təzyiq bəsdir, narıncı — azdır.",
    "Sızma bütün şəbəkənin təzyiqini 2 azaldır. Boruların artıq uclarını bağla.",
-   "Müştərinin şərtini yerinə yetir, fırlatma limitinə sığış — mükafat qazan."
+   "Müştərinin şərtini yerinə yetir, gediş limitinə sığış — mükafat qazan."
   ],
   "howto_dial": [
    "Boruya toxunub fırlat — suyu çəndən bütün kranlara çatdır.",
    "Su yolda zəifləyir: hər boru, döngə və üçlük təzyiqi azaldır.",
    "Kranda manometr var. Əqrəb yaşıldadırsa, təzyiq bəsdir, qırmızıdadırsa, azdır.",
    "Sızma bütün kranlarda təzyiqi azaldır. Boruların artıq uclarını bağla.",
-   "Müştərinin şərtini yerinə yetir, fırlatma limitinə sığış — mükafat qazan."
+   "Müştərinin şərtini yerinə yetir, gediş limitinə sığış — mükafat qazan."
   ],
   "btn_undo": "Geri al",
   "btn_restart": "Yenidən",
   "btn_next": "Növbəti",
   "status": "Təzyiq {h} − sızma {l}×{L} = {e} · kranlar {ok}/{t}",
-  "bonus_chip": "≤ {n} fırlatma ×1,5",
   "btn_hint": "İpucu",
   "bonus_lost": "usta kömək etdi: mükafat yox",
   "btn_daily": "Günün sifarişi №{n}",
@@ -356,7 +354,7 @@
   "btn_share": "Paylaş",
   "copied": "Kopyalandı — çata yapışdır",
   "share_title": "Pipe Pressure — günün sifarişi №{n} 🔧",
-  "share_moves": "💧 fırlatma: {m} (ən yaxşı yol — {min})",
+  "share_moves": "💧 gediş: {m} (ən yaxşı yol — {min})",
   "share_bonus": "⭐ mükafatla",
   "share_hint": "💡 ipucu ilə",
   "share_streak": "🔥 seriya: {n} gün",
@@ -418,7 +416,7 @@
   "challenge_hint": "Dostunun mesajını və ya kodu yapışdır",
   "challenge_bad": "Kodda səhv var — hərfləri yoxla",
   "challenge_wait": "Sifariş hazırlanır…",
-  "challenge_share": "Pipe Pressure — çağırış {code} 🔧\n💧 nəticəm: {m} fırlatma (ən yaxşı yol — {min})\nDaha tez bacararsan? Kodu «Dosta çağırış»-da yaz. Məni ötsən, alət üçün hissə qazanacaqsan.",
+  "challenge_share": "Pipe Pressure — çağırış {code} 🔧\n💧 nəticəm: {m} gediş (ən yaxşı yol — {min})\nDaha az gedişlə bacararsan? Bu mesajı oyunda yapışdır: əsas ekranda «Dostun kodu» və ya «Çağırış». Məni ötsən, alət üçün hissə qazanacaqsan.",
   "challenge_stamp": "ÇAĞIRIŞ {code}",
   "goal": "Su bütün kranlara",
   "goal_cnt": "kranlar {ok}/{t}",
@@ -560,7 +558,7 @@
   "tool_pump": "Daşınan nasos",
   "tool_torch": "Lehim lampası",
   "tool_pump_text": "Düz boruya qoy: ondan sonra su daha güclü axır.",
-  "tool_torch_text": "Bir borudakı buzu əridir. Fırlatma sayılmır.",
+  "tool_torch_text": "Bir borudakı buzu əridir. Gediş sayılmır.",
   "tool_place_pump": "Düz boruya toxun",
   "tool_place_torch": "Buzlu boruya toxun",
   "tool_got": "{name} qutudadır!",
@@ -683,7 +681,7 @@
   "race_top": "Bundan yüksək dərəcə yoxdur",
   "race_ladder": "Botlar və reytinqləri",
   "race_hint": "Botlar soldan sağa güclənir. Yeni dərəcəyə iki hissə, beş sifarişi birinci bitirənə hədiyyə.",
-  "race_share": "Pipe Pressure — yarış {code} ⏱\n💧 bu sifarişi {t} ərzində bitirdim\nDaha tez bacararsan? Bu mesajı oyunda yapışdır: «Yarış» → «Dostun kodu».",
+  "race_share": "Pipe Pressure — yarış {code} ⏱\n💧 bu sifarişi {t} ərzində bitirdim\nDaha tez bacararsan? Bu mesajı oyunda yapışdır: «Dostun kodu», əsas ekranda və ya «Yarış»da.",
   "race_ranks": [
    "Şagird",
    "Köməkçi",
@@ -716,7 +714,7 @@
   "five_vs_friend": "Dostun bu beş sifarişi {t} ərzində bitirib. Birinci çatsan, hədiyyə sənindir. Çıxsan, uduzursan.",
   "five_row": "Sifariş {k}/5 · {name}",
   "five_done": "{k}/5 hazırdır",
-  "five_share": "Pipe Pressure — beş sifariş {code} ⏱\n💧 beşini də {t} ərzində bitirdim\nDaha tez bacararsan? Bu mesajı oyunda yapışdır: «Yarış» → «Dostun kodu».",
+  "five_share": "Pipe Pressure — beş sifariş {code} ⏱\n💧 beşini də {t} ərzində bitirdim\nDaha tez bacararsan? Bu mesajı oyunda yapışdır: «Dostun kodu», əsas ekranda və ya «Yarış»da.",
   "gift_cup": "Beş sifariş kuboku",
   "gift_cup_line": "Beş sifariş dalbadal, sən birincisən!",
   "gift_cup_from": "Beş sifarişlik yarış",

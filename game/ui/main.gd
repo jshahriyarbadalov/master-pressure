@@ -653,7 +653,7 @@ func fit_tools() -> Array:
 
 ## T-107: главная открывается постепенно — сколько заказов надо сделать, чтобы появилась кнопка.
 ## Кто этим уже пользовался, видит её и раньше.
-const UNLOCK := {"map": 3, "shop": 3, "daily": 5, "winter": 5, "race": 10, "challenge": 10}
+const UNLOCK := {"map": 3, "shop": 3, "daily": 5, "winter": 5, "race": 3, "challenge": 10}  # гонка рано: в неё приходят из роликов
 
 
 func unlocked(id: String) -> bool:
@@ -697,6 +697,7 @@ func announce_new() -> void:
 		return
 	save_progress()
 	show_toast(texts.ui("home_new", {"list": ", ".join(names)}))
+	toast.set_meta("home", true)
 
 
 ## Игрок уже знает про инструменты: был хоть один или деталей хватило на первый (T-103).
@@ -2067,6 +2068,7 @@ func show_toast(msg: String) -> void:
 	if toast == null:
 		return
 	toast.text = msg
+	toast.set_meta("home", false)
 	toast.visible = true
 	toast.modulate.a = 1.0
 	_place_toast()
