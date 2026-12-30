@@ -33,6 +33,7 @@ const PlayGames = preload("res://game/ui/play_games.gd")
 const CloudMerge = preload("res://game/logic/cloud_merge.gd")
 const Ads = preload("res://game/ui/ads.gd")
 const HintPrice = preload("res://game/logic/hint_price.gd")
+const Rival = preload("res://game/logic/rival.gd")
 
 ## Высота нижней панели. Экран — 720 px по ширине, на телефоне это ≈ 411 dp,
 ## так что 1 px ≈ 0,57 dp и кнопка 84 px ≈ 48 dp (минимум для пальца).
@@ -47,6 +48,8 @@ var levels: Array = []      ## словари уровней (JSON)
 var index := 0
 var level = null
 var start_rots := PackedByteArray()
+var rival := 0            ## T-97: за сколько поворотов этот заказ сделает Рауф; 0 — его тут нет
+var _rival_done := false  ## он уже закончил и похвастался
 var start_ice := []  ## T-52: замёрзшие трубы в начале заказа (для «Заново»)
 var undo_stack := PackedInt32Array()
 var result := {}
@@ -853,7 +856,7 @@ func _coach_advance() -> void:
 		return
 	var st: Dictionary = tut_steps[tut_step]
 	var args := {"have": _tap_have(), "need": _tap_need(), "h": level.H, "b": level.boost,
-		"n": int(level.order.get("bonus", {}).get("n", 0))}
+		"n": int(level.order.get("bonus", {}).get("n", 0)), "r": rival}
 	coach.show_step(_target_rect(String(st["target"])), texts.ui(String(st["text"]), args),
 		String(st.get("wait", "")) == "win", texts.ui("coach_next"), texts.ui("coach_skip") if tut_lesson >= 0 else "")
 	coach.skip.visible = tut_lesson >= 0
@@ -918,6 +921,12 @@ func _contextual_coach() -> void:
 		id = String(hard["type"])
 		target = "plate"
 		key = "coach_hard"
+	elif rival > 0 and not seen_coach.has("rival"):  # T-97: знакомство с соперником
+		seen_coach.append("rival")
+		save_progress()
+		popup.open("rival", {"title": texts.ui("rival_title"), "line": texts.ui("rival_intro"), "face": Rival.FACE},
+			[[texts.ui("btn_accept"), "rival", "primary"]])
+		return
 	elif not seen_coach.has("bonus") and level.order.has("bonus"):
 		id = "bonus"
 		target = "bonus"
@@ -926,6 +935,11 @@ func _contextual_coach() -> void:
 		return
 	seen_coach.append(id)
 	save_progress()
+	_coach_one(target, key)
+
+
+## Одна подсказка на заказе: окно на цели и реплика.
+func _coach_one(target: String, key: String) -> void:
 	tut_steps = [{"target": target, "text": key}]
 	tut_step = -1
 	_coach_advance()
@@ -1016,6 +1030,9 @@ func _show_win(first: bool) -> void:
 			rows.append([texts.ui("row_night"), "×2"])
 	else:
 		rows.append([texts.ui("row_repeat"), ""])
+	if rival > 0 and not hint_used:  # счёт с Рауфом: твои повороты и его
+		var beat: bool = order_state.get("bonus_ok", false)
+		rows.append([texts.ui("rival_beat_row" if beat else "rival_lost_row"), "%d : %d" % [moves, rival], Rival.FACE, "upset" if beat else "happy"])
 	var wl: Label = card.wallet_l
 	var target: Vector2 = card.position + wl.position + Vector2(wl.size.x - 20, 10)
 	var buttons := []
@@ -1133,6 +1150,9 @@ func _on_popup(act: String) -> void:
 			if _boss_wait:  # окно босса закрыто — теперь подсказка про новое условие
 				_boss_wait = false
 				_contextual_coach()
+		"rival":
+			popup.close()
+			_coach_one("bonus", "coach_rival")
 		"restart":
 			popup.close()
 			reset()
@@ -1332,6 +1352,10 @@ func _load_current() -> void:
 	level = PressureLevel.from_dict(_cur_dict())
 	start_rots = level.rots.duplicate()
 	start_ice = level.ice().duplicate()
+	rival = Rival.moves(index, level.order) if daily_key == "" else 0
+	_rival_done = false
+	if rival > 0:
+		level.order["bonus"]["n"] = rival - 1  # премия — за то, что обошёл Рауфа
 	undo_stack.clear()
 	moves = 0
 	won = false
@@ -1476,6 +1500,7 @@ func reset() -> void:
 	undo_stack.clear()
 	moves = 0
 	won = false
+	_rival_done = false
 	paid = false  # повторная оплата всё равно не начислится: заказ уже в done
 	_refresh()
 
@@ -1569,6 +1594,10 @@ func _refresh() -> void:
 			vibrate(40)
 			_after(popup_delay * 0.6, _show_almost)
 		_prev_hard_fail = hard_fail
+	if rival > 0 and not won and moves >= rival and not _rival_done:
+		_rival_done = true
+		var brags: Array = texts.ui_list("rival_taunts")
+		show_toast(String(brags[(index + moves) % brags.size()]))
 	board.set_result(result)
 	var ok_now := _count_ok()
 	if ok_now > _prev_ok and not won:
@@ -1604,7 +1633,7 @@ func _update_info() -> void:
 			"said": said, "said_is_error": err, "hard": hard_story,
 			"cond": texts.cond_text(o), "cond_state": _cond_state(meas),
 			"taps_ok": _count_ok(), "taps_total": level.taps.size(), "goal_ok": bool(result["win"]),
-			"bonus_n": int(o["bonus"]["n"]), "moves": moves,
+			"bonus_n": int(o["bonus"]["n"]), "moves": moves, "rival": rival,
 			"pay": int(order_state["pay"]) if won else int(o.get("pay", 0)),
 			"money": money, "call_no": int(o.get("client_id", 0)) % 1000,
 			"done": won, "bonus_ok": won and order_state.get("bonus_ok", false),

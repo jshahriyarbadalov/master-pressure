@@ -526,7 +526,21 @@
   "pgs_restored": "İlerleme buluttan geri yüklendi",
   "set_scenes": "Sahneler: {v}",
   "set_numbers": "Musluklarda sayılar: {v}",
-  "shop_boards": "Arka plan"
+  "shop_boards": "Arka plan",
+  "rival_title": "Rakip",
+  "rival_intro": "«Ben Rauf, Bakü'nün en iyi ustasıyım. Bütün mahalleler benim. Hadi, benden hızlı çöz!»",
+  "coach_rival": "Rauf bu siparişi {r} hamlede bitirir. Daha hızlı olursan ödül senin.",
+  "rival_row": "Rauf'u geç: ödül ×1,5",
+  "rival_lost": "Rauf önce bitirdi",
+  "rival_won": "Rauf geride kaldı! Ödül ×1,5",
+  "rival_beat_row": "Rauf'u geçtin",
+  "rival_lost_row": "Rauf daha hızlıydı",
+  "rival_taunts": [
+   "Rauf: «Ben bitirdim bile! Öğren.»",
+   "Rauf: «Yine ben mi birinciyim?»",
+   "Rauf: «Tamam. Sen hâlâ çeviriyor musun?»",
+   "Rauf: «Benim mahallem, benim borularım.»"
+  ]
  },
  "secret": {
   "master": {

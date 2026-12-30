@@ -526,7 +526,21 @@
   "pgs_restored": "İrəliləyiş buluddan bərpa olundu",
   "set_scenes": "Səhnələr: {v}",
   "set_numbers": "Kranlarda rəqəmlər: {v}",
-  "shop_boards": "Fon"
+  "shop_boards": "Fon",
+  "rival_title": "Rəqib",
+  "rival_intro": "«Mən Raufam, Bakının ən yaxşı ustasıyam. Bütün rayonlar mənimdir. Gəl, məndən tez həll et!»",
+  "coach_rival": "Raufun fırlatma sayı: {r}. Daha tez bacarsan, mükafat sənindir.",
+  "rival_row": "Raufu ötüb keç: mükafat ×1,5",
+  "rival_lost": "Rauf birinci bitirdi",
+  "rival_won": "Rauf geridə qaldı! Mükafat ×1,5",
+  "rival_beat_row": "Raufu ötdün",
+  "rival_lost_row": "Rauf daha sürətli oldu",
+  "rival_taunts": [
+   "Rauf: «Mən artıq bitirdim! Öyrən.»",
+   "Rauf: «Yenə birinci mənəm?»",
+   "Rauf: «Hazırdır. Sən hələ fırladırsan?»",
+   "Rauf: «Mənim rayonum, mənim borularım.»"
+  ]
  },
  "secret": {
   "master": {

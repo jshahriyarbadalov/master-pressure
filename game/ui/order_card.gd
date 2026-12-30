@@ -117,8 +117,11 @@ func show_order(d: Dictionary) -> void:
 	var lost: bool = d.get("hint_used", false)
 	var lim := int(d.get("bonus_n", 0))
 	var mv := int(d.get("moves", 0))
+	var rv := int(d.get("rival", 0))
 	bonus_l.text = texts.ui("bonus_lost") if lost else texts.ui("bonus_row", {"n": lim})
-	moves_l.text = texts.ui("moves_cnt", {"moves": mv, "limit": lim})
+	if rv > 0 and not lost:  # T-97: гонка с Рауфом вместо голого числа
+		bonus_l.text = texts.ui("rival_won" if d.get("done", false) and d.get("bonus_ok", false) else ("rival_lost" if mv > lim else "rival_row"))
+	moves_l.text = texts.ui("moves_cnt", {"moves": mv, "limit": rv if rv > 0 else lim})
 	status_l.text = d.get("status", "")
 	_rows = [{"label": goal_l, "cnt": goal_cnt, "state": "ok" if d.get("goal_ok", false) else "wait"}]
 	if hard_l.visible:
@@ -285,7 +288,10 @@ func _draw() -> void:
 		var row := UiStyle.panel("row", 0.6)
 		row.draw(get_canvas_item(), rr)
 		var st: String = r["state"]
-		_badge(rr.position + Vector2(26, ROW_H / 2), st)
+		if r["label"] == bonus_l and int(data.get("rival", 0)) > 0 and not data.get("hint_used", false):
+			_rival_track(rr, st, t)
+		else:
+			_badge(rr.position + Vector2(26, ROW_H / 2), st)
 		var cnt: Label = r["cnt"]
 		var pill := Rect2(cnt.position + Vector2(-4, 0), Vector2(cnt.size.x + 8, 36))
 		var pc := GREEN if st == "ok" else (RED if st == "fail" else GameTheme.g("glass"))
@@ -308,6 +314,19 @@ func _draw() -> void:
 	if data.get("done", false):
 		var wob := 0.03 * sin(t * 3.0)
 		_stamp(Vector2(w * 0.7, HEAD_H + 12 + BUBBLE_LINES * LINE_H * 0.6), texts.ui("stamp_done") + ("  ★" if data.get("bonus_ok", false) else ""), Color(GREEN, 0.9), 34, -0.12 + wob)
+
+
+## Гонка с Рауфом (T-97): строка заполняется с каждым поворотом — это его работа. Дошла до края —
+## он закончил первым. Лицо вместо кружка: довольный — обогнал, злой — обогнали его.
+func _rival_track(rr: Rect2, st: String, t: float) -> void:
+	var k := clampf(float(data.get("moves", 0)) / maxf(1.0, float(data["rival"])), 0.0, 1.0)
+	if k > 0.0:
+		var fill := UiStyle.panel("row", 0.6)
+		fill.bg_color = GREEN if st == "ok" else (RED if st == "fail" else GameTheme.g("copper"))
+		fill.bg_color.a = 0.45
+		fill.draw(get_canvas_item(), Rect2(rr.position, Vector2(maxf(rr.size.x * k, 30.0), rr.size.y)))
+	Face.draw(self, rr.position + Vector2(26, ROW_H / 2), 21, "rauf", {"ok": "upset", "fail": "happy"}.get(st, "calm"), t,
+		UiStyle.room("garage").lightened(0.4), GameTheme.g("outline"))
 
 
 ## Настроение клиента: ждёт воду — встревожен, условие нарушено — недоволен, выполнено — рад.

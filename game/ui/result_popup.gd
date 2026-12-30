@@ -129,7 +129,7 @@ func _draw() -> void:
 	if Face.has(face):
 		var fk := clampf((t - 0.12) / 0.35, 0.0, 1.0)
 		var fc := Vector2(pr.get_center().x, pr.position.y - 48.0 + 90.0 * pow(1.0 - fk, 3))
-		Face.draw(self, fc, 68, face, {"win": "happy", "almost": "upset"}.get(kind, "worried"), _now(), GameTheme.g("tile_b").lightened(0.35), GameTheme.g("outline"))
+		Face.draw(self, fc, 68, face, {"win": "happy", "almost": "upset", "rival": "calm"}.get(kind, "worried"), _now(), GameTheme.g("tile_b").lightened(0.35), GameTheme.g("outline"))
 	var panel := UiStyle.panel("card")
 	panel.set_border_width_all(4)
 	panel.border_color = UiStyle.col("card_border")
@@ -137,7 +137,7 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	var ink := UiStyle.col("ink")
 	# T-51: шапка окна в цветах кнопок игры — медь (выполнен), кирпич (босс), латунь (почти)
-	var head := GameTheme.kit("primary", 0) if kind == "win" else (GameTheme.kit("restart", 0) if kind == "boss" else GameTheme.kit("hint", 0))
+	var head := GameTheme.kit("primary", 0) if kind == "win" else (GameTheme.kit("restart", 0) if kind == "boss" or kind == "rival" else GameTheme.kit("hint", 0))
 	var band := UiStyle.panel("card")
 	band.bg_color = head
 	band.corner_radius_bottom_left = 0
@@ -160,7 +160,11 @@ func _draw() -> void:
 		y += 64
 		# строки оплаты и итог, который «набегает»
 		for row in rows:
-			draw_string(font, Vector2(pr.position.x + 40, y), String(row[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UiStyle.col("ink_dim"))
+			var rx := pr.position.x + 40
+			if row.size() > 2:  # строка с лицом: счёт с соперником (T-97)
+				Face.draw(self, Vector2(rx + 14, y - 9), 15, String(row[2]), String(row[3]), _now(), GameTheme.g("tile_b").lightened(0.35), GameTheme.g("outline"))
+				rx += 40
+			draw_string(font, Vector2(rx, y), String(row[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UiStyle.col("ink_dim"))
 			var v := OrderTexts.money(int(row[1]), "+") if row[1] is int or row[1] is float else String(row[1])
 			draw_string(font, Vector2(pr.position.x + 40, y), v, HORIZONTAL_ALIGNMENT_RIGHT, pr.size.x - 80, 24, ink)
 			y += 32
