@@ -4,10 +4,10 @@
 Pipe Pressure
 
 ## Kısa açıklama (≤ 80)
-Boruları çevir, Rauf'u geç ve suyu şehre geri getir!
+Boruları çevir, Cemal'i geç ve suyu şehre geri getir!
 
 ## Tam açıklama (≤ 4000)
-Şehirde sular kesildi. Rauf Usta, muslukları yalnız kendisinin açabileceğini söylüyor. Daha hızlı olduğunu kanıtla: boruları çevir, siparişleri tamamla ve mahalleleri birer birer geri al.
+Şehirde sular kesildi. Cemal Usta, muslukları yalnız kendisinin açabileceğini söylüyor. Daha hızlı olduğunu kanıtla: boruları çevir, siparişleri tamamla ve mahalleleri birer birer geri al.
 
 Sen çağrıya gelen bir ustasın. Telefon çalıyor: mutfakta su zor damlıyor, dokuzuncu kata su çıkmıyor, stüdyoda musluk uğulduyor. Gidiyorsun, borulara bakıyorsun — ve döndürmeye başlıyorsun.
 
@@ -21,7 +21,7 @@ MÜŞTERİ SİPARİŞLERİ
 Her siparişin kendi hikâyesi ve kendi şartı var: “tek bir sızıntı bile olmasın”, “en fazla 6 boru — malzeme pahalı”, “yıldızlı muslukta ibre yeşilde olsun”. Hamle sınırına sığ — ×1,5 ödül kazan, ipucusuz en az hamleyle çöz — üç yıldız.
 
 RAKİP VE YARIŞLAR
-Rauf aynı siparişleri yapıyor. Onu altı siparişte geç, mahalle senin olsun. Botlarla ya da arkadaşının koduyla zamana karşı yarış, beş siparişlik yarışı kazan ve kupayı rafına koy.
+Cemal aynı siparişleri yapıyor. Onu altı siparişte geç, mahalle senin olsun. Botlarla ya da arkadaşının koduyla zamana karşı yarış, beş siparişlik yarışı kazan ve kupayı rafına koy.
 
 BÖLÜMLER VE PATRONLAR
 Bölümlere ayrılmış çok sayıda sipariş, her bölümde görevler zorlaşıyor. Bölümün sonunda patron bekliyor: büyük bir iş ve iki kat ödeme. Biten bölüm için ödül var.
