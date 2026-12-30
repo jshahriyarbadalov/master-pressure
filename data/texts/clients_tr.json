@@ -558,7 +558,18 @@
   "parts_hint": "Yeni siparişte Rauf'u geç, bir parça kazan. Patron için iki.",
   "parts_short": "Eksik parça: {n}",
   "row_part": "Parça",
-  "coach_tool": "Aletlerin burada. Sipariş zorsa birini kullan: sadece çözünce harcanır."
+  "coach_tool": "Aletlerin burada. Sipariş zorsa birini kullan: sadece çözünce harcanır.",
+  "map_title": "Mahalleler",
+  "map_sub": "senin: {k} / {n}",
+  "map_hint": "Mahallenin {n} siparişinde Rauf'u geç, mahalle senin olsun. Kaybettiysen tekrar oyna.",
+  "map_banner": "Mahallelerin: {k} / {n}",
+  "map_mine": "senin mahallen",
+  "btn_map": "Mahalleler",
+  "row_district": "«{name}» mahallesi",
+  "district_title": "Mahalle senin!",
+  "district_won": "{name} artık Rauf'un değil!\nRauf: «Tamam, bunu al. Şimdilik.»\nKutuda yeni bir taşınabilir pompa var.",
+  "city_title": "{city} senin şehrin!",
+  "city_won": "Bütün mahalleler senin suyunu içiyor. Rauf şapkasını çıkarıyor: «En iyi usta sensin. Unutmam.»\n+{n} {coin} ve kutuda bir pompa"
  },
  "secret": {
   "master": {

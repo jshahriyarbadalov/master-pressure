@@ -14,6 +14,9 @@ const Gauge = preload("res://game/ui/gauge.gd")
 const OrderTexts = preload("res://game/logic/order_texts.gd")
 const Tour = preload("res://game/logic/tour.gd")
 const Tools = preload("res://game/logic/tools.gd")
+const Districts = preload("res://game/logic/districts.gd")
+const SceneArt = preload("res://game/ui/scene_art.gd")
+const Face = preload("res://game/ui/face.gd")
 const ToolArt = preload("res://game/ui/tool_art.gd")
 const CityView = preload("res://game/ui/city_view.gd")
 
@@ -150,6 +153,7 @@ func _rebuild() -> void:
 		"winter_orders": _build_winter()
 		"reset": _build_reset()
 		"tour": _build_tour()
+		"map": _build_map()
 		"lang": _build_lang()
 	queue_redraw()
 
@@ -163,6 +167,7 @@ const HOME_PAD := 14.0
 var home_card: Button = null   ## карточка тура (для тестов и отрисовки)
 var home_city_rect := Rect2()  ## пустое место между карточкой тура и «Продолжить» — картинка города (1.0.13)
 var home_gear: Button = null
+var home_map: Button = null   ## картинка города: вход на карту районов (T-99)
 var home_icons: Array[Button] = []  ## нижний ряд: подпись — в meta "caption"
 
 
@@ -244,6 +249,19 @@ func _build_home() -> void:
 	cont.size = Vector2(W - 2 * pad, cont_h)
 	var city_top := home_card.position.y + home_card.size.y + pad
 	home_city_rect = Rect2(pad, city_top, W - 2 * pad, cont.position.y - pad - city_top)
+	# T-99: картинка города — вход на карту районов; на низком экране, где картинки нет, входа тоже нет
+	home_map = null
+	if home_city_rect.size.y >= 150.0:
+		home_map = Button.new()  # не в ряду кнопок: это картинка, по которой можно нажать
+		home_map.focus_mode = Control.FOCUS_NONE
+		home_map.pressed.connect(func(): open("map"))
+		add_child(home_map)
+		_extras.append(home_map)
+		for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+			home_map.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+		home_map.position = home_city_rect.position
+		home_map.size = home_city_rect.size
+		home_map.draw.connect(_draw_map_banner.bind(home_map))
 	cont.draw.connect(_draw_play_mark.bind(cont))
 	cont.set_meta("live", true)  # T-60: живая вода — только в главной кнопке и полоске тура
 
@@ -849,6 +867,8 @@ func _draw() -> void:
 	match screen:
 		"home":
 			CityView.draw(self, home_city_rect, String(game.city), Time.get_ticks_msec() / 1000.0)
+			if home_map != null:  # T-99: чем меньше домов с водой, тем темнее город
+				draw_rect(home_city_rect, GameTheme.g("field", 0.5 * (1.0 - city_water())))
 			_draw_title(font)
 			if _winter_on():
 				_draw_snow()
@@ -882,6 +902,10 @@ func _draw() -> void:
 			_draw_shop(font)
 		"lang":
 			_draw_header(font, _t("lang_title"), "")
+		"map":
+			var nd: int = game.levels.size() / 10
+			_draw_header(font, _t("map_title"), _t("map_sub", {"k": Districts.owned(game.done, 0, nd).size(), "n": nd}))
+			draw_multiline_string(font, Vector2(32, 172), _t("map_hint", {"n": Districts.NEED}), HORIZONTAL_ALIGNMENT_LEFT, size.x - 64, 20, 2, PixelArt.C["text_dim"])
 		"tour":
 			_draw_header(font, _t("tour_title"), "")
 			_draw_wallet(font)
@@ -1186,6 +1210,125 @@ func _draw_howto(font: Font) -> void:
 		var tx := 176.0 if pic != "tank_pipe_gauge" else 176.0
 		draw_multiline_string(font, Vector2(tx, y + 50), String(lines[k]), HORIZONTAL_ALIGNMENT_LEFT, size.x - tx - 32, 28, 3, PixelArt.C["text"])
 		y += row
+
+
+## ---------- Карта районов (T-99, 1.1.0) ----------
+
+var map_tiles: Array[Button] = []
+const MAP_COLS := 3
+
+
+## Доля домов текущего города, куда вернулась вода.
+func city_water() -> float:
+	var sp := Tour.span(String(game.city), game.levels.size())
+	var n := 0
+	for i in range(sp.x, sp.y):
+		if game.done.has(i):
+			n += 1
+	return float(n) / maxf(1.0, sp.y - sp.x)
+
+
+## Полоска на картинке города: сколько районов твоих. С неё игрок узнаёт про карту.
+func _draw_map_banner(b: Button) -> void:
+	if not is_instance_valid(b):
+		return
+	var font := get_theme_default_font()
+	var cr := city_chapters()
+	var txt := _t("map_banner", {"k": Districts.owned(game.done, cr.x, cr.y).size(), "n": cr.y - cr.x}) + "  ›"
+	var fs := 26
+	while fs > 18 and font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > b.size.x - 120.0:
+		fs -= 1
+	var w := font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 88.0
+	var r := Rect2((b.size.x - w) / 2.0, b.size.y - 62.0, w, 50.0)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = GameTheme.g("glass_dark", 0.94)
+	sb.border_color = GameTheme.g("copper")
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(25)
+	sb.anti_aliasing = true
+	b.draw_style_box(sb, r)
+	b.draw_texture_rect(_ui_icon("map", PixelArt.C["text"]), Rect2(r.position + Vector2(18, 9), Vector2(32, 32)), false)
+	b.draw_string(font, r.position + Vector2(62, 34), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, PixelArt.C["text"])
+
+
+func _build_map() -> void:
+	map_tiles.clear()
+	var n: int = game.levels.size() / 10
+	var pad := 20.0
+	var gap := 14.0
+	var top := 214.0
+	var rows := ceili(n / float(MAP_COLS))
+	var w := floorf((size.x - 2 * pad - gap * (MAP_COLS - 1)) / MAP_COLS)
+	var h := minf(w * 1.2, (size.y - 14.0 - 88.0 - 16.0 - top - gap * (rows - 1)) / rows)
+	for ch in n:
+		var b := _button("", _map_tap.bind(ch), false, "card")
+		b.position = Vector2(pad + (ch % MAP_COLS) * (w + gap), top + (ch / MAP_COLS) * (h + gap))
+		b.size = Vector2(w, h)
+		b.clip_contents = true
+		b.set_meta("no_clamps", true)
+		b.draw.connect(_draw_district.bind(b, ch))
+		map_tiles.append(b)
+	_stack([_button(_t("btn_back"), func(): open("home"))])
+
+
+## Район открытого города — его заказы; закрытого — карта тура, где продаётся билет.
+func _map_tap(ch: int) -> void:
+	var id := Tour.city_of(ch * 10)
+	if not game.has_ticket(id):
+		open("tour")
+		return
+	game.set_city(id)
+	chapter = ch
+	open("orders")
+
+
+func _draw_district(b: Button, ch: int) -> void:
+	if not is_instance_valid(b):
+		return
+	var font := get_theme_default_font()
+	var w := b.size.x
+	var h := b.size.y
+	var foot := 66.0
+	var ph := h - foot
+	var open_city: bool = game.has_ticket(Tour.city_of(ch * 10))
+	var mine: bool = Districts.mine(game.done, ch)
+	var won := Districts.beaten(game.done, ch)
+	# рисунок района из сценок: чем больше домов с водой, тем светлее
+	b.draw_rect(Rect2(0, 0, w, ph), GameTheme.g("field").lerp(GameTheme.g("glass"), 0.5))
+	var k := minf(w / 560.0, ph / 380.0)
+	b.draw_set_transform(Vector2(w / 2.0 + 70.0 * k, ph - 6.0), 0.0, Vector2(k, k))
+	SceneArt.district(b, ch, 0.8)
+	b.draw_set_transform(Vector2.ZERO)
+	var dark := 0.78 * (1.0 - Districts.water(game.done, ch) / 10.0) if open_city else 0.82
+	b.draw_rect(Rect2(0, 0, w, ph), GameTheme.g("field", dark))
+	b.draw_rect(Rect2(0, ph - 6.0, w, foot + 6.0), GameTheme.g("glass_dark"))
+	b.draw_line(Vector2(0, ph - 6.0), Vector2(w, ph - 6.0), GameTheme.g("outline"), 4.0)
+	# чей район
+	if open_city:
+		Face.draw(b, Vector2(34, 34), 24, Face.MASTER if mine else "rauf", "happy" if mine else "calm", 1.0,
+			GameTheme.g("tile_b").lightened(0.35), GameTheme.c("success") if mine else GameTheme.c("danger"))
+	# название и счёт
+	var name: String = game.chapter_name(ch)
+	var fs := 22
+	while fs > 14 and font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > w - 24:
+		fs -= 1
+	b.draw_string(font, Vector2(12, ph + 18), name, HORIZONTAL_ALIGNMENT_LEFT, w - 24, fs, PixelArt.C["text"] if open_city else PixelArt.C["text_dim"])
+	if mine:
+		b.draw_string(font, Vector2(12, ph + 46), _t("map_mine"), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 20, GameTheme.c("success"))
+	elif open_city:
+		var seg := (w - 24.0 - 5.0 * (Districts.NEED - 1)) / Districts.NEED  # шесть делений до района
+		for q in Districts.NEED:
+			var r := Rect2(12 + q * (seg + 5.0), ph + 32, seg, 14)
+			b.draw_rect(r.grow(2), GameTheme.g("outline"))
+			b.draw_rect(r, GameTheme.g("copper") if q < won else GameTheme.g("glass"))
+	else:
+		b.draw_string(font, Vector2(12, ph + 46), _t("city_" + Tour.city_of(ch * 10)), HORIZONTAL_ALIGNMENT_LEFT, w - 24, 20, PixelArt.C["text_dim"])
+	var frame := GameTheme.g("outline")
+	if mine:
+		frame = GameTheme.c("success")
+	elif ch == int(game.next_unsolved()) / 10:
+		frame = GameTheme.c("gold")
+	b.draw_rect(Rect2(2, 2, w - 4, h - 4), frame, false, 5.0)
 
 
 ## Мировой тур: сетка квадратных плиток-городов (1.0.12, просьба владельца 20.12 — «как грид»).

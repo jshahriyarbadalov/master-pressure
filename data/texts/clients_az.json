@@ -558,7 +558,18 @@
   "parts_hint": "Yeni sifarişdə Raufu ötüb keç — bir hissə qazan. Boss üçün iki.",
   "parts_short": "Hissə çatmır: {n}",
   "row_part": "Hissə",
-  "coach_tool": "Alətlərin buradadır. Sifariş alınmırsa, birini işlət: yalnız həll edəndə xərclənir."
+  "coach_tool": "Alətlərin buradadır. Sifariş alınmırsa, birini işlət: yalnız həll edəndə xərclənir.",
+  "map_title": "Rayonlar",
+  "map_sub": "səninki: {k} / {n}",
+  "map_hint": "Rayonun {n} sifarişində Raufu ötüb keç, rayon sənin olsun. Uduzdunsa, yenidən oyna.",
+  "map_banner": "Sənin rayonların: {k} / {n}",
+  "map_mine": "sənin rayonun",
+  "btn_map": "Rayonlar",
+  "row_district": "«{name}» rayonu",
+  "district_title": "Rayon sənindir!",
+  "district_won": "{name} artıq Raufun deyil!\nRauf: «Yaxşı, bunu götür. Hələlik.»\nQutuda yeni daşınan nasos var.",
+  "city_title": "{city} sənin şəhərindir!",
+  "city_won": "Bütün rayonlar sənin suyunu içir. Rauf papağını çıxarır: «Ən yaxşı usta sənsən. Yadımda saxlayacağam.»\n+{n} {coin} və qutuda nasos"
  },
  "secret": {
   "master": {
