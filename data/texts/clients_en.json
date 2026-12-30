@@ -723,7 +723,15 @@
   "gift_cup_goal": "Win a five-order race",
   "race_gift_parts": "Parts: {n}",
   "race_gift_parts_line": "They come in handy: build a pump or a blowtorch from parts.",
-  "race_gift_tool_line": "It's in your box already. Save it for a hard order."
+  "race_gift_tool_line": "It's in your box already. Save it for a hard order.",
+  "start_title": "Where do you start?",
+  "start_sub": "Your first 10 orders are in your city. Then the world.",
+  "start_done": "{city} is done! Next stop Baku: the world tour begins.\n+100 {coin}",
+  "tour_after_start": "After {city}",
+  "tour_home_free": "Your home city: free",
+  "rival_intro_start": "\"I'm Rauf, the best plumber in Baku. I came to see who's faster around here. Think you can beat me?\"",
+  "district_won_start": "{name}: your first district, +1 pump.\n{story}",
+  "gift_line_start": "I brought this from Baku. Go there: they need water even more."
  },
  "secret": {
   "master": {
@@ -1476,5 +1484,166 @@
    "thanks": "You're faster than our server!",
    "theme": "school"
   }
- ]
+ ],
+ "starts": {
+  "istanbul": [
+   {
+    "complaint": "Laundry in the tub and a dry tap. Can you help?",
+    "thanks": "Golden hands! I'll call again."
+   },
+   {
+    "complaint": "First kettle of the day and no water!",
+    "thanks": "Tea is ready. Take the window seat!"
+   },
+   {
+    "complaint": "The marble is warm but no water comes.",
+    "thanks": "Now that's a hammam!"
+   },
+   {
+    "complaint": "The oven is hot but the dough is dry. Help!",
+    "thanks": "Have a simit, still hot!"
+   },
+   {
+    "complaint": "Good catch, but nothing to wash it with.",
+    "thanks": "Even the gulls are clapping!"
+   },
+   {
+    "complaint": "Tea spilled on a carpet. I need water!",
+    "thanks": "The pattern looks new again!"
+   },
+   {
+    "complaint": "I open in an hour and the sink is dry.",
+    "thanks": "The first coffee is yours!"
+   },
+   {
+    "complaint": "The roses are thirsty and the hose is silent.",
+    "thanks": "The garden breathes again. Thanks!"
+   },
+   {
+    "complaint": "Kids covered in paint and nowhere to wash!",
+    "thanks": "A clean class. Top marks for you!"
+   }
+  ],
+  "moscow": [
+   {
+    "complaint": "I wanted to make soup, but the tap is silent.",
+    "thanks": "Soup's ready! The first bowl is yours."
+   },
+   {
+    "complaint": "Watercolour without water is just dust!",
+    "thanks": "The sky came out right, thanks to you!"
+   },
+   {
+    "complaint": "Guests are seated and the kettle's still empty.",
+    "thanks": "It's boiling! Pour yourself a cup."
+   },
+   {
+    "complaint": "No water to soak the birch twigs!",
+    "thanks": "Now that is pressure!"
+   },
+   {
+    "complaint": "Out of tea in the cab, and it's a long shift.",
+    "thanks": "Right on schedule! Thank you."
+   },
+   {
+    "complaint": "Not a drop in the shower after rehearsal.",
+    "thanks": "Light water, light steps!"
+   },
+   {
+    "complaint": "The flask is empty and the test has begun!",
+    "thanks": "The formula holds: plumber plus water."
+   },
+   {
+    "complaint": "The watering can is empty, seedlings wait.",
+    "thanks": "Cucumbers for you by spring!"
+   },
+   {
+    "complaint": "I can sharpen skates but not rinse them!",
+    "thanks": "They shine! Come skate with us."
+   }
+  ],
+  "london": [
+   {
+    "complaint": "Dear, the dishes have been in the sink all day!",
+    "thanks": "Lovely! Biscuits are on the table."
+   },
+   {
+    "complaint": "The windscreen is dusty and I leave soon.",
+    "thanks": "I can see the road! Hop on."
+   },
+   {
+    "complaint": "The sink is dry and folk are at the door.",
+    "thanks": "Pouring you a lemonade. Sit down!"
+   },
+   {
+    "complaint": "Empty watering can, and the roses are waiting.",
+    "thanks": "Look, they've perked up already!"
+   },
+   {
+    "complaint": "Nothing to steam the cloth with. Help, sir!",
+    "thanks": "Flawless. Just like my stitching."
+   },
+   {
+    "complaint": "I have ink but no water for tea.",
+    "thanks": "The chapter is finished. Thank you!"
+   },
+   {
+    "complaint": "Can't wash the stall and the market is open!",
+    "thanks": "Spotless! Have a lemon."
+   },
+   {
+    "complaint": "Empty kettle, and we rehearse till midnight.",
+    "thanks": "Ba-dum-tss! That was for you."
+   },
+   {
+    "complaint": "I need tea to think, and there's no water.",
+    "thanks": "Now the thoughts are flowing!"
+   }
+  ],
+  "newyork": [
+   {
+    "complaint": "Dishes since yesterday and a dry tap!",
+    "thanks": "You're an angel! Come for dinner."
+   },
+   {
+    "complaint": "The oven is ready but I can't mix the dough!",
+    "thanks": "First pizza of the shift is yours!"
+   },
+   {
+    "complaint": "Dirty windows, my riders can't see the city.",
+    "thanks": "Hop in! I'll show you around."
+   },
+   {
+    "complaint": "My throat is dry and the tap is drier.",
+    "thanks": "Hear that? Now it swings!"
+   },
+   {
+    "complaint": "Morning run, and the fountain is silent.",
+    "thanks": "One more lap! Thanks, chief."
+   },
+   {
+    "complaint": "I've lost my voice and can't make tea.",
+    "thanks": "Mi-mi-mi! My voice is back!"
+   },
+   {
+    "complaint": "No water to wash the truck. What a shame!",
+    "thanks": "It shines! High five."
+   },
+   {
+    "complaint": "I planted seeds but can't water them.",
+    "thanks": "I can see a sprout already!"
+   },
+   {
+    "complaint": "It would be a good morning, if I had coffee.",
+    "thanks": "Coffee works. So does the code!"
+   }
+  ]
+ },
+ "start_boss": {
+  "name": "Business centre director",
+  "place": "Downtown, business centre",
+  "complaint": "The whole centre is dry and a delegation is due in an hour. I need the best.",
+  "thanks": "The delegation is happy. You saved my reputation!",
+  "theme": "marble"
+ }
 }

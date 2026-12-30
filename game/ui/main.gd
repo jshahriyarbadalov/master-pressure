@@ -120,6 +120,7 @@ var valves := []           ## найденные золотые вентили (
 var chapters_done := []    ## главы, за которые выдана награда
 var tickets := []          ## Мировой тур (1.0.13): купленные билеты в города (Баку открыт всегда)
 var city := "baku"         ## текущий город тура: «Продолжить» и экран заказов
+var home := ""             ## с какого города начал игрок (T-96); "" — ещё не выбрал
 var _boss_seen := {}       ## заставка босса показана в этой сессии
 var _boss_wait := false    ## окно босса вот-вот откроется или открыто: подсказки ждут
 var scenes_seen := []      ## главы, перед которыми сценка «мастер приехал» уже была (1.0.14)
@@ -443,6 +444,10 @@ func _apply_save(d: Dictionary) -> void:
 	city = String(d.get("city", "baku"))
 	if not has_ticket(city):
 		city = "baku"
+	home = String(d.get("home", ""))
+	if not Tour.known(home):  # играл до T-96 — начинал в Баку
+		home = "baku" if not done.is_empty() or bool(Dictionary(d.get("settings", {})).get("seen_howto", false)) else ""
+	_apply_home()
 	var lk: Dictionary = d.get("look", {})
 	for k in look:
 		if lk.has(k) and owned.has(lk[k]):
@@ -785,7 +790,7 @@ func save_dict() -> Dictionary:
 	var dd := {}
 	for k in done:
 		dd[str(k)] = done[k]
-	return {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold, "owned": owned, "look": look, "seen_coach": seen_coach, "valves": valves, "chapters_done": chapters_done, "scenes_seen": scenes_seen, "tickets": tickets, "city": city, "parts": parts, "tools": tools, "districts": districts, "won_cities": won_cities, "week": week, "friend_day": friend_day, "race": race, "race_live": race_live, "hint_paid": hint_paid, "ads_day": ads_day, "uid": save_uid, "rev": save_rev}
+	return {"index": index, "total": levels.size(), "money": money, "done": dd, "settings": settings, "daily": daily, "perfect": perfect, "gold": gold, "owned": owned, "look": look, "seen_coach": seen_coach, "valves": valves, "chapters_done": chapters_done, "scenes_seen": scenes_seen, "tickets": tickets, "city": city, "home": home, "parts": parts, "tools": tools, "districts": districts, "won_cities": won_cities, "week": week, "friend_day": friend_day, "race": race, "race_live": race_live, "hint_paid": hint_paid, "ads_day": ads_day, "uid": save_uid, "rev": save_rev}
 
 
 ## Пришло облачное сохранение (другой телефон или переустановка): взять лучшее из двух.
@@ -804,7 +809,9 @@ func apply_cloud(cloud: Dictionary) -> void:
 	save_progress()
 	if level != null:
 		_update_info()
-	if menu.visible and menu.screen != "challenge":  # там игрок может вводить код
+	if menu.visible and menu.screen == "start" and home != "":  # выбирать город уже не нужно
+		menu.open("home")
+	elif menu.visible and menu.screen != "challenge":  # там игрок может вводить код
 		menu._rebuild()
 	if done.size() > had:
 		show_toast(texts.ui("pgs_restored"))
@@ -854,6 +861,67 @@ func next_unsolved() -> int:
 	return clampi(sp.x, 0, levels.size() - 1)
 
 
+## ---------- город, с которого начал игрок (T-96) ----------
+
+## Первые заказы идут не в Баку, а в выбранном городе.
+func skinned() -> bool:
+	return home != "" and home != "baku"
+
+
+## Игрок ещё не прошёл первые заказы своего города.
+func start_left() -> bool:
+	if not skinned():
+		return false
+	for k in Tour.START:
+		if not done.has(k):
+			return true
+	return false
+
+
+## Город, который видит игрок: на главной, в карточке тура, в сценке.
+func shown_city() -> String:
+	return home if city == "baku" and start_left() else city
+
+
+## Заказы показанного города: [первый, после последнего).
+func shown_span() -> Vector2i:
+	return Vector2i(0, Tour.START) if city == "baku" and start_left() else Tour.span(city, levels.size())
+
+
+func chapter_name(ch: int) -> String:
+	if ch == 0 and skinned():
+		return texts.ui("city_" + home)
+	var names: Array = texts.ui_list("chapters")
+	return String(names[ch]) if ch < names.size() else str(ch + 1)
+
+
+## Выбор на первом экране. Прогресс не трогает: заказы те же, меняются клиенты.
+func choose_home(id: String) -> void:
+	if not Tour.known(id):
+		return
+	home = id
+	city = "baku"
+	_apply_home()
+	save_progress()
+	_load_current()
+
+
+func _apply_home() -> void:
+	for k in mini(Tour.START, levels.size()):
+		var o: Dictionary = levels[k].get("order", {})
+		if o.is_empty():
+			continue
+		if skinned():
+			o["start"] = {"city": home, "k": k}
+		else:
+			o.erase("start")
+
+
+## В свой город билет бесплатный: заказы его главы игрок уже ждёт.
+func ticket_price(id: String) -> int:
+	return 0 if id == home else Tour.price(id)
+
+
 func has_ticket(id: String) -> bool:
 	return id == "baku" or tickets.has(id)
 
@@ -874,7 +942,7 @@ func buy_ticket(id: String) -> String:
 		return "bought"
 	if baku_done() < Tour.need(id):
 		return "need"
-	var price := Tour.price(id)
+	var price := ticket_price(id)
 	if money < price:
 		show_toast(texts.ui("not_enough", {"n": price - money}))
 		return "short"
@@ -1006,7 +1074,9 @@ func _check_winter() -> void:
 ## Два коротких урока на настоящем поле: повернуть трубу, «есть / нужно»,
 ## протечка и потери напора. Запускается при первом входе и из «Настроек».
 func _maybe_tutorial() -> void:
-	if not settings.get("seen_howto", false) and tut_lesson < 0:
+	if home == "" and done.is_empty() and tut_lesson < 0:  # T-96: сначала — откуда начнёшь
+		menu.open("start")
+	elif not settings.get("seen_howto", false) and tut_lesson < 0:
 		start_tutorial()
 
 
@@ -1153,7 +1223,7 @@ func _contextual_coach() -> void:
 	elif rival > 0 and not seen_coach.has("rival"):  # T-97: знакомство с соперником
 		seen_coach.append("rival")
 		save_progress()
-		popup.open("rival", {"title": texts.ui("rival_title"), "line": texts.ui("rival_intro"), "face": Rival.FACE},
+		popup.open("rival", {"title": texts.ui("rival_title"), "line": texts.ui("rival_intro_start" if start_left() else "rival_intro"), "face": Rival.FACE},
 			[[texts.ui("btn_accept"), "rival", "primary"]])
 		return
 	elif not seen_coach.has("bonus") and level.order.has("bonus"):
@@ -1354,11 +1424,6 @@ func boss_count() -> int:
 	return maxi(n, 1)
 
 
-func chapter_name(ch: int) -> String:
-	var names: Array = texts.ui_list("chapters")
-	return String(names[ch]) if ch < names.size() else str(ch + 1)
-
-
 ## Все районы города твои (T-99).
 func _all_mine(id: String) -> bool:
 	var c := Tour.get_city(id)
@@ -1397,7 +1462,7 @@ func _show_captured() -> void:
 	var id := Tour.city_of(ch * 10)
 	var title: String = texts.ui("district_title")
 	var baku := id == "baku"
-	var line: String = texts.ui("district_won" if baku else "district_won_plain", {"name": chapter_name(ch), "story": story_line(story_open() - 1)})
+	var line: String = texts.ui(("district_won_start" if ch == 0 and skinned() else "district_won") if baku else "district_won_plain", {"name": chapter_name(ch), "story": story_line(story_open() - 1)})
 	if not won_cities.has(id) and _all_mine(id):
 		won_cities.append(id)
 		money += CITY_PRIZE
@@ -1422,8 +1487,10 @@ func _check_chapter() -> void:
 			return
 	chapters_done.append(ch)
 	money += CHAPTER_PRIZE
-	var names: Array = texts.ui_list("chapters")
-	show_toast(texts.ui("chapter_done", {"name": names[ch] if ch < names.size() else str(ch + 1)}))
+	if ch == 0 and skinned():  # свой город пройден — начинается мировой тур
+		show_toast(texts.ui("start_done", {"city": texts.ui("city_" + home)}))
+	else:
+		show_toast(texts.ui("chapter_done", {"name": chapter_name(ch)}))
 	save_progress()
 
 
@@ -1473,6 +1540,9 @@ func gift_info(id: int) -> Dictionary:
 	if Gifts.SPECIAL.has(id):
 		var k := "gift_" + Gifts.kind(id)
 		return {"name": texts.ui(k), "line": texts.ui(k + "_line"), "from": texts.ui(k + "_from"), "goal": texts.ui(k + "_goal")}
+	if id == 0 and skinned():  # T-96: первого босса игрок встретил в своём городе
+		var first: Dictionary = texts.data["start_boss"]
+		return {"name": texts.ui_list("gifts")[0], "line": texts.ui("gift_line_start"), "from": "%s\n%s" % [first["name"], texts.ui("city_" + home)], "goal": texts.ui("gift_goal", {"n": 10})}
 	var boss: Dictionary = texts.data["bosses"][id]
 	return {"name": texts.ui_list("gifts")[id], "line": texts.ui_list("gift_lines")[id], "from": "%s\n%s" % [boss["name"], boss["place"]],
 		"goal": texts.ui("gift_goal", {"n": int(gift_orders()[id]) + 1})}
@@ -1489,7 +1559,7 @@ func _show_special() -> void:
 func _show_gift() -> void:
 	var b := _gift
 	_gift = -1
-	var line: String = "«%s»" % texts.ui_list("gift_lines")[b]
+	var line: String = "«%s»" % gift_info(b)["line"]
 	if _shelf_prize():
 		line += "\n" + texts.ui("shelf_full")
 		play("win")
@@ -2016,6 +2086,7 @@ func _layout_bar() -> void:
 
 func load_pack(dicts: Array, start_index: int = 0) -> void:
 	levels = dicts
+	_apply_home()
 	index = clampi(start_index, 0, maxi(0, levels.size() - 1))
 	_load_current()
 
@@ -2103,9 +2174,10 @@ func _play_scene(kind: String) -> void:
 	else:
 		scenes_seen.append(ch)
 		save_progress()
-		var name: String = texts.ui_list("chapters")[ch]
+		var name := chapter_name(ch)
 		var n: int = ch - Tour.chapters(Tour.city_of(index), levels.size()).x + 1  # в каждом городе — с первой
-		scene.setup(ch, -1, texts.ui("chapter_title", {"n": n, "name": name}).get_slice(" · ", 0), name)
+		var art := Tour.chapters(home, levels.size()).x if ch == 0 and skinned() else ch  # рисунок улицы — своего города
+		scene.setup(art, -1, texts.ui("chapter_title", {"n": n, "name": name}).get_slice(" · ", 0), name)
 	scene.finished.connect(func():
 		scene = null
 		_order_entered()
@@ -2219,7 +2291,7 @@ func next_level() -> void:
 		save_progress()
 		open_menu()
 		return
-	if index + 1 >= levels.size() or Tour.city_of(index + 1) != Tour.city_of(index):
+	if index + 1 >= levels.size() or Tour.city_of(index + 1) != Tour.city_of(index) or (index == Tour.START - 1 and skinned()):
 		save_progress()  # конец города: дальше — карта тура
 		open_menu()
 		menu.open("tour")

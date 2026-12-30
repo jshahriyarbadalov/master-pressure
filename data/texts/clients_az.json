@@ -723,7 +723,15 @@
   "gift_cup_goal": "Beş sifarişlik yarışda qalib gəl",
   "race_gift_parts": "Hissələr: {n}",
   "race_gift_parts_line": "Lazım olacaq: hissələrdən nasos və lehim lampası yığılır.",
-  "race_gift_tool_line": "Artıq qutundadır. Çətin sifarişdə işlət."
+  "race_gift_tool_line": "Artıq qutundadır. Çətin sifarişdə işlət.",
+  "start_title": "Haradan başlayırsan?",
+  "start_sub": "İlk 10 sifariş sənin şəhərindədir. Sonra bütün dünya.",
+  "start_done": "{city} tamamlandı! Növbəti Bakıdır, dünya turu başlayır.\n+100 {coin}",
+  "tour_after_start": "{city} şəhərindən sonra",
+  "tour_home_free": "Öz şəhərin pulsuzdur",
+  "rival_intro_start": "«Mən Raufam, Bakının ən yaxşı ustasıyam. Gəldim görüm, burada kim daha tezdir. Məni ötə bilərsən?»",
+  "district_won_start": "{name}: ilk rayon sənindir, +1 nasos.\n{story}",
+  "gift_line_start": "Onu Bakıdan gətirmişəm. Ora get: suyu orada daha çox gözləyirlər."
  },
  "secret": {
   "master": {
@@ -1476,5 +1484,166 @@
    "thanks": "Sən bizim serverdən sürətlisən!",
    "theme": "school"
   }
- ]
+ ],
+ "starts": {
+  "istanbul": [
+   {
+    "complaint": "Paltar ləyəndədir, kran isə quru. Kömək edərsən?",
+    "thanks": "Qızıl əllər! Yenə çağıracağam."
+   },
+   {
+    "complaint": "Günün ilk çaydanlığı, su isə yoxdur!",
+    "thanks": "Çay hazırdır. Pəncərənin yanında otur!"
+   },
+   {
+    "complaint": "Mərmər istidir, su isə gəlmir.",
+    "thanks": "Bax, indi əsl hamamdır!"
+   },
+   {
+    "complaint": "Soba yanır, xəmir isə qurudur. Kömək et!",
+    "thanks": "Al simit, hələ istidir!"
+   },
+   {
+    "complaint": "Ov yaxşıdır, yumağa su yoxdur.",
+    "thanks": "Qağayılar belə əl çalır!"
+   },
+   {
+    "complaint": "Xalçaya çay dağılıb. Su lazımdır!",
+    "thanks": "Naxış yenə təzə kimidir!"
+   },
+   {
+    "complaint": "Bir saata açılıram, çanaqda su yoxdur.",
+    "thanks": "İlk qəhvə sənindir!"
+   },
+   {
+    "complaint": "Güllər su istəyir, şlanq isə susur.",
+    "thanks": "Bağ yenə nəfəs alır. Sağ ol!"
+   },
+   {
+    "complaint": "Uşaqlar boya içindədir, əl yumağa yer yoxdur!",
+    "thanks": "Sinif tərtəmiz. Sənə beş!"
+   }
+  ],
+  "moscow": [
+   {
+    "complaint": "Şorba bişirmək istəyirdim, kran susur.",
+    "thanks": "Şorba hazırdır! İlk boşqab sənin."
+   },
+   {
+    "complaint": "Susuz akvarel sadəcə tozdur!",
+    "thanks": "Göy üzü alındı. Sənin sayəndə!"
+   },
+   {
+    "complaint": "Qonaqlar oturub, çaydan hələ boşdur.",
+    "thanks": "Qaynayır! Çəkinmə, süz."
+   },
+   {
+    "complaint": "Süpürgələri islatmağa su yoxdur!",
+    "thanks": "Bax, buna təzyiq deyərəm!"
+   },
+   {
+    "complaint": "Kabinədə çay bitib, növbə isə uzundur.",
+    "thanks": "Cədvəl üzrə gedirik! Sağ ol."
+   },
+   {
+    "complaint": "Məşqdən sonra duşda bir damcı yoxdur.",
+    "thanks": "Su yüngül, addım yüngül!"
+   },
+   {
+    "complaint": "Kolba boşdur, təcrübə isə başlayıb!",
+    "thanks": "Düstur doğrudur: usta üstəgəl su."
+   },
+   {
+    "complaint": "Suqabı boşdur, şitillər gözləyir.",
+    "thanks": "Yaza xiyarın hazırdır!"
+   },
+   {
+    "complaint": "Konkiləri itiləyirəm, yumağa su yoxdur!",
+    "thanks": "Parıldayır! Buza gəl."
+   }
+  ],
+  "london": [
+   {
+    "complaint": "Əzizim, qab-qacaq səhərdən çanaqdadır!",
+    "thanks": "Çox gözəl! Peçenye masadadır."
+   },
+   {
+    "complaint": "Qabaq şüşə toz içindədir, çıxışa az qalıb.",
+    "thanks": "Yolu görürəm! Səni gəzdirərəm."
+   },
+   {
+    "complaint": "Çanaq qurudur, camaat isə qapıdadır.",
+    "thanks": "Limonad süzürəm. Otur!"
+   },
+   {
+    "complaint": "Suqabı boşdur, qızılgüllər gözləyir.",
+    "thanks": "Bax: artıq başlarını qaldırdılar!"
+   },
+   {
+    "complaint": "Parçanı buxara vermək olmur. Cənab, kömək!",
+    "thanks": "Qüsursuz. Mənim tikişim kimi."
+   },
+   {
+    "complaint": "Mürəkkəb var, çay üçün su yoxdur.",
+    "thanks": "Fəsil bitdi. Təşəkkür edirəm!"
+   },
+   {
+    "complaint": "Piştaxtanı yumağa su yoxdur, bazar isə açıqdır!",
+    "thanks": "Tərtəmiz! Al bir limon."
+   },
+   {
+    "complaint": "Çaydan boşdur, məşq isə gecəyədəkdir.",
+    "thanks": "Bam-bam-tss! Bu, sənə."
+   },
+   {
+    "complaint": "Düşünmək üçün mənə çay lazımdır. Su yoxdur.",
+    "thanks": "İndi fikirlər axır!"
+   }
+  ],
+  "newyork": [
+   {
+    "complaint": "Qablar dünəndən qalıb, kran isə quru!",
+    "thanks": "Sən mələksən! Şam yeməyinə gəl."
+   },
+   {
+    "complaint": "Soba hazırdır, xəmir yoğurmağa su yoxdur!",
+    "thanks": "Növbənin ilk pizzası sənə!"
+   },
+   {
+    "complaint": "Şüşələr çirklidir, sərnişinlər şəhəri görmür.",
+    "thanks": "Otur! Bir dövrəyə hər yeri göstərərəm."
+   },
+   {
+    "complaint": "Boğazım qurudur, kran daha quru.",
+    "thanks": "Eşidirsən? İndi səslənir!"
+   },
+   {
+    "complaint": "Səhər qaçışı, su fəvvarəsi isə susur.",
+    "thanks": "Daha bir dövrə! Sağ ol, usta."
+   },
+   {
+    "complaint": "Səsim batıb, çay dəmləmək olmur.",
+    "thanks": "Mi-mi-mi! Səsim qayıtdı!"
+   },
+   {
+    "complaint": "Maşını yumağa su yoxdur. Biabırçılıqdır!",
+    "thanks": "Parıldayır! Beşlik ver."
+   },
+   {
+    "complaint": "Toxum əkmişəm, sulamağa su yoxdur.",
+    "thanks": "Cücərti artıq görünür!"
+   },
+   {
+    "complaint": "Sabahınız xeyir olardı, qəhvə olsaydı.",
+    "thanks": "Qəhvə var, kod işləyir!"
+   }
+  ]
+ },
+ "start_boss": {
+  "name": "Biznes mərkəzin direktoru",
+  "place": "Mərkəz, biznes mərkəzi",
+  "complaint": "Bütün mərkəz susuzdur, bir saata nümayəndə heyəti gəlir. Ən yaxşı usta lazımdır.",
+  "thanks": "Nümayəndə heyəti razıdır. Adımı xilas etdin!",
+  "theme": "marble"
+ }
 }

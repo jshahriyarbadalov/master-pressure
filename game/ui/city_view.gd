@@ -68,7 +68,7 @@ static func _sea(ci: CanvasItem, r: Rect2, t: float, id: String) -> void:
 	for k in 7:
 		var bx := fposmod(r.position.x + k * 97.0 + t * 18.0, r.size.x) + r.position.x
 		var by := r.position.y + r.size.y * (0.35 + 0.08 * (k % 4))
-		ci.draw_line(Vector2(bx, by), Vector2(bx + 22.0, by), GameTheme.c("water_hi", 0.45), 2.0)
+		ci.draw_line(Vector2(bx, by), Vector2(minf(bx + 22.0, r.end.x), by), GameTheme.c("water_hi", 0.45), 2.0)
 	if id == "istanbul" or id == "newyork":
 		var fx := r.position.x + fposmod(t * 22.0, r.size.x + 160.0) - 80.0
 		if fx - 42.0 >= r.position.x and fx + 42.0 <= r.end.x:  # не вылезать за картинку (плитки тура)

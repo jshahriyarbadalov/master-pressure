@@ -51,7 +51,7 @@ static func merge(local_in: Dictionary, cloud_in: Dictionary) -> Dictionary:
 				l.append(x)
 		out[k] = l
 	if Dictionary(a.get("done", {})).is_empty():  # новый телефон: и город, и вид труб — как были
-		for k in ["index", "city", "look"]:
+		for k in ["index", "city", "home", "look"]:
 			if b.has(k):
 				out[k] = b[k]
 	return out

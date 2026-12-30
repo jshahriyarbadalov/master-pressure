@@ -17,6 +17,24 @@ const CITIES := [
 ]
 
 
+## T-96: где начинает новый игрок. Первые START заказов Баку те же самые, но клиенты,
+## картинка и название — выбранного города; дальше мировой тур идёт как обычно.
+const START := 10
+## Город, который стоит первым на экране выбора, — по языку телефона.
+const LANG_CITY := {"az": "baku", "tr": "istanbul", "ru": "moscow", "en": "london"}
+
+
+static func start_order(lang: String) -> Array:
+	var ids := CITIES.filter(func(c): return not c.get("soon", false)).map(func(c): return String(c["id"]))
+	var first := String(LANG_CITY.get(lang, "baku"))
+	ids.erase(first)
+	return [first] + ids
+
+
+static func known(id: String) -> bool:
+	return CITIES.any(func(c): return c["id"] == id and not c.get("soon", false))
+
+
 static func get_city(id: String) -> Dictionary:
 	for c in CITIES:
 		if c["id"] == id:
