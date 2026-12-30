@@ -64,9 +64,12 @@ var race := Race.empty()   ## рейтинг и счёт гонок (T-104)
 var race_live := {}        ## идёт гонка: {"r": рейтинг соперника}. Есть в сохранении — вышел посреди гонки
 var race_opp := {}         ## соперник: {"kind": "bot"|"friend"|"solo", "face", "name", "r", "time"}
 var race_end := {}         ## итог для окна: {"won", "delta", "before", "ranks", "t"}
+var relay := {}            ## пять заказов подряд (T-106): {"levels", "k", "splits"}; пусто — обычная гонка
+var _prize := {}           ## подарок за них, ещё не показан: {"kind", "name", "line"}
 var _race_next := {}       ## соперник гонки, которую сейчас готовим
 var _race_on := false      ## часы идут
 var _race_t0 := 0          ## когда нажали «Старт», мс
+var _race_recent := []     ## последние поля гонок
 var _race_shown := -1      ## десятая секунды, которая уже на часах
 var _gift := -1           ## подарок босса, который только что получен: окно после победы (T-102)
 var _special := -1        ## особый подарок (Gifts.SPECIAL), который только что получен (T-105)
@@ -1434,12 +1437,15 @@ func shelf_ids() -> Array:
 	var ids := gift_orders().keys()
 	if has_gift(Gifts.GLOBE) or Winter.active(Daily.today_key()):
 		ids.append(Gifts.GLOBE)
+	ids.append(Gifts.CUP)
 	return ids
 
 
 func has_gift(id: int) -> bool:
 	if id == Gifts.GLOBE:
 		return owned.has(Winter.PRIZE)
+	if id == Gifts.CUP:
+		return int(race["five"]) > 0
 	return gift_orders().has(id) and done.has(gift_orders()[id])
 
 
@@ -1532,7 +1538,14 @@ func _on_popup(act: String) -> void:
 			_race_go()
 		"race_again":
 			popup.close()
-			new_race(true)
+			if is_five():
+				new_five()
+			else:
+				new_race(true)
+		"race_prize":
+			popup.close()
+			_prize = {}
+			_show_race_end()
 		"race_share":
 			share_race()
 		"race_menu":
@@ -1578,23 +1591,37 @@ func play_challenge(code: String, sync := false) -> bool:
 		return false
 	var norm: String = c["code"]
 	friend_moves = int(c["moves"])
-	_race_next = {"kind": "friend", "face": "friend", "name": texts.ui("race_friend"), "r": int(race["r"]), "time": float(c["time"])} if c.has("time") else {}
-	return _start_code(norm, sync)
+	_race_next = {"kind": "friend", "face": "friend", "name": texts.ui("race_friend"), "r": int(race["r"]), "time": float(c.get("time", c.get("total", 0.0)))} if c.has("time") or c.has("total") else {}
+	return _start_code(norm, sync, c.has("total"))
 
 
 ## Построить заказ по коду — на телефоне в отдельном потоке — и открыть.
-func _start_code(norm: String, sync: bool) -> bool:
-	if sync or not is_inside_tree():
-		_challenge_ready(norm, Challenge.generate(norm))
+func _start_code(norm: String, sync: bool, five := false) -> bool:
+	if _challenge_thread != null and _challenge_thread.is_alive():
+		return false  # ещё строим прошлый — второе нажатие ничего не даёт
+	if sync or five or Race.pack().has(norm) or not is_inside_tree():  # готовое поле открывается сразу
+		_challenge_ready(norm, _build_code(norm, five))
 		return true
-	show_toast(texts.ui("challenge_wait"))
 	if _challenge_thread != null and _challenge_thread.is_started():
 		_challenge_thread.wait_to_finish()
 	_challenge_thread = Thread.new()
 	_challenge_thread.start(func():
-		var d := Challenge.generate(norm)
+		var d := _build_code(norm, five)
 		_challenge_ready.call_deferred(norm, d))
+	_wait_toast()
 	return true
+
+
+## Один заказ или пять сразу: {"five": [...]}.
+static func _build_code(norm: String, five: bool) -> Dictionary:
+	return {"five": Race.legs(norm)} if five else Race.level(norm)
+
+
+## Поле по коду вызова телефон строит несколько секунд — надпись держится, пока не готово.
+func _wait_toast() -> void:
+	if _challenge_thread != null and _challenge_thread.is_alive():
+		show_toast(texts.ui("challenge_wait"))
+		get_tree().create_timer(1.4).timeout.connect(_wait_toast)
 
 
 func _challenge_ready(code: String, d: Dictionary) -> void:
@@ -1607,7 +1634,9 @@ func _challenge_ready(code: String, d: Dictionary) -> void:
 	race_opp = _race_next
 	_race_next = {}
 	daily_key = ("challenge:" if race_opp.is_empty() else "race:") + code
-	daily_level = d
+	relay = {"levels": d["five"], "k": 0, "splits": []} if d.has("five") else {}
+	_prize = {}
+	daily_level = d["five"][0] if d.has("five") else d
 	menu.close()
 	_load_current()
 	if is_race():
@@ -1620,6 +1649,11 @@ func is_race() -> bool:
 	return daily_key.begins_with("race:")
 
 
+## Гонка из пяти заказов подряд (T-106).
+func is_five() -> bool:
+	return is_race() and not relay.is_empty()
+
+
 func race_running() -> bool:
 	return is_race() and _race_on
 
@@ -1628,7 +1662,13 @@ func race_running() -> bool:
 func new_race(bot: bool, sync := false) -> String:
 	challenges_made += 1
 	var seed := absi(int(Time.get_unix_time_from_system() * 1000.0) ^ (challenges_made * 2654435761))
-	var code := Challenge.encode(Race.preset_for(int(race["r"])), seed)
+	var code := Race.pick(Race.preset_for(int(race["r"])), seed)
+	for k in 12:  # недавние поля не повторять
+		if not _race_recent.has(code):
+			break
+		code = Race.pick(Race.preset_for(int(race["r"])), seed + k * 7 + 1)
+	_race_recent.append(code)
+	_race_recent = _race_recent.slice(-10)
 	friend_moves = 0
 	if bot:
 		var b := Race.bot_for(int(race["r"]), seed / 7)
@@ -1639,19 +1679,75 @@ func new_race(bot: bool, sync := false) -> String:
 	return code
 
 
+## Пять заказов подряд против бота: оба идут одновременно, видно, кто впереди.
+func new_five(sync := false) -> String:
+	challenges_made += 1
+	var seed := absi(int(Time.get_unix_time_from_system() * 1000.0) ^ (challenges_made * 2654435761))
+	var code := Challenge.encode(0, seed)
+	var b := Race.bot_for(int(race["r"]), seed / 7)
+	friend_moves = 0
+	_race_next = {"kind": "bot", "bot": b, "salt": seed, "face": Race.BOTS[b][0], "name": texts.ui_list("race_bots")[b], "r": int(Race.BOTS[b][1]), "time": 0.0}
+	_start_code(code, sync, true)
+	return code
+
+
+## Заказ готов — сразу следующий, часы не останавливаются.
+func _relay_next() -> void:
+	if not is_five() or not race_running() or int(relay["k"]) + 1 >= relay["levels"].size():
+		return
+	relay["k"] = int(relay["k"]) + 1
+	daily_level = relay["levels"][relay["k"]]
+	_load_current()
+	level.order["pay"] = Race.PAY_FIVE
+	order_state["pay"] = Race.PAY_FIVE
+	_race_on = true  # _load_current остановил часы; начало отсчёта прежнее
+	set_process(true)
+	_update_info()
+
+
+## Твоё место на дорожке: сделанные заказы и доля открытых кранов в текущем.
+func relay_place() -> float:
+	var part := 1.0 if won else 0.9 * _count_ok() / maxf(1.0, level.taps.size())
+	return (int(relay["k"]) + part) / relay["levels"].size()
+
+
+## Подарок за победу: первый раз — кубок на полку, потом детали и инструменты по кругу.
+func _five_prize() -> void:
+	race["five"] = int(race["five"]) + 1
+	var n := int(race["five"])
+	if n == 1:
+		var g := gift_info(Gifts.CUP)
+		_prize = {"kind": "cup", "name": g["name"], "line": texts.ui("gift_cup_line")}
+		return
+	var k: String = Race.GIFTS[(n - 2) % Race.GIFTS.size()]
+	if k == "part":
+		parts += Race.GIFT_PARTS
+		_prize = {"kind": k, "name": texts.ui("race_gift_parts", {"n": Race.GIFT_PARTS}), "line": texts.ui("race_gift_parts_line")}
+		return
+	tools[k] = int(tools[k]) + 1
+	if not seen_coach.has("box"):
+		seen_coach.append("box")
+	_prize = {"kind": k, "name": texts.ui("tool_" + k), "line": texts.ui("race_gift_tool_line")}
+
+
 ## Перед стартом поле закрыто: иначе заказ решили бы в уме до часов.
 func _race_intro() -> void:
 	_race_on = false
 	race_end = {}
 	if race_opp["kind"] == "bot":
 		race_opp["time"] = Race.bot_time(int(race_opp["bot"]), int(level.order.get("min_moves", 8)), int(race_opp["salt"]))
-	level.order["pay"] = Race.PAY
-	order_state["pay"] = Race.PAY
+	if is_five():
+		relay["splits"] = Race.splits(relay["levels"], int(race_opp.get("bot", 0)), int(race_opp.get("salt", 0)), float(race_opp["time"]) if race_opp["kind"] == "friend" else 0.0)
+		race_opp["time"] = float(relay["splits"].back())
+	level.order["pay"] = Race.PAY_FIVE if is_five() else Race.PAY
+	order_state["pay"] = level.order["pay"]
 	board.visible = false
 	_update_info()
 	var t := Race.clock(float(race_opp["time"]), true)
 	var line: String = texts.ui("race_solo") if race_opp["kind"] == "solo" else (texts.ui("race_vs_bot", {"name": race_opp["name"], "r": race_opp["r"], "t": t}) if race_opp["kind"] == "bot" else texts.ui("race_vs_friend", {"t": t}))
-	popup.open("race", {"title": texts.ui("race_title"), "line": line, "face": race_opp["face"]},
+	if is_five():
+		line = texts.ui("five_vs_bot", {"name": race_opp["name"], "r": race_opp["r"], "t": t}) if race_opp["kind"] == "bot" else texts.ui("five_vs_friend", {"t": t})
+	popup.open("race", {"title": texts.ui("five_title" if is_five() else "race_title"), "line": line, "face": race_opp["face"]},
 		[[texts.ui("btn_to_menu"), "race_menu", "normal", "menu"], [texts.ui("race_go"), "race_go", "primary"]])
 
 
@@ -1714,6 +1810,8 @@ func _race_result(win: bool) -> void:
 	race_end["delta"] = res["delta"]
 	race_end["ranks"] = res["ranks"]
 	parts += int(res["ranks"]) * Race.RANK_PARTS
+	if win and is_five():
+		_five_prize()
 	save_progress()
 
 
@@ -1734,9 +1832,14 @@ func _race_abandon() -> void:
 func _show_race_end() -> void:
 	if not is_race() or not race_end.has("t"):
 		return
+	if not _prize.is_empty():
+		play("win")
+		popup.open("gift", {"title": texts.ui("gift_title"), "line": _prize["line"], "face": "mentor", "gift": _prize["kind"], "gift_name": _prize["name"]},
+			[[texts.ui("btn_next"), "race_prize", "primary"]])
+		return
 	var win: bool = race_end.get("won", false)
 	var solo: bool = race_opp["kind"] == "solo"
-	var rows := [[texts.ui("race_row_time"), Race.clock(race_end["t"], true) if won else "—"]]
+	var rows := [[texts.ui("race_row_time"), Race.clock(race_end["t"], true) if won else (texts.ui("five_done", {"k": relay["k"]}) if is_five() else "—")]]
 	if not solo:
 		rows.append([race_opp["name"], Race.clock(float(race_opp["time"]), true), race_opp["face"], "upset" if win else "happy"])
 	if won and win:
@@ -1758,7 +1861,8 @@ func _show_race_end() -> void:
 func share_race() -> String:
 	if not is_race() or not won or not race_end.has("t"):
 		return ""
-	var txt: String = texts.ui("race_share", {"code": Challenge.with_time(daily_key.substr(5), race_end["t"]), "t": Race.clock(race_end["t"], true)})
+	var c := daily_key.substr(5)
+	var txt: String = texts.ui("five_share" if is_five() else "race_share", {"code": Challenge.with_total(c, race_end["t"]) if is_five() else Challenge.with_time(c, race_end["t"]), "t": Race.clock(race_end["t"], true)})
 	txt += "\n" + Daily.STORE_URL
 	DisplayServer.clipboard_set(txt)
 	show_toast(texts.ui("copied"))
@@ -2139,7 +2243,10 @@ func _refresh() -> void:
 				if not String(k).is_valid_int():
 					hint_paid.erase(k)
 			var first := false
-			if is_race():
+			var leg: bool = is_five() and int(relay["k"]) + 1 < relay["levels"].size()  # впереди ещё заказы
+			if leg:
+				play("plink")
+			elif is_race():
 				race_end["t"] = race_time()
 				_race_on = false
 				if not race_end.has("won"):
@@ -2184,7 +2291,9 @@ func _refresh() -> void:
 					show_toast(texts.ui("gold_unlocked"))
 			save_progress()
 			_celebrate(first)
-			if tut_lesson < 0:
+			if leg:
+				_after(0.45 if popup_delay > 0.0 else 0.0, _relay_next)
+			elif tut_lesson < 0:
 				_after(popup_delay, _show_win.bind(first))
 			if tut_lesson >= 0 and coach.visible and coach.action:
 				coach.hide_coach()
@@ -2278,6 +2387,9 @@ func _update_info() -> void:
 		if is_race():
 			shown["race"] = {"t": race_time(), "limit": float(race_opp["time"]), "face": race_opp["face"], "lost": race_end.has("won") and not race_end["won"],
 				"label": texts.ui("race_mine") if race_opp["kind"] == "solo" else texts.ui("race_row", {"name": race_opp["name"]})}
+			if is_five():
+				shown["race"].merge({"splits": relay["splits"], "mine": relay_place()})
+				shown["race"]["label"] = texts.ui("five_row", {"k": int(relay["k"]) + 1, "name": race_opp["name"]})
 		card.show_order(shown)
 	else:
 		lines.append("Уровень %d/%d · поле %d×%d · ходов %d" % [index + 1, levels.size(), level.w, level.h, moves])

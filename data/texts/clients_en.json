@@ -637,7 +637,7 @@
   "coach_tool_new": "You have enough parts for a tool! Open Tools and build it, or buy one with coins.",
   "icon_race": "Race",
   "race_title": "Time race",
-  "race_bot": "Race a bot",
+  "race_bot": "One order",
   "race_invite": "Invite a friend",
   "race_code": "Friend's code",
   "race_board": "Leaderboard",
@@ -664,7 +664,7 @@
   "race_next": "To {rank}: {d}",
   "race_top": "This is the top rank",
   "race_ladder": "Bots and their ratings",
-  "race_hint": "Winning raises your rating, losing lowers it. Each new rank gives two parts.",
+  "race_hint": "Bots get stronger left to right. Two parts for a new rank, a gift for winning five orders.",
   "race_share": "Pipe Pressure — race {code} ⏱\n💧 I finished this order in {t}\nCan you beat it? Paste this message in the game: Race → Friend's code.",
   "race_ranks": [
    "Trainee",
@@ -691,7 +691,21 @@
   "gift_globe_line": "Shake it and it snows in Baku.",
   "gift_globe_from": "New Year orders\nWinter 2026–2027 only",
   "gift_globe_goal": "Finish all 7 New Year orders by 14 January",
-  "gift_globe_more": "There's Frosty water in the Workshop too."
+  "gift_globe_more": "There's Frosty water in the Workshop too.",
+  "race_five": "Five orders",
+  "five_title": "Five orders",
+  "five_vs_bot": "{name}, a bot rated {r}, races beside you and finishes five orders in {t}. Get there first for a gift. Leaving counts as a loss.",
+  "five_vs_friend": "Your friend finished these five orders in {t}. Get there first for a gift. Leaving counts as a loss.",
+  "five_row": "Order {k} of 5 · {name}",
+  "five_done": "{k} of 5 done",
+  "five_share": "Pipe Pressure — five orders {code} ⏱\n💧 I finished all five in {t}\nCan you beat it? Paste this message in the game: Race → Friend's code.",
+  "gift_cup": "Five Orders Cup",
+  "gift_cup_line": "Five orders in a row, and you came first!",
+  "gift_cup_from": "Five-order race",
+  "gift_cup_goal": "Win a five-order race",
+  "race_gift_parts": "Parts: {n}",
+  "race_gift_parts_line": "They come in handy: build a pump or a blowtorch from parts.",
+  "race_gift_tool_line": "It's in your box already. Save it for a hard order."
  },
  "secret": {
   "master": {

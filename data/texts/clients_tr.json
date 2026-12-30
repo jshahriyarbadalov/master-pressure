@@ -637,7 +637,7 @@
   "coach_tool_new": "Parçalar bir alete yetti! «Alet»i aç ve topla. Altınla da alabilirsin.",
   "icon_race": "Yarış",
   "race_title": "Zamana karşı yarış",
-  "race_bot": "Botla yarış",
+  "race_bot": "Tek sipariş",
   "race_invite": "Arkadaşını çağır",
   "race_code": "Arkadaşın kodu",
   "race_board": "Puan tablosu",
@@ -664,7 +664,7 @@
   "race_next": "«{rank}» rütbesine kalan: {d}",
   "race_top": "Bundan yüksek rütbe yok",
   "race_ladder": "Botlar ve puanları",
-  "race_hint": "Galibiyet puanı artırır, yenilgi düşürür. Yeni rütbe için iki parça.",
+  "race_hint": "Botlar soldan sağa güçlenir. Yeni rütbeye iki parça, beş siparişi ilk bitirene hediye.",
   "race_share": "Pipe Pressure — yarış {code} ⏱\n💧 bu siparişi {t} sürede bitirdim\nDaha hızlısını yapabilir misin? Bu mesajı oyuna yapıştır: «Yarış» → «Arkadaşın kodu».",
   "race_ranks": [
    "Çırak",
@@ -691,7 +691,21 @@
   "gift_globe_line": "Salla, Bakü'ye kar yağsın.",
   "gift_globe_from": "Yılbaşı siparişleri\nSadece 2026–2027 kışında",
   "gift_globe_goal": "14 Ocak'a kadar 7 yılbaşı siparişinin hepsini bitir",
-  "gift_globe_more": "Atölyede de artık «Ayaz» suyu var."
+  "gift_globe_more": "Atölyede de artık «Ayaz» suyu var.",
+  "race_five": "Beş sipariş",
+  "five_title": "Beş sipariş",
+  "five_vs_bot": "{name}, puanı {r} olan bot, seninle yan yana gidiyor ve beş siparişi {t} sürede bitiriyor. İlk sen bitirirsen hediye senin. Çıkarsan kaybedersin.",
+  "five_vs_friend": "Arkadaşın bu beş siparişi {t} sürede bitirdi. İlk sen bitirirsen hediye senin. Çıkarsan kaybedersin.",
+  "five_row": "Sipariş {k}/5 · {name}",
+  "five_done": "{k}/5 tamam",
+  "five_share": "Pipe Pressure — beş sipariş {code} ⏱\n💧 beşini de {t} sürede bitirdim\nDaha hızlısını yapabilir misin? Bu mesajı oyuna yapıştır: «Yarış» → «Arkadaşın kodu».",
+  "gift_cup": "Beş sipariş kupası",
+  "gift_cup_line": "Arka arkaya beş sipariş ve sen birincisin!",
+  "gift_cup_from": "Beş siparişlik yarış",
+  "gift_cup_goal": "Beş siparişlik yarışı kazan",
+  "race_gift_parts": "Parçalar: {n}",
+  "race_gift_parts_line": "İşine yarar: parçalardan pompa ve pürmüz yapılır.",
+  "race_gift_tool_line": "Artık kutunda. Zor bir siparişte kullan."
  },
  "secret": {
   "master": {

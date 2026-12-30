@@ -637,7 +637,7 @@
   "coach_tool_new": "Hissələr bir alətə çatdı! «Alət»i aç və onu yığ. Sikkə ilə almaq da olar.",
   "icon_race": "Yarış",
   "race_title": "Vaxtla yarış",
-  "race_bot": "Botla yarış",
+  "race_bot": "Bir sifariş",
   "race_invite": "Dostunu çağır",
   "race_code": "Dostun kodu",
   "race_board": "Reytinq cədvəli",
@@ -664,7 +664,7 @@
   "race_next": "«{rank}» dərəcəsinə qalıb: {d}",
   "race_top": "Bundan yüksək dərəcə yoxdur",
   "race_ladder": "Botlar və reytinqləri",
-  "race_hint": "Qələbə reytinqi qaldırır, məğlubiyyət endirir. Yeni dərəcəyə görə iki hissə.",
+  "race_hint": "Botlar soldan sağa güclənir. Yeni dərəcəyə iki hissə, beş sifarişi birinci bitirənə hədiyyə.",
   "race_share": "Pipe Pressure — yarış {code} ⏱\n💧 bu sifarişi {t} ərzində bitirdim\nDaha tez bacararsan? Bu mesajı oyunda yapışdır: «Yarış» → «Dostun kodu».",
   "race_ranks": [
    "Şagird",
@@ -691,7 +691,21 @@
   "gift_globe_line": "Silkələ, Bakıya qar yağsın.",
   "gift_globe_from": "Yeni il sifarişləri\nYalnız 2026–2027 qışında",
   "gift_globe_goal": "14 yanvara qədər 7 Yeni il sifarişinin hamısını bitir",
-  "gift_globe_more": "Emalatxanada isə «Şaxtalı» su var."
+  "gift_globe_more": "Emalatxanada isə «Şaxtalı» su var.",
+  "race_five": "Beş sifariş",
+  "five_title": "Beş sifariş",
+  "five_vs_bot": "{name}, reytinqi {r} olan bot, səninlə yanaşı gedir və beş sifarişi {t} ərzində bitirir. Birinci çatsan, hədiyyə sənindir. Çıxsan, uduzursan.",
+  "five_vs_friend": "Dostun bu beş sifarişi {t} ərzində bitirib. Birinci çatsan, hədiyyə sənindir. Çıxsan, uduzursan.",
+  "five_row": "Sifariş {k}/5 · {name}",
+  "five_done": "{k}/5 hazırdır",
+  "five_share": "Pipe Pressure — beş sifariş {code} ⏱\n💧 beşini də {t} ərzində bitirdim\nDaha tez bacararsan? Bu mesajı oyunda yapışdır: «Yarış» → «Dostun kodu».",
+  "gift_cup": "Beş sifariş kuboku",
+  "gift_cup_line": "Beş sifariş dalbadal, sən birincisən!",
+  "gift_cup_from": "Beş sifarişlik yarış",
+  "gift_cup_goal": "Beş sifarişlik yarışda qalib gəl",
+  "race_gift_parts": "Hissələr: {n}",
+  "race_gift_parts_line": "Lazım olacaq: hissələrdən nasos və lehim lampası yığılır.",
+  "race_gift_tool_line": "Artıq qutundadır. Çətin sifarişdə işlət."
  },
  "secret": {
   "master": {

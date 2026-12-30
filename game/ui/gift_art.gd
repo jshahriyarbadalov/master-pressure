@@ -3,11 +3,14 @@
 extends RefCounted
 
 const GameTheme = preload("res://game/ui/game_theme.gd")
+const ToolArt = preload("res://game/ui/tool_art.gd")
 
 static var _flat := false
 
 
 static func draw(ci: CanvasItem, kind: String, c: Vector2, s: float, known := true) -> void:
+	if s < 12.0:
+		return  # окно только раскрывается: на таком размере фигуры вырождаются
 	_flat = not known
 	match kind:
 		"armudu": _armudu(ci, c, s)
@@ -22,6 +25,8 @@ static func draw(ci: CanvasItem, kind: String, c: Vector2, s: float, known := tr
 		"derrick": _derrick(ci, c, s)
 		"nazar": _nazar(ci, c, s)
 		"globe": _globe(ci, c, s)
+		"cup": _cup(ci, c, s)
+		"pump", "torch", "part": ToolArt.draw(ci, kind, c, s, 0.0)  # подарок-инструмент, на полку не ставится
 	_flat = false
 
 
@@ -241,3 +246,20 @@ static func _globe(ci: CanvasItem, c: Vector2, s: float) -> void:
 	_line(ci, c, s, Vector2(-0.27, -0.22), Vector2(-0.17, -0.33), _c("light", 0.7), 0.035)
 	_poly(ci, c, s, [Vector2(-0.24, 0.25), Vector2(0.24, 0.25), Vector2(0.32, 0.42), Vector2(-0.32, 0.42)], _f("c_red"))
 	_box(ci, c, s, -0.27, 0.31, 0.54, 0.045, _c("gold"), 0.0)
+
+
+## Кубок: чаша с ручками и цифрой 5.
+static func _cup(ci: CanvasItem, c: Vector2, s: float) -> void:
+	for x in [-1.0, 1.0]:
+		ci.draw_arc(c + Vector2(x * 0.24, -0.20) * s, 0.13 * s, 0, TAU, 28, _g("outline"), 0.13 * s, true)
+		ci.draw_arc(c + Vector2(x * 0.24, -0.20) * s, 0.13 * s, 0, TAU, 28, _c("gold_dark"), 0.06 * s, true)
+	_box(ci, c, s, -0.05, 0.10, 0.10, 0.20, _c("gold_dark"))
+	_poly(ci, c, s, _lathe([[-0.42, 0.27], [-0.16, 0.25], [0.14, 0.06]]), _c("gold"))
+	_box(ci, c, s, -0.30, -0.45, 0.60, 0.08, _c("gold"))
+	_box(ci, c, s, -0.17, 0.27, 0.34, 0.07, _c("gold"))
+	_box(ci, c, s, -0.24, 0.34, 0.48, 0.10, _f("c_brown"))
+	if not _flat:
+		_line(ci, c, s, Vector2(-0.18, -0.31), Vector2(-0.16, -0.12), _c("light", 0.6), 0.04)
+		var fs := int(0.27 * s)
+		if fs >= 8:
+			ci.draw_string(ThemeDB.fallback_font, c + Vector2(-0.2, -0.09) * s, "5", HORIZONTAL_ALIGNMENT_CENTER, 0.4 * s, fs, _f("c_brown"))
