@@ -160,7 +160,7 @@ func test_ice_tip_after_scene() -> bool:
 ## Новая глава без рисунка упала бы в ветку «по умолчанию» — тест заставит нарисовать.
 func test_art_for_every_chapter() -> bool:
 	var m := _make()
-	check_eq(m.levels.size() / 10, 12, "глав в паке стало больше — нарисуйте district() и building() и поправьте число")
+	check_eq(m.levels.size() / 10, 13, "глав в паке стало больше — нарисуйте district() и building() и поправьте число")
 	for l in ["ru", "az", "tr", "en"]:
 		m.set_lang(l)
 		check(m.texts.ui("set_scenes", {"v": "x"}) != "set_scenes", "подпись настройки: " + l)

@@ -453,7 +453,8 @@
    "Şıhov",
    "Neft Taşları",
    "Balat",
-   "Arbat"
+   "Arbat",
+   "Covent Garden"
   ],
   "chapter_title": "Bölüm {n} · {name}",
   "chapter_sub": "10'dan {d} tamam",
@@ -482,6 +483,7 @@
   "city_baku": "Bakü",
   "city_istanbul": "İstanbul",
   "city_moscow": "Moskova",
+  "city_london": "Londra",
   "tour_title": "Dünya turu",
   "tour_ticket": "Bilet: {cost} {coin}",
   "tour_need": "Bakü'de {n} siparişten sonra",
@@ -491,10 +493,12 @@
   "tour_welcome": "Hoş geldin: {city}!\nPompadan sonra basınç +{b}",
   "tour_welcome_dial": "Hoş geldin: {city}!\nBurada pompa basıncı artırır",
   "tour_welcome_moscow": "Moskova'ya hoş geldin!\nPompalar burada donmuş: önce buzu kır",
+  "tour_welcome_london": "Londra'ya hoş geldin!\nBurada tapalar var: fazla uçları onlarla kapat",
   "tour_bought": "Bilet alındı — uçuyoruz!",
   "coach_pump": "Pompa: ondan sonra suyun basıncı +{b} artar. Tesisatı pompadan geçir!",
   "coach_pump_dial": "Pompa basıncı artırır. Tesisatı ondan geçir!",
   "coach_frozen_pump": "Pompa buz içinde ve çalışmıyor. Dokun: buz kırılır, pompa basıncı artırır.",
+  "coach_cap": "Bu bir tapa. Onu borunun fazla ucuna çevir, su artık kaçmaz.",
   "item_pump": "pompa +{b}",
   "lang_title": "Dil",
   "helper_name": "Usta",
@@ -512,6 +516,7 @@
    "ice": "Bu boru buz tuttu. İlk dokunuş buzu kırar, sonra döndürebilirsin.",
    "low_leak": "Muslukta {have} var, {need} gerekiyor. Burada sızıntı var: her biri bütün musluklardan {l} götürür. Ucu kapat.",
    "low_leak_dial": "Muslukta basınç az. Burada sızıntı var: bütün musluklardan su götürüyor. Ucu kapat.",
+   "low_cap": "Basınç sızıntıya gidiyor. Yanında tapa var: onu açık uca çevir.",
    "low_frozen": "Su pompadan geçiyor ama pompa donmuş. Buzu kırmak için ona dokun.",
    "low_pump": "Muslukta {have} var, {need} gerekiyor. Suyu pompadan geçir — {b} ekler.",
    "low_pump_dial": "Muslukta basınç az. Suyu pompadan geçir — basıncı artırır.",
@@ -620,7 +625,8 @@
    "Deniz kabuğu",
    "Petrol kulesi",
    "Nazar boncuğu",
-   "Matruşka"
+   "Matruşka",
+   "Telefon kulübesi"
   ],
   "gift_lines": [
    "Çayımız yine sıcak. Bu senin için.",
@@ -634,7 +640,8 @@
    "Kulağına tut: bu bizim havuzun sesi.",
    "Artık adını denizde de biliyorlar.",
    "Girişe as: nazardan da korur, sızıntıdan da.",
-   "İçinde bir tane daha var, sonra bir tane daha. Tıpkı metro istasyonları gibi."
+   "İçinde bir tane daha var, sonra bir tane daha. Tıpkı metro istasyonları gibi.",
+   "Köprü yine kalkmazsa ara."
   ],
   "btn_close": "Kapat",
   "tool_take": "Al",
@@ -812,6 +819,13 @@
    "place": "Komsomolskaya, saray istasyon",
    "complaint": "İstasyon saray gibi ama pompalar dondu. Misafirler yolda!",
    "thanks": "Kapılar açılıyor. Sonraki durak: şöhret!",
+   "theme": "marble"
+  },
+  {
+   "name": "Köprü sorumlusu",
+   "place": "Thames, açılır köprü",
+   "complaint": "Köprü kalkmıyor: su borulardan kaçıyor. Gemi bekliyor!",
+   "thanks": "Köprü kalktı! Kaptan senin için düdük çalıyor.",
    "theme": "marble"
   }
  ],
@@ -1305,6 +1319,78 @@
    "complaint": "Buz var ama yenisini dökecek su yok!",
    "thanks": "Bütün kış bedava kay!",
    "theme": "courtyard"
+  },
+  {
+   "id": "l01",
+   "name": "Bayan Higgins",
+   "place": "Notting Hill, pembe ev",
+   "complaint": "Saat beş ama çaydanlık boş. Felaket!",
+   "thanks": "Sütlü çay ve çörek sizin!",
+   "theme": "kitchen"
+  },
+  {
+   "id": "l02",
+   "name": "Şoför Tom",
+   "place": "Camden, otobüs garajı",
+   "complaint": "Otobüs kırmızı ama çamurdan görünmüyor.",
+   "thanks": "Üst katta bedava gez!",
+   "theme": "garage"
+  },
+  {
+   "id": "l03",
+   "name": "«Eski Çapa» pub",
+   "place": "Greenwich, pub",
+   "complaint": "Bardaklar yıkanmadı, maça bir saat kaldı.",
+   "thanks": "Balık ve patates bizden!",
+   "theme": "cafe"
+  },
+  {
+   "id": "l04",
+   "name": "Bahçıvan Rose",
+   "place": "Kew, sera",
+   "complaint": "Orkideler soluyor, su boşa akıyor.",
+   "thanks": "Yeni güle senin adını vereceğim!",
+   "theme": "garden"
+  },
+  {
+   "id": "l05",
+   "name": "Terzi Edward",
+   "place": "Mayfair, atölye",
+   "complaint": "Ütüde buhar yok, damat kapıda.",
+   "thanks": "Sana anahtar cepli bir yelek dikeceğim!",
+   "theme": "carpet"
+  },
+  {
+   "id": "l06",
+   "name": "Profesör Knight",
+   "place": "Bloomsbury, kütüphane",
+   "complaint": "Okuma salonunda su damlıyor. Şşt! Duydunuz mu?",
+   "thanks": "Sessizlik! Dünyanın en güzel sesi.",
+   "theme": "school"
+  },
+  {
+   "id": "l07",
+   "name": "Satıcı Grace",
+   "place": "Southwark, pazar",
+   "complaint": "Balık yıkanmıyor, buz eriyor, sıra bekliyor!",
+   "thanks": "En iyi parça senin!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "l08",
+   "name": "Davulcu Jack",
+   "place": "Soho, stüdyo",
+   "complaint": "Komşular şikâyetçi: borular davuldan gürültülü!",
+   "thanks": "Sıradaki şarkıyı senin için çalacağım!",
+   "theme": "parquet"
+  },
+  {
+   "id": "l09",
+   "name": "Dedektif Finch",
+   "place": "Westminster, ofis",
+   "complaint": "Su kayboldu. Tek ipucu bir damla.",
+   "thanks": "Dava çözüldü. Harika iş!",
+   "theme": "marble"
   }
  ]
 }

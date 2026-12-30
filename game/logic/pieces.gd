@@ -11,11 +11,12 @@ const STRAIGHT := 4
 const CORNER := 5
 const TEE := 6
 const CROSS := 7
+const CAP := 8      ## заглушка (T-94, Лондон): один конец, дальше вода не идёт — закрывает лишний конец соседа
 
 ## Символы в текстовом виде уровня (индекс = тип).
-const CHARS := ".#STILYX"
-## Маска в повороте 0: прямая N–S, угол N–E, тройник N–E–S, крест все.
-const BASE: Array[int] = [0, 0, 0, 0, 0b0101, 0b0011, 0b0111, 0b1111]
+const CHARS := ".#STILYXC"
+## Маска в повороте 0: прямая N–S, угол N–E, тройник N–E–S, крест все, заглушка N.
+const BASE: Array[int] = [0, 0, 0, 0, 0b0101, 0b0011, 0b0111, 0b1111, 0b0001]
 
 
 static func is_pipe(kind: int) -> bool:

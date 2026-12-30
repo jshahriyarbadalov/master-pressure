@@ -25,6 +25,7 @@ static func draw(ci: CanvasItem, kind: String, c: Vector2, s: float, known := tr
 		"derrick": _derrick(ci, c, s)
 		"nazar": _nazar(ci, c, s)
 		"matryoshka": _matryoshka(ci, c, s)
+		"phonebox": _phonebox(ci, c, s)
 		"globe": _globe(ci, c, s)
 		"cup": _cup(ci, c, s)
 		"pump", "torch", "part": ToolArt.draw(ci, kind, c, s, 0.0)  # подарок-инструмент, на полку не ставится
@@ -281,3 +282,17 @@ static func _matryoshka(ci: CanvasItem, c: Vector2, s: float) -> void:
 	_ball(ci, c, s, 0, 0.17, 0.035, _f("c_white"), 0.0)
 	for x in [-1.0, 1.0]:
 		_ball(ci, c, s, x * 0.07, 0.29, 0.028, _f("c_green"), 0.0)
+
+
+static func _phonebox(ci: CanvasItem, c: Vector2, s: float) -> void:
+	_poly(ci, c, s, [Vector2(-0.20, -0.36), Vector2(-0.12, -0.45), Vector2(0.12, -0.45), Vector2(0.20, -0.36)], _f("c_red"))
+	_box(ci, c, s, -0.22, -0.36, 0.44, 0.76, _f("c_red"))
+	_box(ci, c, s, -0.17, -0.33, 0.34, 0.075, _f("c_white"), 0.0)
+	_box(ci, c, s, -0.10, -0.305, 0.20, 0.025, _f("line"), 0.0)
+	_box(ci, c, s, -0.15, -0.21, 0.30, 0.46, _g("shine"), 0.015)
+	for x in [-0.05, 0.05]:
+		_line(ci, c, s, Vector2(x, -0.21), Vector2(x, 0.25), _f("c_red"), 0.022)
+	for k in 4:
+		var y := -0.118 + 0.092 * k
+		_line(ci, c, s, Vector2(-0.15, y), Vector2(0.15, y), _f("c_red"), 0.022)
+	_box(ci, c, s, -0.26, 0.38, 0.52, 0.06, _f("c_black"))

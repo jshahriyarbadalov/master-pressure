@@ -3,7 +3,7 @@
 ## поэтому у старых игроков и после облака полка сразу правильная.
 extends RefCounted
 
-const KINDS := ["armudu", "carpet", "yacht", "medal", "pomegranate", "towers", "skates", "train", "shell", "derrick", "nazar", "matryoshka"]
+const KINDS := ["armudu", "carpet", "yacht", "medal", "pomegranate", "towers", "skates", "train", "shell", "derrick", "nazar", "matryoshka", "phonebox"]
 ## Особые подарки — не от боссов. Номера с запасом: боссы новых городов до них не дойдут.
 const GLOBE := 1000  ## снежный шар: все 7 новогодних заказов (T-105), после события его не получить
 const CUP := 1001    ## кубок: первая победа в гонке из пяти заказов (T-106)

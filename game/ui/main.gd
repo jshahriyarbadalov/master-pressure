@@ -1114,6 +1114,15 @@ func _board_rect(i: int) -> Rect2:
 	return Rect2(board.position + r.position, r.size)
 
 
+## Какую заглушку показать в подсказке: ту, что нужна в решении, а не лишнюю.
+func _coach_cap() -> int:
+	var wet: PackedByteArray = PressureEval.evaluate(level, level.masks_for(level.solution), true)["wet"]
+	for i in level.w * level.h:
+		if level.kinds[i] == Pieces.CAP and wet[i] == 1:
+			return i
+	return level.kinds.find(Pieces.CAP)
+
+
 ## Подсказка в кампании при первой встрече: премия на 1-м заказе, каждое новое условие.
 func _contextual_coach() -> void:
 	if tut_lesson >= 0 or daily_key != "" or level == null or level.order.is_empty() or menu.visible:
@@ -1133,6 +1142,10 @@ func _contextual_coach() -> void:
 		id = "pump"
 		target = "cell:%d" % level.pumps[0]
 		key = "coach_pump"
+	elif level.kinds.has(Pieces.CAP) and not seen_coach.has("cap"):  # T-94: Лондон
+		id = "cap"
+		target = "cell:%d" % _coach_cap()
+		key = "coach_cap"
 	elif not hard.is_empty() and not seen_coach.has(String(hard["type"])):
 		id = String(hard["type"])
 		target = "plate"

@@ -347,6 +347,8 @@ func _draw_cell(i: int) -> void:
 		var wa := wet_amount(i)
 		GlassPipe.draw(self, Vector2.ZERO, cell, m, wa, _water(i) if wa > 0.0 else GameTheme.g("glass"), _flow_out(i, m), t, true, "", _thick(i))
 		draw_set_transform(Vector2.ZERO, 0.0)
+		if k == Pieces.CAP:
+			_draw_cap(r.get_center(), m, angle)
 		if level.is_pump(i):
 			_draw_pump(i, r, wa > 0.0 and not level.is_iced(i), t)
 		if level.is_iced(i):
@@ -366,6 +368,24 @@ func _draw_cell(i: int) -> void:
 		_draw_gauge(i, r, state, t)
 		if numbers:
 			_draw_tap_label(i, r.get_center() + Vector2(0, cell * 0.27))
+
+
+## Заглушка (T-94): латунная пробка с гранями на конце короткой трубы — дальше вода не идёт.
+func _draw_cap(c: Vector2, m: int, angle: float) -> void:
+	var dir := Vector2.UP
+	for d in 4:
+		if m & (1 << d):
+			dir = GlassPipe.DIRS[d]
+	dir = dir.rotated(angle)
+	var side := dir.orthogonal()
+	var at := func(along: float, across: float) -> Vector2: return c + (dir * along + side * across) * cell
+	for q in [[GameTheme.g("outline"), 0.045], [GameTheme.g("copper"), 0.0]]:  # корпус пробки
+		var o: float = q[1]
+		draw_colored_polygon(PackedVector2Array([at.call(0.10 + o, -0.27 - o), at.call(0.10 + o, 0.27 + o), at.call(-0.12, 0.27 + o),
+			at.call(-0.24 - o, 0.15 + o * 0.6), at.call(-0.24 - o, -0.15 - o * 0.6), at.call(-0.12, -0.27 - o)]), q[0])
+	for x in [-0.13, 0.0, 0.13]:  # грани под ключ
+		draw_line(at.call(0.05, x), at.call(-0.13, x), GameTheme.g("copper").darkened(0.35), maxf(2.0, cell * 0.035))
+	draw_line(at.call(0.08, -0.25), at.call(0.08, 0.25), GameTheme.g("copper_hi"), maxf(2.0, cell * 0.04))
 
 
 ## Насос (1.0.13): медный корпус на трубе, крыльчатка крутится, когда через него идёт вода;

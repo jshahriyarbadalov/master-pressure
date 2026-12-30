@@ -453,7 +453,8 @@
    "Şıxov",
    "Neft Daşları",
    "Balat",
-   "Arbat"
+   "Arbat",
+   "Kovent-Qarden"
   ],
   "chapter_title": "Fəsil {n} · {name}",
   "chapter_sub": "10-dan {d} hazırdır",
@@ -482,6 +483,7 @@
   "city_baku": "Bakı",
   "city_istanbul": "İstanbul",
   "city_moscow": "Moskva",
+  "city_london": "London",
   "tour_title": "Dünya turu",
   "tour_ticket": "Bilet: {cost} {coin}",
   "tour_need": "Bakıda {n} sifarişdən sonra",
@@ -491,10 +493,12 @@
   "tour_welcome": "Xoş gəldin: {city}!\nNasosdan sonra təzyiq +{b}",
   "tour_welcome_dial": "Xoş gəldin: {city}!\nBurada nasos təzyiqi artırır",
   "tour_welcome_moscow": "Moskvaya xoş gəldin!\nBurada nasoslar donub: əvvəl buzu sındır",
+  "tour_welcome_london": "Londona xoş gəldin!\nBurada tıxaclar var: artıq ucları onlarla bağla",
   "tour_bought": "Bilet alındı — uçuruq!",
   "coach_pump": "Nasos: ondan sonra suyun təzyiqi +{b} artır. Şəbəkəni nasosdan keçir!",
   "coach_pump_dial": "Nasos təzyiqi artırır. Şəbəkəni ondan keçir!",
   "coach_frozen_pump": "Nasos buz içindədir və işləmir. Ona toxun: buz sınacaq, nasos təzyiqi artıracaq.",
+  "coach_cap": "Bu, tıxacdır. Onu borunun artıq ucuna tərəf çevir, su axıb getməyəcək.",
   "item_pump": "nasos +{b}",
   "lang_title": "Dil",
   "helper_name": "Usta",
@@ -512,6 +516,7 @@
    "ice": "Bu boru buz bağlayıb. İlk toxunuş buzu sındırır, sonra onu fırlatmaq olar.",
    "low_leak": "Kranda {have} var, {need} lazımdır. Burada isə sızma var: hər biri bütün kranlardan {l} aparır. Ucu bağla.",
    "low_leak_dial": "Kranda təzyiq azdır. Burada isə sızma var: bütün kranlardan su aparır. Ucu bağla.",
+   "low_cap": "Təzyiq sızmaya gedir. Yanında tıxac var: onu açıq uca tərəf çevir.",
    "low_frozen": "Su nasosdan keçir, amma nasos buz içindədir. Buzu sındırmaq üçün ona toxun.",
    "low_pump": "Kranda {have} var, {need} lazımdır. Suyu nasosdan keçir — {b} əlavə edəcək.",
    "low_pump_dial": "Kranda təzyiq azdır. Suyu nasosdan keçir — o, təzyiqi artıracaq.",
@@ -620,7 +625,8 @@
    "Balıqqulağı",
    "Neft buruğu",
    "Göz muncuğu",
-   "Matryoşka"
+   "Matryoşka",
+   "Telefon köşkü"
   ],
   "gift_lines": [
    "Çayımız yenə istidir. Bu sənə.",
@@ -634,7 +640,8 @@
    "Qulağına tut: bu, hovuzumuzun səsidir.",
    "İndi adını dənizdə də tanıyırlar.",
    "Girişdən as: həm gözdən, həm sızmadan qoruyur.",
-   "İçində biri də var, sonra yenə biri. Lap metro stansiyaları kimi."
+   "İçində biri də var, sonra yenə biri. Lap metro stansiyaları kimi.",
+   "Körpü yenə qalxmasa, zəng elə."
   ],
   "btn_close": "Bağla",
   "tool_take": "Götür",
@@ -812,6 +819,13 @@
    "place": "Komsomolskaya, saray-stansiya",
    "complaint": "Stansiya saray kimidir, nasoslar isə donub. Qonaqlar yoldadır!",
    "thanks": "Qapılar açılır. Növbəti stansiya — şöhrət!",
+   "theme": "marble"
+  },
+  {
+   "name": "Körpünün gözətçisi",
+   "place": "Temza, qalxan körpü",
+   "complaint": "Körpü qalxmır: su borulardan axıb gedir. Gəmi gözləyir!",
+   "thanks": "Körpü qalxdı! Kapitan sənin şərəfinə fit verir.",
    "theme": "marble"
   }
  ],
@@ -1305,6 +1319,78 @@
    "complaint": "Buz var, təzəsini tökməyə su yoxdur!",
    "thanks": "Bütün qış pulsuz sürüş!",
    "theme": "courtyard"
+  },
+  {
+   "id": "l01",
+   "name": "Missis Higgins",
+   "place": "Nottinq-Hill, çəhrayı ev",
+   "complaint": "Saat beşdir, çaynik isə boşdur. Fəlakət!",
+   "thanks": "Südlü çay və kökə sizindir!",
+   "theme": "kitchen"
+  },
+  {
+   "id": "l02",
+   "name": "Sürücü Tom",
+   "place": "Kamden, avtobus parkı",
+   "complaint": "Avtobus qırmızıdır, amma palçıqdan görünmür.",
+   "thanks": "İkinci mərtəbədə pulsuz gəz!",
+   "theme": "garage"
+  },
+  {
+   "id": "l03",
+   "name": "«Köhnə lövbər» pabı",
+   "place": "Qrinviç, pab",
+   "complaint": "Stəkanlar yuyulmayıb, oyuna bir saat qalıb.",
+   "thanks": "Balıq və kartof bizdən!",
+   "theme": "cafe"
+  },
+  {
+   "id": "l04",
+   "name": "Bağban Rouz",
+   "place": "Kyu, oranjereya",
+   "complaint": "Səhləblər solur, su isə boş yerə axır.",
+   "thanks": "Yeni qızılgülə sənin adını verəcəyəm!",
+   "theme": "garden"
+  },
+  {
+   "id": "l05",
+   "name": "Dərzi Edvard",
+   "place": "Meyfer, atelye",
+   "complaint": "Ütü buxarsızdır, bəy isə qapıdadır.",
+   "thanks": "Sənə açar üçün cibi olan jilet tikəcəyəm!",
+   "theme": "carpet"
+  },
+  {
+   "id": "l06",
+   "name": "Professor Nayt",
+   "place": "Blumsberi, kitabxana",
+   "complaint": "Oxu zalında damcılayır. Şşş! Eşidirsiniz?",
+   "thanks": "Sakitlik! Dünyanın ən yaxşı səsi.",
+   "theme": "school"
+  },
+  {
+   "id": "l07",
+   "name": "Satıcı Qreys",
+   "place": "Sautuark, bazar",
+   "complaint": "Balığı yumaq olmur, buz əriyir, növbə gözləyir!",
+   "thanks": "Ən yaxşı tikə sənindir!",
+   "theme": "courtyard"
+  },
+  {
+   "id": "l08",
+   "name": "Zərbçi Cek",
+   "place": "Soho, studiya",
+   "complaint": "Qonşular şikayətçidir: borular təbildən gurdur!",
+   "thanks": "Növbəti mahnını sənin üçün çalacağam!",
+   "theme": "parquet"
+  },
+  {
+   "id": "l09",
+   "name": "Detektiv Finç",
+   "place": "Vestminster, kontor",
+   "complaint": "Su yoxa çıxıb. Tək dəlil — bir damcı.",
+   "thanks": "İş açıldı. Əla iş!",
+   "theme": "marble"
   }
  ]
 }

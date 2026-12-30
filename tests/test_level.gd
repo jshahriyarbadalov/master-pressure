@@ -6,7 +6,7 @@ const PressureLevel = preload("res://game/logic/pressure_level.gd")
 
 
 func test_rotation_cycles() -> bool:
-	for k in [Pieces.STRAIGHT, Pieces.CORNER, Pieces.TEE, Pieces.CROSS]:
+	for k in [Pieces.STRAIGHT, Pieces.CORNER, Pieces.TEE, Pieces.CROSS, Pieces.CAP]:
 		var m := Pieces.mask(k, 0)
 		check_eq(Dir.rot_mask(Dir.rot_mask(Dir.rot_mask(Dir.rot_mask(m, 1), 1), 1), 1), m, "4 поворота, тип %d" % k)
 	check_eq(Pieces.distinct_rots(Pieces.STRAIGHT).size(), 2, "прямая")
