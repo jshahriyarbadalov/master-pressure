@@ -630,7 +630,12 @@
    "Qulağına tut: bu, hovuzumuzun səsidir.",
    "İndi adını dənizdə də tanıyırlar.",
    "Girişdən as: həm gözdən, həm sızmadan qoruyur."
-  ]
+  ],
+  "btn_close": "Bağla",
+  "tool_take": "Götür",
+  "tool_short": "{n} {coin} çatmır. Onları yeni sifarişlər və günün sifarişi üçün verirlər.",
+  "tool_short_parts": "{n} hissə çatmır. Onları Raufu ötəndə verirlər.",
+  "coach_tool_new": "Hissələr bir alətə çatdı! «Alət»i aç və onu yığ. Sikkə ilə almaq da olar."
  },
  "secret": {
   "master": {
