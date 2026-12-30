@@ -69,6 +69,7 @@ var _race_on := false      ## часы идут
 var _race_t0 := 0          ## когда нажали «Старт», мс
 var _race_shown := -1      ## десятая секунды, которая уже на часах
 var _gift := -1           ## подарок босса, который только что получен: окно после победы (T-102)
+var _special := -1        ## особый подарок (Gifts.SPECIAL), который только что получен (T-105)
 var _captured := -1       ## район, который только что стал твоим: окно после победы
 var parts := 0            ## T-98: детали, из которых собирают инструменты
 var tools := Tools.empty()  ## собранные и купленные инструменты
@@ -919,6 +920,7 @@ func reset_progress() -> void:
 	won_cities = []
 	_captured = -1
 	_gift = -1
+	_special = -1
 	race = Race.empty()
 	race_live = {}
 	city = "baku"
@@ -992,7 +994,7 @@ func _check_winter() -> void:
 		owned.append(Winter.PRIZE)
 		look["water"] = Winter.PRIZE
 		apply_look()
-		show_toast(texts.ui("winter_done"))
+		_special = Gifts.GLOBE  # окно подарка — после окна победы
 
 
 ## ---------- Обучение (T-39) ----------
@@ -1262,6 +1264,8 @@ func _show_win(first: bool) -> void:
 		buttons = [[texts.ui("btn_to_menu"), "menu", "primary"]]
 	else:
 		buttons = [[texts.ui("btn_again"), "again", "normal", "restart"], [texts.ui("btn_next"), "next", "primary"]]
+	if _special >= 0:
+		buttons = [[texts.ui("btn_next"), "special", "primary"]]
 	popup.open("win", {"title": texts.ui("win_title"), "line": "«%s»" % c["thanks"], "stars": last_stars, "face": face_key(),
 		"rows": rows, "total": total, "coin_target": target}, buttons)
 
@@ -1424,6 +1428,39 @@ func _shelf_prize() -> bool:
 	return true
 
 
+## Всё, что стоит на полке: подарки боссов по порядку заказов и особые. Чужого события не показываем:
+## зимой виден силуэт шара, после неё — только сам шар, если он есть.
+func shelf_ids() -> Array:
+	var ids := gift_orders().keys()
+	if has_gift(Gifts.GLOBE) or Winter.active(Daily.today_key()):
+		ids.append(Gifts.GLOBE)
+	return ids
+
+
+func has_gift(id: int) -> bool:
+	if id == Gifts.GLOBE:
+		return owned.has(Winter.PRIZE)
+	return gift_orders().has(id) and done.has(gift_orders()[id])
+
+
+## Подпись подарка: {"name", "line", "from", "goal"}.
+func gift_info(id: int) -> Dictionary:
+	if Gifts.SPECIAL.has(id):
+		var k := "gift_" + Gifts.kind(id)
+		return {"name": texts.ui(k), "line": texts.ui(k + "_line"), "from": texts.ui(k + "_from"), "goal": texts.ui(k + "_goal")}
+	var boss: Dictionary = texts.data["bosses"][id]
+	return {"name": texts.ui_list("gifts")[id], "line": texts.ui_list("gift_lines")[id], "from": "%s\n%s" % [boss["name"], boss["place"]],
+		"goal": texts.ui("gift_goal", {"n": int(gift_orders()[id]) + 1})}
+
+
+func _show_special() -> void:
+	var id := _special
+	_special = -1
+	var g := gift_info(id)
+	popup.open("gift", {"title": texts.ui("gift_title"), "line": "«%s»\n%s" % [g["line"], texts.ui("gift_%s_more" % Gifts.kind(id))], "face": face_key(), "gift": Gifts.kind(id), "gift_name": g["name"]},
+		[[texts.ui("btn_to_menu"), "menu", "normal", "menu"], [texts.ui("shop_gifts"), "shelf", "primary"]])
+
+
 func _show_gift() -> void:
 	var b := _gift
 	_gift = -1
@@ -1455,8 +1492,13 @@ func _on_popup(act: String) -> void:
 			popup.close()
 			open_menu()
 			menu.open("map")
+		"special":
+			popup.close()
+			_show_special()
 		"shelf":
 			popup.close()
+			if daily_key != "":
+				daily_key = ""
 			open_menu()
 			menu.open_shelf()
 		"share":

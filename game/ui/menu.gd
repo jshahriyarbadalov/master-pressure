@@ -388,7 +388,8 @@ func _build_winter() -> void:
 func _draw_winter(font: Font) -> void:
 	var Winter = load("res://game/logic/winter.gd")
 	_draw_header(font, _t("winter_title"), "")
-	draw_multiline_string(font, Vector2(32, 150), _t("winter_sub"), HORIZONTAL_ALIGNMENT_LEFT, size.x - 64, 28, 2, PixelArt.C["text_dim"])
+	var all_done: bool = game.has_gift(Gifts.GLOBE)
+	draw_multiline_string(font, Vector2(32, 150), _t("winter_sub_done" if all_done else "winter_sub"), HORIZONTAL_ALIGNMENT_LEFT, size.x - 64, 28, 2, PixelArt.C["text_dim"])
 	var names: Array = game.texts.data["winter"]
 	for k in _tiles.size():
 		var r := Rect2(_tiles[k].position, _tiles[k].size)
@@ -406,6 +407,14 @@ func _draw_winter(font: Font) -> void:
 			fs -= 1
 		draw_string(font, r.position + Vector2(6, r.size.y - 36), nm, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 12, fs, PixelArt.C["text"])
 		draw_string(font, r.position + Vector2(8, r.size.y - 12), _t("winter_tile", {"n": k + 1}), HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 16, 20, GameTheme.c("success") if done else PixelArt.C["text_dim"])
+	# T-105: что ждёт в конце — подарок, который бывает только этой зимой
+	var from: float = _tiles.back().position.y + _tiles.back().size.y + 20.0
+	var room: float = _buttons.back().position.y - 24.0 - from
+	if room >= 220.0:
+		var gs := minf(room - 70.0, 260.0)
+		GiftArt.draw(self, "globe", Vector2(size.x / 2.0, from + gs / 2.0), gs)
+		draw_string(font, Vector2(0, from + gs + 28.0), _t("gift_globe"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 28, GameTheme.c("gold"))
+		draw_string(font, Vector2(0, from + gs + 58.0), _t("winter_only"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 22, PixelArt.C["text_dim"])
 	_draw_snow()
 
 
@@ -655,9 +664,8 @@ func _draw_shop_sample(at: Vector2, s: float, sample: Array, mat: String, wat: S
 
 
 ## Вкладка «Полка» (T-102): подарки боссов; чего ещё нет — силуэт. Касание — от кого и за что.
-const SHELF_COLS := 4
+const SHELF_COLS := 5
 var shelf_sel := -1
-var _shelf_orders := {}
 var _shelf_have := []
 var _shelf_top := 0.0
 
@@ -670,12 +678,11 @@ func open_shelf() -> void:
 
 
 func _build_shelf(y: float, pr: Rect2) -> void:
-	_shelf_orders = game.gift_orders()
-	_shelf_have = Gifts.have(_shelf_orders, game.done)
+	var ids: Array = game.shelf_ids()
+	_shelf_have = ids.filter(func(id): return game.has_gift(id))
 	_shelf_top = y
-	if not _shelf_orders.has(shelf_sel):  # самый свежий подарок, а если их нет — первый будущий
-		shelf_sel = _shelf_have.back() if not _shelf_have.is_empty() else (_shelf_orders.keys().front() if not _shelf_orders.is_empty() else -1)
-	var ids := _shelf_orders.keys()
+	if not ids.has(shelf_sel):  # самый свежий подарок, а если их нет — первый будущий
+		shelf_sel = _shelf_have.back() if not _shelf_have.is_empty() else (ids.front() if not ids.is_empty() else -1)
 	var rows := ceili(ids.size() / float(SHELF_COLS))
 	var top := y + 64.0
 	var w := pr.size.x / SHELF_COLS
@@ -703,16 +710,16 @@ func _draw_shelf(font: Font) -> void:
 	if shelf_sel < 0:
 		return
 	var got := _shelf_have.has(shelf_sel)
-	GiftArt.draw(self, Gifts.KINDS[shelf_sel], pr.position + Vector2(118, pr.size.y / 2.0), 180.0, got)
-	var boss: Dictionary = game.texts.data["bosses"][shelf_sel]
+	GiftArt.draw(self, Gifts.kind(shelf_sel), pr.position + Vector2(118, pr.size.y / 2.0), 180.0, got)
+	var g: Dictionary = game.gift_info(shelf_sel)
 	var x := pr.position.x + 226.0
 	var w := pr.size.x - 226.0 - 18.0
 	var y := pr.position.y + 50.0
-	draw_string(font, Vector2(x, y), game.texts.ui_list("gifts")[shelf_sel] if got else _t("gift_empty"), HORIZONTAL_ALIGNMENT_LEFT, w, 32, GameTheme.c("gold") if got else PixelArt.C["text"])
-	var note: String = "«%s»" % game.texts.ui_list("gift_lines")[shelf_sel] if got else _t("gift_goal", {"n": int(_shelf_orders[shelf_sel]) + 1})
+	draw_string(font, Vector2(x, y), String(g["name"]) if got else _t("gift_empty"), HORIZONTAL_ALIGNMENT_LEFT, w, 32, GameTheme.c("gold") if got else PixelArt.C["text"])
+	var note: String = "«%s»" % g["line"] if got else String(g["goal"])
 	draw_multiline_string(font, Vector2(x, y + 38), note, HORIZONTAL_ALIGNMENT_LEFT, w, 23, 3, PixelArt.C["text"])
 	y += 38.0 + font.get_multiline_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, w, 23, 3).y + 8.0
-	draw_multiline_string(font, Vector2(x, y), "%s\n%s" % [boss["name"], boss["place"]], HORIZONTAL_ALIGNMENT_LEFT, w, 20, 3, PixelArt.C["text_dim"])
+	draw_multiline_string(font, Vector2(x, y), g["from"], HORIZONTAL_ALIGNMENT_LEFT, w, 20, 3, PixelArt.C["text_dim"])
 	var n: Vector2i = game.shelf_count()
 	var goal := _t("shelf_done") if n.x >= n.y else _t("shelf_goal", {"k": n.x, "n": n.y})
 	var fs := 24
@@ -730,7 +737,7 @@ func _draw_shelf(font: Font) -> void:
 		var c := Vector2(r.get_center().x, r.end.y - 23.0 - s * 0.47)
 		if id == shelf_sel:
 			_round(Rect2(c - Vector2(s, s) * 0.56, Vector2(s, s) * 1.08), GameTheme.g("shine", 0.13), 16)
-		GiftArt.draw(self, Gifts.KINDS[id], c, s, _shelf_have.has(id))
+		GiftArt.draw(self, Gifts.kind(id), c, s, _shelf_have.has(id))
 
 
 ## Вкладка «Инструменты» (T-98): две карточки — собрать из деталей или купить.

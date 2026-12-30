@@ -4,7 +4,14 @@
 extends RefCounted
 
 const KINDS := ["armudu", "carpet", "yacht", "medal", "pomegranate", "towers", "skates", "train", "shell", "derrick", "nazar"]
+## Особые подарки — не от боссов. Номера с запасом: боссы новых городов до них не дойдут.
+const GLOBE := 1000  ## снежный шар: все 7 новогодних заказов (T-105), после события его не получить
+const SPECIAL := {GLOBE: "globe"}
 const PRIZE := "caspian"  ## фон поля за полную полку Баку
+
+
+static func kind(id: int) -> String:
+	return String(SPECIAL[id]) if SPECIAL.has(id) else KINDS[id]
 
 
 ## Номер босса -> номер его заказа в паке. Боссы без подарка (новые города) не попадают.

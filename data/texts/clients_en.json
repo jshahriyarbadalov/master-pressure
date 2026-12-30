@@ -466,8 +466,7 @@
   "boss_stamp": "BOSS",
   "btn_winter": "New Year · {n}/7",
   "winter_title": "New Year orders",
-  "winter_sub": "Finish all 7 — «Frosty» water in the Workshop",
-  "winter_done": "All New Year orders done! «Frosty» water is in the Workshop",
+  "winter_sub": "Finish all 7 to get a snow globe for your shelf and Frosty water",
   "ice_tip": "Frozen pipe!\nThe first tap breaks the ice",
   "winter_tile": "Order {n}",
   "tile_daily_new": "new order",
@@ -685,7 +684,14 @@
    "Rauf",
    "The Master"
   ],
-  "race_rank_parts": "+{n} parts"
+  "race_rank_parts": "+{n} parts",
+  "winter_sub_done": "All done! The snow globe is on your shelf",
+  "winter_only": "This winter only",
+  "gift_globe": "Snow globe 2027",
+  "gift_globe_line": "Shake it and it snows in Baku.",
+  "gift_globe_from": "New Year orders\nWinter 2026–2027 only",
+  "gift_globe_goal": "Finish all 7 New Year orders by 14 January",
+  "gift_globe_more": "There's Frosty water in the Workshop too."
  },
  "secret": {
   "master": {
