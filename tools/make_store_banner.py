@@ -1,13 +1,13 @@
 """Баннер Google Play 1024×500 (T-71) в стиле «Стекло и медь»: слева иконка, название
 и одна строка, справа поле с водой (кадр игры в высоком разрешении).
-    python3 tools/make_store_banner.py <кадр_игры.png> <иконка_512.png> <выход.png> ru|az|en
+    python3 tools/make_store_banner.py <кадр tab10_<язык>_1_game.png> <иконка_512.png> <выход.png> ru|az|tr|en
 RGB без прозрачности (требование Google Play)."""
 import sys
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 shot, icon_p, out, lang = sys.argv[1:5]
 TITLE = {"ru": "Давление", "az": "Təzyiq", "tr": "Basınç", "en": "Pipe Pressure"}[lang]
-LINE = {"ru": "Крути трубы — держи напор", "az": "Boruları fırlat — təzyiqi saxla", "tr": "Boruları döndür — basıncı koru", "en": "Rotate pipes — keep the pressure"}[lang]
+LINE = {"ru": "Крути трубы — держи напор", "az": "Boruları fırlat — təzyiqi saxla", "tr": "Boruları çevir — basıncı koru", "en": "Turn the pipes — keep the pressure"}[lang]
 W, H = 1024, 500
 FONT = "assets/fonts/NotoSans-SemiBold.ttf"
 TEXT, DIM, OUTLINE, COPPER = (255, 243, 220), (169, 196, 224), (13, 20, 32), (208, 138, 72)
@@ -19,7 +19,7 @@ for x in range(W):
     d.line([(x, 0), (x, H)], fill=(int(31 * (1 - t) + 18 * t), int(45 * (1 - t) + 27 * t), int(66 * (1 - t) + 42 * t)))
 # поле с водой справа
 g = Image.open(shot).convert("RGB")
-board = g.crop((130, 590, 930, 1440))
+board = g.crop((90, 715, 1190, 1884))
 board = board.resize((int(board.width * (H + 40) / board.height), H + 40), Image.LANCZOS)
 bx = W - board.width + 30
 fade = Image.new("L", board.size, 255)

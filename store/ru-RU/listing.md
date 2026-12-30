@@ -59,6 +59,4 @@ https://jshahriyarbadalov.github.io/pipe-pressure-privacy/
 ## Графика
 - Значок 512×512: `store/icon_512.png`
 - Баннер 1024×500: `store/ru-RU/feature_graphic.png`
-- Скриншоты телефона 720×1280 (в этом порядке): `store/ru-RU/screenshots/1_win.png` … `6_howto.png`
-- Скриншоты планшета 7″ (1200×1920): `store/ru-RU/tablet7/1_win.png` … `4_orders.png`
-- Скриншоты планшета 10″ (1600×2560): `store/ru-RU/tablet10/1_win.png` … `4_orders.png`
+- Скриншоты (по порядку 1→7): `store/ru-RU/phone/`, `tablet7/`, `tablet10/` — `1_game … 7_cities.png`
