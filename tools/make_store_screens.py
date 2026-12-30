@@ -12,16 +12,20 @@ FONT = "assets/fonts/NotoSans-SemiBold.ttf"
 LANGS = {"ru": "ru-RU", "az": "az-AZ", "tr": "tr-TR", "en": "en-US"}
 # формат: (папка, W, H, x, y внутренней области — её размер равен сырому кадру)
 FORMATS = {"phone": ("phone", 1080, 1920, 90, 347), "tab7": ("tablet7", 1200, 1920, 120, 246), "tab10": ("tablet10", 1600, 2560, 160, 328)}
-SHOTS = ["1_game", "2_orders", "3_ice", "4_win", "5_home", "6_shop"]
+SHOTS = ["1_game", "2_race", "3_map", "4_shelf", "5_win", "6_ice", "7_cities"]
 CAPTIONS = {
-    "ru": ["Крути трубы — держи напор", "100 заказов по районам Баку", "Лёд, боссы и условия клиентов",
-           "Звёзды, монеты и премии", "Новый заказ дня каждый день", "Мастерская: свой цвет воды и труб"],
-    "az": ["Boruları fırlat — təzyiqi saxla", "Bakının məhəllələrində 100 sifariş", "Buz, bosslar və müştəri şərtləri",
-           "Ulduzlar, sikkələr və mükafatlar", "Hər gün yeni günün sifarişi", "Emalatxana: suyun və boruların rəngi"],
-    "tr": ["Boruları döndür — basıncı koru", "Bakü'nün semtlerinde 100 sipariş", "Buz, patronlar ve müşteri şartları",
-           "Yıldızlar, altınlar ve ödüller", "Her gün yeni bir günün siparişi", "Atölye: suyun ve boruların rengi"],
-    "en": ["Rotate pipes — keep the pressure", "100 orders across Baku", "Ice, bosses and picky clients",
-           "Stars, coins and bonuses", "A new daily order every day", "Workshop: your own water and pipes"],
+    "ru": ["Крути трубы — держи напор", "Гонка на время: кто быстрее?", "Отбей город район за районом",
+           "Собери подарки на полку", "Обгони Бориса и получи премию", "Лёд, протечки и условия клиентов",
+           "Выбери, с какого города начать"],
+    "az": ["Boruları fırlat — təzyiqi saxla", "Vaxta qarşı yarış: kim daha sürətlidir?", "Rayonları bir-bir geri al",
+           "Hədiyyələri rəfinə yığ", "Raufu ötüb keç, mükafat qazan", "Buz, sızmalar və müştəri şərtləri",
+           "Hansı şəhərdən başlayacağını seç"],
+    "tr": ["Boruları çevir — basıncı koru", "Zamana karşı yarış: kim daha hızlı?", "Mahalleleri birer birer geri al",
+           "Hediyeleri rafında topla", "Cemal'i geç, ödülü kazan", "Buz, sızıntılar ve müşteri şartları",
+           "Hangi şehirden başlayacağını seç"],
+    "en": ["Turn the pipes — keep the pressure", "Race the clock: who's faster?", "Win the city back, district by district",
+           "Fill your shelf with gifts", "Beat John and earn a bonus", "Ice, leaks and picky clients",
+           "Choose the city you start in"],
 }
 BG_TOP, BG_BOT = (31, 45, 66), (13, 20, 32)
 TEXT, WATER, OUTLINE, COPPER = (255, 243, 220), (63, 177, 255), (13, 20, 32), (208, 138, 72)
@@ -54,6 +58,9 @@ def wrap(d, text, font, max_w):
             lines.append(cur)
             cur = wd
     lines.append(cur)
+    if len(lines) == 2:  # две строки поровну, без одинокого слова внизу
+        both = [(" ".join(words[:i]), " ".join(words[i:])) for i in range(1, len(words)) if words[i] != "—"]
+        lines = list(min(both, key=lambda p: max(d.textlength(x, font=font) for x in p)))
     return lines
 
 
@@ -68,7 +75,7 @@ def caption(img, text, band_h):
         if (len(lines) <= 2 and lh * len(lines) <= band_h * 0.72) or size < 30:
             break
         size -= 2
-    y = (band_h - lh * len(lines)) // 2 - int(band_h * 0.02)
+    y = (band_h - lh * len(lines)) // 2 - int(band_h * 0.05)
     for ln in lines:
         tw = d.textlength(ln, font=f)
         x = (w - tw) / 2
@@ -77,7 +84,7 @@ def caption(img, text, band_h):
         y += lh
     # медная черта под подписью
     lw = int(w * 0.12)
-    d.rounded_rectangle([(w - lw) // 2, y + int(lh * 0.12), (w + lw) // 2, y + int(lh * 0.12) + max(6, w // 160)], radius=4, fill=COPPER)
+    d.rounded_rectangle([(w - lw) // 2, y + int(lh * 0.28), (w + lw) // 2, y + int(lh * 0.28) + max(6, w // 160)], radius=4, fill=COPPER)
 
 
 def frame(img, shot, x, y):

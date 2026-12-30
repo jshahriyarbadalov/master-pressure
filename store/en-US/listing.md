@@ -46,4 +46,4 @@ Every level is checked by a solver: a solution always exists, and the minimum nu
 ## Graphics
 - Icon 512×512: `store/icon_512.png`
 - Feature graphic 1024×500: `store/en-US/feature_graphic.png`
-- Phone screenshots 720×1280: `store/en-US/screenshots/1_win.png` … `6_howto.png`
+- Screenshots (1→7): `store/en-US/phone/`, `tablet7/`, `tablet10/` — `1_game … 7_cities.png`

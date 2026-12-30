@@ -46,4 +46,4 @@ Her seviye çözücüyle kontrol edildi: çözüm her zaman var, en az hamle say
 ## Grafik
 - Simge 512×512: `store/icon_512.png`
 - Tanıtım görseli 1024×500: `store/tr-TR/feature_graphic.png`
-- Ekran görüntüleri: `store/tr-TR/phone/`, `tablet7/`, `tablet10/` — `1_game … 6_shop.png`
+- Ekran görüntüleri (1→7): `store/tr-TR/phone/`, `tablet7/`, `tablet10/` — `1_game … 7_cities.png`

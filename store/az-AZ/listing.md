@@ -46,4 +46,4 @@ Hər səviyyə həlledici ilə yoxlanılıb: həll həmişə var, minimum gediş
 ## Qrafika
 - İkon 512×512: `store/icon_512.png`
 - Banner 1024×500: `store/az-AZ/feature_graphic.png`
-- Telefon ekran şəkilləri 720×1280: `store/az-AZ/screenshots/1_win.png` … `6_howto.png`
+- Ekran şəkilləri (1→7): `store/az-AZ/phone/`, `tablet7/`, `tablet10/` — `1_game … 7_cities.png`
