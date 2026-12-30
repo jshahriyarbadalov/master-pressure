@@ -466,8 +466,7 @@
   "boss_stamp": "BOSS",
   "btn_winter": "Yeni il · {n}/7",
   "winter_title": "Yeni il sifarişləri",
-  "winter_sub": "7-sini də yerinə yetir — «Şaxtalı» su Emalatxanada",
-  "winter_done": "Bütün yeni il sifarişləri! «Şaxtalı» su — Emalatxanada",
+  "winter_sub": "7-sini də bitir: rəfinə qar kürəsi və «Şaxtalı» su səninkidir",
   "ice_tip": "Boru buz bağlayıb!\nİlk toxunuş buzu sındırır",
   "winter_tile": "Sifariş {n}",
   "tile_daily_new": "yeni sifariş",
@@ -685,7 +684,14 @@
    "Rauf",
    "Usta"
   ],
-  "race_rank_parts": "+{n} hissə"
+  "race_rank_parts": "+{n} hissə",
+  "winter_sub_done": "Hamısı hazırdır! Qar kürəsi rəfindədir",
+  "winter_only": "Yalnız bu qış",
+  "gift_globe": "Qar kürəsi 2027",
+  "gift_globe_line": "Silkələ, Bakıya qar yağsın.",
+  "gift_globe_from": "Yeni il sifarişləri\nYalnız 2026–2027 qışında",
+  "gift_globe_goal": "14 yanvara qədər 7 Yeni il sifarişinin hamısını bitir",
+  "gift_globe_more": "Emalatxanada isə «Şaxtalı» su var."
  },
  "secret": {
   "master": {

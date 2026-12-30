@@ -21,6 +21,7 @@ static func draw(ci: CanvasItem, kind: String, c: Vector2, s: float, known := tr
 		"shell": _shell(ci, c, s)
 		"derrick": _derrick(ci, c, s)
 		"nazar": _nazar(ci, c, s)
+		"globe": _globe(ci, c, s)
 	_flat = false
 
 
@@ -228,3 +229,15 @@ static func _nazar(ci: CanvasItem, c: Vector2, s: float) -> void:
 	_ball(ci, c, s, 0, 0.12, 0.145, _c("water_hi"), 0.0)
 	_ball(ci, c, s, 0, 0.12, 0.075, _f("line"), 0.0)
 	_ball(ci, c, s, -0.17, -0.04, 0.04, _c("light", 0.8), 0.0)
+
+
+## Снежный шар: внутри Flame Towers и снег.
+static func _globe(ci: CanvasItem, c: Vector2, s: float) -> void:
+	_ball(ci, c, s, 0, -0.08, 0.36, _f("c_navy"))
+	_towers(ci, c + Vector2(0, -0.10) * s, s * 0.56)
+	_poly(ci, c, s, [Vector2(-0.33, 0.06), Vector2(-0.16, 0.02), Vector2(0.04, 0.07), Vector2(0.20, 0.02), Vector2(0.33, 0.06), Vector2(0.26, 0.17), Vector2(0.12, 0.26), Vector2(-0.12, 0.26), Vector2(-0.26, 0.17)], _f("c_white"), 0.0)
+	for q in [[-0.22, -0.20], [-0.10, -0.33], [0.13, -0.32], [0.24, -0.16], [-0.27, -0.04], [0.27, -0.01], [0.04, -0.38], [-0.17, -0.12], [0.19, -0.25]]:
+		_ball(ci, c, s, q[0], q[1], 0.02, _c("light"), 0.0)
+	_line(ci, c, s, Vector2(-0.27, -0.22), Vector2(-0.17, -0.33), _c("light", 0.7), 0.035)
+	_poly(ci, c, s, [Vector2(-0.24, 0.25), Vector2(0.24, 0.25), Vector2(0.32, 0.42), Vector2(-0.32, 0.42)], _f("c_red"))
+	_box(ci, c, s, -0.27, 0.31, 0.54, 0.045, _c("gold"), 0.0)

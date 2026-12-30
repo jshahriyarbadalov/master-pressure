@@ -141,7 +141,7 @@ func test_shelf_screen() -> bool:
 	for l in OrderTexts.LANGS:
 		m.set_lang(l)
 		m.menu.open_shelf()
-		check_eq(m.menu._tiles.size(), 11, "%s: места на полке" % l)
+		check_eq(m.menu._tiles.size(), 11, "%s: места на полке: события нет — шара тоже" % l)
 		check_eq(m.menu.shelf_sel, 0, "%s: выбран первый будущий" % l)
 		var back: Button = m.menu._buttons.back()
 		for tb in m.menu._buttons.slice(0, 5):  # пять вкладок: слово должно остаться крупным
@@ -165,5 +165,48 @@ func test_shelf_screen() -> bool:
 	m.menu._tiles[3].pressed.emit()
 	check_eq(m.menu.shelf_sel, 3, "касание выбирает")
 	m.menu.shop_tab = "pipe"
+	m.queue_free()
+	return ok()
+
+
+## T-105: снежный шар — только за все 7 новогодних заказов.
+func test_new_year_gift() -> bool:
+	var Winter = load("res://game/logic/winter.gd")
+	var m := _make()
+	check(not m.shelf_ids().has(Gifts.GLOBE), "события нет — места под шар нет")
+	Winter.force = 1
+	check(m.shelf_ids().has(Gifts.GLOBE) and not m.has_gift(Gifts.GLOBE), "зимой — силуэт")
+	for k in 7:
+		m.play_winter(k)
+		for guard in 200:
+			var h: Dictionary = Order.hint(m.level, m.level.order, Order.from_rots(m.level, Order.decode_rots(m._cur_dict()["winners"])), m.result["wet"])
+			if m.won or h.is_empty():
+				break
+			m.tap_cell(h["cell"])
+		check(m.won, "заказ %d" % (k + 1))
+		if k < 6:
+			check(m._special < 0, "рано")
+	check_eq(m.popup.kind, "win", "сначала окно заказа")
+	m._on_popup("special")
+	check_eq([m.popup.kind, m.popup.gift], ["gift", "globe"], "потом подарок")
+	check(m.has_gift(Gifts.GLOBE) and m.owned.has("frost"), "шар и вода")
+	m._on_popup("shelf")
+	check_eq([m.menu.screen, m.menu.shelf_sel, m.daily_key], ["shop", Gifts.GLOBE, ""], "он на полке")
+	Winter.force = -1
+	check(m.shelf_ids().has(Gifts.GLOBE), "после события остаётся")
+	check_eq(m.shelf_count(), Vector2i(0, 10), "в десять бакинских не входит")
+	Winter.force = 1
+	m.play_winter(6)
+	m.popup.close()
+	check(m._special < 0, "второго шара нет")
+	var font: Font = m.menu.get_theme_default_font()
+	for l in OrderTexts.LANGS:
+		m.set_lang(l)
+		var g: Dictionary = m.gift_info(Gifts.GLOBE)
+		check(font.get_string_size(g["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x <= 448.0, "%s: название" % l)
+		check(font.get_multiline_string_size(g["goal"], HORIZONTAL_ALIGNMENT_LEFT, 448.0, 23).y <= 2 * 33.0, "%s: цель" % l)
+		check(font.get_multiline_string_size("«%s»\n%s" % [g["line"], m.texts.ui("gift_globe_more")], HORIZONTAL_ALIGNMENT_CENTER, 604.0, 26).y <= 4 * 38.0, "%s: окно" % l)
+		check(font.get_multiline_string_size(m.texts.ui("winter_sub"), HORIZONTAL_ALIGNMENT_LEFT, 656.0, 28).y <= 2 * 40.0, "%s: подпись события" % l)
+	Winter.force = -1
 	m.queue_free()
 	return ok()

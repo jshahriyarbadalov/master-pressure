@@ -466,8 +466,7 @@
   "boss_stamp": "PATRON",
   "btn_winter": "Yeni yıl · {n}/7",
   "winter_title": "Yeni yıl siparişleri",
-  "winter_sub": "7'sini de tamamla — “Ayaz” suyu Atölyede",
-  "winter_done": "Bütün yeni yıl siparişleri! “Ayaz” suyu — Atölyede",
+  "winter_sub": "7'sini de bitir: rafına kar küresi ve «Ayaz» suyu senin",
   "ice_tip": "Boru buz tuttu!\nİlk dokunuş buzu kırar",
   "winter_tile": "Sipariş {n}",
   "tile_daily_new": "yeni sipariş",
@@ -685,7 +684,14 @@
    "Rauf",
    "Usta"
   ],
-  "race_rank_parts": "+{n} parça"
+  "race_rank_parts": "+{n} parça",
+  "winter_sub_done": "Hepsi tamam! Kar küresi rafında duruyor",
+  "winter_only": "Sadece bu kış",
+  "gift_globe": "Kar küresi 2027",
+  "gift_globe_line": "Salla, Bakü'ye kar yağsın.",
+  "gift_globe_from": "Yılbaşı siparişleri\nSadece 2026–2027 kışında",
+  "gift_globe_goal": "14 Ocak'a kadar 7 yılbaşı siparişinin hepsini bitir",
+  "gift_globe_more": "Atölyede de artık «Ayaz» suyu var."
  },
  "secret": {
   "master": {
